@@ -1,0 +1,14 @@
+apk --version 2>&1; echo ---REPO; cat /etc/apk/repositories 2>&1
+; echo ---UPDATE; apk update 2>&1 | head -40
+apk-tools 3.0.5, compiled for mips.
+---REPO
+cat: can't open '/etc/apk/repositories': No such file or directory
+---UPDATE
+ERROR: wget: exited with error 8
+WARNING: updating and opening https://downloads.openwrt.org/snapshots/targets/realtek/rtl960x/packages/packages.adb: unexpected end of file
+WARNING: updating and opening https://downloads.openwrt.org/snapshots/packages/mips_24kc/base/packages.adb: UNTRUSTED signature
+WARNING: updating and opening https://downloads.openwrt.org/snapshots/packages/mips_24kc/packages/packages.adb: UNTRUSTED signature
+3 unavailable, 0 stale; 133 distinct packages available
+root@OpenWrt:/# 
+root@OpenWrt:/# 
+[CAPTURE_DONE 766 bytes]

@@ -1,0 +1,115 @@
+
+>>> ifconfig wlan1 down 2>/dev/null; ifconfig wlan0 down 2>/dev/null; killall hostapd 2>/dev/null; sleep 2; echo BEFORE_RMMOD; rmmod rtl8192cd 2>&1; echo RMMOD_RC=$?; sleep 2; echo AFTER_RMMOD; cat /proc/modules | grep -i 8192 || echo NO_8192_LOADED
+ifconfig wlan1 down 2>/dev/null; ifconfig wlan0 down 2>/dev/null
+; killall hostapd 2>/dev/null; sleep 2; echo BEFORE_RMMOD; rmmod rtl8192cd 2>&1;
+ echo RMMOD_RC=$?; sleep 2; echo AFTER_RMMOD; cat /proc/modules | grep -i 8192 |
+| echo NO_8192_LOADED
+
+=== CAPTURE PHASE ===
+BEFORE_RMMOD
+[  610.847800] =====>> INSIDE rtl8192cd_deinit_one <<=====
+[  610.915735] ------------[ cut here ]------------
+[  610.920928] WARNING: CPU: 1 PID: 2267 at fs/proc/generic.c:743 remove_proc_entry+0x234/0x268
+[  610.930461] remove_proc_entry: removing non-empty directory '/proc/wlan1-vxd', leaking at least 'temperature'
+[  610.941644] Modules linked in: nft_flow_offload nft_fib_inet nf_flow_table_inet nf_flow_table rtl8192cd(O-) nft_reject_ipv6 nft_reject_ipv4 nft_reject_inet nft_reject nft_redir nft_quota nft_numgen nft_nat nft_masq nft_log nft_limit nft_hash nft_fib_ipv6 nft_fib_ipv4 nft_fib nft_ct nft_chain_nat nf_tables nf_nat nf_conntrack cfg80211(O) nfnetlink nf_reject_ipv6 nf_reject_ipv4 nf_log_syslog nf_defrag_ipv6 nf_defrag_ipv4 compat(O) sha512 libsha512 seqiv sha3_generic jitterentropy_rng drbg hmac geniv cmac gpio_button_hotplug(O) f2fs crc32_cryptoapi
+[  610.995907] CPU: 1 UID: 0 PID: 2267 Comm: rmmod Tainted: G           O        6.18.55 #0 NONE 
+[  610.995949] Tainted: [O]=OOT_MODULE
+[  610.995957] Hardware name: Youhua YHGW (RTL9607C)
+[  610.995966] Stack : 818f5c2c 8013b63c 00000000 00000001 00000000 00000000 00000000 00000000
+[  610.996028]         00000000 00000000 00000000 00000000 00000000 00000001 818f5be8 818bc780
+[  610.996083]         00000000 00000000 80b1f24c 818f5a80 00000000 ffffefff 00000001 80c4744c
+[  610.996141]         00000178 818f5a7c 0000017a 000011b8 00000001 00000000 80b1f24c 818f5cf8
+[  610.996198]         00000000 803f6a6c 80c3f1d0 7fa18510 00000000 80c47478 00000004 80e10004
+[  610.996256]         ...
+[  610.996270] Call Trace:
+[  610.996276] [<80114044>] show_stack+0x28/0xf0
+[  610.996331] [<8010d624>] dump_stack_lvl+0x70/0xb0
+[  610.996352] [<8013bd54>] __warn+0x9c/0x114
+[  610.996374] [<8013bf4c>] warn_slowpath_fmt+0x180/0x188
+[  610.996390] [<803f6a6c>] remove_proc_entry+0x234/0x268
+[  610.996436] [<84287eb4>] rtl8192cd_proc_remove+0x24c/0xff0 [rtl8192cd]
+[  610.998204] [<8435b01c>] rtl8192cd_deinit_one+0x5c/0x280 [rtl8192cd]
+[  610.999843] [<842227a8>] InitWlanBuffer88XX_V1+0x2e4/0x420 [rtl8192cd]
+[  611.001288] 
+[  611.001297] ---[ end trace 0000000000000000 ]---
+[  611.195731] ------------[ cut here ]------------
+[  611.200918] WARNING: CPU: 0 PID: 2267 at fs/proc/generic.c:743 remove_proc_entry+0x234/0x268
+[  611.210466] remove_proc_entry: removing non-empty directory '/proc/wlan1', leaking at least 'temperature'
+[  611.221211] Modules linked in: nft_flow_offload nft_fib_inet nf_flow_table_inet nf_flow_table rtl8192cd(O-) nft_reject_ipv6 nft_reject_ipv4 nft_reject_inet nft_reject nft_redir nft_quota nft_numgen nft_nat nft_masq nft_log nft_limit nft_hash nft_fib_ipv6 nft_fib_ipv4 nft_fib nft_ct nft_chain_nat nf_tables nf_nat nf_conntrack cfg80211(O) nfnetlink nf_reject_ipv6 nf_reject_ipv4 nf_log_syslog nf_defrag_ipv6 nf_defrag_ipv4 compat(O) sha512 libsha512 seqiv sha3_generic jitterentropy_rng drbg hmac geniv cmac gpio_button_hotplug(O) f2fs crc32_cryptoapi
+[  611.275430] CPU: 0 UID: 0 PID: 2267 Comm: rmmod Tainted: G        W  O        6.18.55 #0 NONE 
+[  611.275474] Tainted: [W]=WARN, [O]=OOT_MODULE
+[  611.275482] Hardware name: Youhua YHGW (RTL9607C)
+[  611.275497] Stack : 818f5c2c 8013b63c 00000000 00000001 00000000 00000000 00000000 00000000
+[  611.275559]         00000000 00000000 00000000 00000000 00000000 00000001 818f5be8 8184a700
+[  611.275601]         00000000 00000000 80b1f24c 818f5a80 00000000 ffffefff 00000001 80c4744c
+[  611.275646]         00000190 818f5a7c 00000192 000012d8 00000001 00000000 80b1f24c 818f5cf8
+[  611.275690]         00000000 803f6a6c 80c3f1d0 7fa18510 00000000 80c47478 00000000 80e10000
+[  611.275728]         ...
+[  611.275736] Call Trace:
+[  611.275740] [<80114044>] show_stack+0x28/0xf0
+[  611.275784] [<8010d624>] dump_stack_lvl+0x70/0xb0
+[  611.275796] [<8013bd54>] __warn+0x9c/0x114
+[  611.275810] [<8013bf4c>] warn_slowpath_fmt+0x180/0x188
+[  611.275823] [<803f6a6c>] remove_proc_entry+0x234/0x268
+[  611.275853] [<84287eb4>] rtl8192cd_proc_remove+0x24c/0xff0 [rtl8192cd]
+[  611.277352] [<8435b0b4>] rtl8192cd_deinit_one+0xf4/0x280 [rtl8192cd]
+[  611.278832] [<842227a8>] InitWlanBuffer88XX_V1+0x2e4/0x420 [rtl8192cd]
+[  611.280270] 
+[  611.401350] ---[ end trace 0000000000000000 ]---
+[  611.406861] =====>> EXIT rtl8192cd_deinit_one <<=====
+[  611.413025] =====>> INSIDE rtl8192cd_deinit_one <<=====
+[  611.505673] ------------[ cut here ]------------
+[  611.510863] WARNING: CPU: 0 PID: 2267 at fs/proc/generic.c:743 remove_proc_entry+0x234/0x268
+[  611.520437] remove_proc_entry: removing non-empty directory '/proc/wlan0-vxd', leaking at least 'temperature'
+[  611.531570] Modules linked in: nft_flow_offload nft_fib_inet nf_flow_table_inet nf_flow_table rtl8192cd(O-) nft_reject_ipv6 nft_reject_ipv4 nft_reject_inet nft_reject nft_redir nft_quota nft_numgen nft_nat nft_masq nft_log nft_limit nft_hash nft_fib_ipv6 nft_fib_ipv4 nft_fib nft_ct nft_chain_nat nf_tables nf_nat nf_conntrack cfg80211(O) nfnetlink nf_reject_ipv6 nf_reject_ipv4 nf_log_syslog nf_defrag_ipv6 nf_defrag_ipv4 compat(O) sha512 libsha512 seqiv sha3_generic jitterentropy_rng drbg hmac geniv cmac gpio_button_hotplug(O) f2fs crc32_cryptoapi
+[  611.586012] CPU: 0 UID: 0 PID: 2267 Comm: rmmod Tainted: G        W  O        6.18.55 #0 NONE 
+[  611.586048] Tainted: [W]=WARN, [O]=OOT_MODULE
+[  611.586053] Hardware name: Youhua YHGW (RTL9607C)
+[  611.586060] Stack : 818f5c2c 8013b63c 00000000 00000001 00000000 00000000 00000000 00000000
+[  611.586102]         00000000 00000000 00000000 00000000 00000000 00000001 818f5be8 8184a700
+[  611.586135]         00000000 00000000 80b1f24c 818f5a80 00000000 ffffefff 00000001 80c4744c
+[  611.586168]         000001aa 818f5a7c 000001ac 00001410 00000001 00000000 80b1f24c 818f5cf8
+[  611.586201]         00000000 803f6a6c 80c3f1d0 7fa18510 00000000 80c47478 00000000 80e10000
+[  611.586235]         ...
+[  611.586244] Call Trace:
+[  611.586248] [<80114044>] show_stack+0x28/0xf0
+[  611.586292] [<8010d624>] dump_stack_lvl+0x70/0xb0
+[  611.586305] [<8013bd54>] __warn+0x9c/0x114
+[  611.586319] [<8013bf4c>] warn_slowpath_fmt+0x180/0x188
+[  611.586332] [<803f6a6c>] remove_proc_entry+0x234/0x268
+[  611.586363] [<84287eb4>] rtl8192cd_proc_remove+0x24c/0xff0 [rtl8192cd]
+[  611.587858] [<8435b01c>] rtl8192cd_deinit_one+0x5c/0x280 [rtl8192cd]
+[  611.589317] [<842227a8>] InitWlanBuffer88XX_V1+0x2e4/0x420 [rtl8192cd]
+[  611.590754] 
+[  611.590761] ---[ end trace 0000000000000000 ]---
+[  611.805668] ------------[ cut here ]------------
+[  611.810863] WARNING: CPU: 0 PID: 2267 at fs/proc/generic.c:743 remove_proc_entry+0x234/0x268
+[  611.820451] remove_proc_entry: removing non-empty directory '/proc/wlan0', leaking at least 'temperature'
+[  611.831224] Modules linked in: nft_flow_offload nft_fib_inet nf_flow_table_inet nf_flow_table rtl8192cd(O-) nft_reject_ipv6 nft_reject_ipv4 nft_reject_inet nft_reject nft_redir nft_quota nft_numgen nft_nat nft_masq nft_log nft_limit nft_hash nft_fib_ipv6 nft_fib_ipv4 nft_fib nft_ct nft_chain_nat nf_tables nf_nat nf_conntrack cfg80211(O) nfnetlink nf_reject_ipv6 nf_reject_ipv4 nf_log_syslog nf_defrag_ipv6 nf_defrag_ipv4 compat(O) sha512 libsha512 seqiv sha3_generic jitterentropy_rng drbg hmac geniv cmac gpio_button_hotplug(O) f2fs crc32_cryptoapi
+[  611.885533] CPU: 0 UID: 0 PID: 2267 Comm: rmmod Tainted: G        W  O        6.18.55 #0 NONE 
+[  611.885590] Tainted: [W]=WARN, [O]=OOT_MODULE
+[  611.885597] Hardware name: Youhua YHGW (RTL9607C)
+[  611.885607] Stack : 818f5c2c 8013b63c 00000000 00000001 00000000 00000000 00000000 00000000
+[  611.885672]         00000000 00000000 00000000 00000000 00000000 00000001 818f5be8 8184a700
+[  611.885718]         00000000 00000000 80b1f24c 818f5a80 00000000 ffffefff 00000001 80c4744c
+[  611.885760]         000001c2 818f5a7c 000001c4 00001530 00000001 00000000 80b1f24c 818f5cf8
+[  611.885793]         00000000 803f6a6c 80c3f1d0 7fa18510 00000000 80c47478 00000000 80e10000
+[  611.885827]         ...
+[  611.885836] Call Trace:
+[  611.885840] [<80114044>] show_stack+0x28/0xf0
+[  611.885884] [<8010d624>] dump_stack_lvl+0x70/0xb0
+[  611.885897] [<8013bd54>] __warn+0x9c/0x114
+[  611.885912] [<8013bf4c>] warn_slowpath_fmt+0x180/0x188
+[  611.885925] [<803f6a6c>] remove_proc_entry+0x234/0x268
+[  611.885956] [<84287eb4>] rtl8192cd_proc_remove+0x24c/0xff0 [rtl8192cd]
+[  611.887469] [<8435b0b4>] rtl8192cd_deinit_one+0xf4/0x280 [rtl8192cd]
+[  611.888929] [<842227a8>] InitWlanBuffer88XX_V1+0x2e4/0x420 [rtl8192cd]
+[  611.890367] 
+[  611.890375] ---[ end trace 0000000000000000 ]---
+[  612.017603] [TRACE]halmac_deinit_adapter ===>
+[  612.022644] =====>> EXIT rtl8192cd_deinit_one <<=====
+RMMOD_RC=0
+AFTER_RMMOD
+NO_8192_LOADED
+root@OpenWrt:~# 
+[CAPTURE_DONE 8823 bytes]

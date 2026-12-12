@@ -1,0 +1,7 @@
+lsmod | grep -E 'rtl|mac80211|cfg80211' | head -30
+cfg80211              393216  1 rtl8192cd
+compat                 16384  1 cfg80211
+rtl8192cd            2912256  0 
+root@OpenWrt:/# 
+root@OpenWrt:/# 
+[CAPTURE_DONE 205 bytes]

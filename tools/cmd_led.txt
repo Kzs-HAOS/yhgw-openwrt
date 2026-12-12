@@ -1,0 +1,1 @@
+ls /sys/class/leds/; echo ---TRIG; for l in /sys/class/leds/*; do t=$(grep -o '\[[a-zA-Z0-9_-]*\]' $l/trigger 2>/dev/null | tr '\n' ' '); echo "$l $t"; done; echo ---MOUNT; mount | grep -E 'overlay|tmpfs'

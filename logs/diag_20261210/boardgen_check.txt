@@ -1,0 +1,49 @@
+
+>>> echo ===COMPAT===
+echo ===COMPAT===
+===COMPAT===
+root@OpenWrt:~# 
+>>> cat /tmp/sysinfo/board_name 2>/dev/null; cat /tmp/sysinfo/model 2>/dev/null
+cat /tmp/sysinfo/board_name 2>/dev/null; cat /tmp/sysinfo/model 
+2>/dev/null
+youhua,yhgw-rtl9607c
+Youhua YHGW (RTL9607C)
+root@OpenWrt:~# 
+>>> echo ===GEN_DRYRUN===
+echo ===GEN_DRYRUN===
+===GEN_DRYRUN===
+root@OpenWrt:~# 
+>>> sh -n /etc/board.d/02_network && echo SYNTAX_02_OK
+sh -n /etc/board.d/02_network && echo SYNTAX_02_OK
+SYNTAX_02_OK
+root@OpenWrt:~# 
+>>> sh -n /etc/board.d/01_leds && echo SYNTAX_01_OK
+sh -n /etc/board.d/01_leds && echo SYNTAX_01_OK
+SYNTAX_01_OK
+root@OpenWrt:~# 
+>>> echo ===BOARDD_HEADER===
+echo ===BOARDD_HEADER===
+===BOARDD_HEADER===
+root@OpenWrt:~# 
+>>> head -12 /etc/board.d/02_network
+head -12 /etc/board.d/02_network
+
+. /lib/functions.sh
+. /lib/functions/uci-defaults.sh
+. /lib/functions/system.sh
+
+_filter_port_list_ordered() {
+	local ports="$1"
+	local excluded="$2"
+	local sort_opts="$3"
+	echo $ports $excluded | xargs -n1 basename | sort -V $sort_opts | uniq -u | xargs
+}
+
+root@OpenWrt:~# 
+>>> echo ===PROBE_END===
+echo ===PROBE_END===
+===PROBE_END===
+root@OpenWrt:~# 
+=== CAPTURE PHASE ===
+
+[CAPTURE_DONE 0 bytes]

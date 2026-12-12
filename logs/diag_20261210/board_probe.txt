@@ -1,0 +1,46 @@
+
+>>> echo ===SIZES===
+echo ===SIZES===
+===SIZES===
+root@OpenWrt:~# 
+>>> echo cur=$(wc -c </etc/board.json) rom=$(wc -c </rom/etc/board.json)
+echo cur=$(wc -c </etc/board.json) rom=$(wc -c </rom/etc/board.j
+son)
+-ash: can't open /rom/etc/board.json: no such file
+cur=0 rom=
+root@OpenWrt:~# 
+>>> echo bak=$(tar xzf /tmp/bak/config.tgz -O etc/board.json 2>/dev/null | wc -c)
+echo bak=$(tar xzf /tmp/bak/config.tgz -O etc/board.json 2>/dev/
+null | wc -c)
+bak=0
+root@OpenWrt:~# 
+>>> echo ===DETECT_TOOL===
+echo ===DETECT_TOOL===
+===DETECT_TOOL===
+root@OpenWrt:~# 
+>>> ls -l /sbin/board_detect /usr/sbin/board_detect 2>/dev/null
+ls -l /sbin/board_detect /usr/sbin/board_detect 2>/dev/null
+root@OpenWrt:~# 
+>>> echo ===DTS_COMPAT===
+echo ===DTS_COMPAT===
+===DTS_COMPAT===
+root@OpenWrt:~# 
+>>> strings /proc/device-tree/compatible 2>/dev/null | head -5
+strings /proc/device-tree/compatible 2>/dev/null | head -5
+youhua,yhgw-rtl9607c
+realtek,rtl9607c-soc
+root@OpenWrt:~# 
+>>> echo ===BACKUP_LIST===
+echo ===BACKUP_LIST===
+===BACKUP_LIST===
+root@OpenWrt:~# 
+>>> tar tzf /tmp/bak/config.tgz 2>/dev/null | grep -i board
+tar tzf /tmp/bak/config.tgz 2>/dev/null | grep -i board
+root@OpenWrt:~# 
+>>> echo ===PROBE_END===
+echo ===PROBE_END===
+===PROBE_END===
+root@OpenWrt:~# 
+=== CAPTURE PHASE ===
+
+[CAPTURE_DONE 0 bytes]

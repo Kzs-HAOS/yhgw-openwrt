@@ -1,0 +1,71 @@
+
+>>> echo ===WIRELESS===
+echo ===WIRELESS===
+===WIRELESS===
+root@OpenWrt:~# 
+>>> cat /etc/config/wireless
+cat /etc/config/wireless
+
+config wifi-device 'radio0'
+	option type 'mac80211'
+	option path 'virtual/RTKWiFi0/RTKWiFi0'
+	option band '5g'
+	option channel '36'
+	option htmode 'VHT80'
+
+config wifi-iface 'default_radio0'
+	option device 'radio0'
+	option network 'lan'
+	option mode 'ap'
+	option ssid 'OpenWrt'
+	option encryption 'none'
+	option disabled '1'
+
+config wifi-device 'radio1'
+	option type 'mac80211'
+	option path 'virtual/RTKWiFi1/RTKWiFi1'
+	option band '2g'
+	option channel '1'
+	option htmode 'HT20'
+
+config wifi-iface 'default_radio1'
+	option device 'radio1'
+	option network 'lan'
+	option mode 'ap'
+	option ssid 'OpenWrt'
+	option encryption 'none'
+	option disabled '1'
+
+root@OpenWrt:~# 
+>>> echo ===MOD===
+echo ===MOD===
+===MOD===
+root@OpenWrt:~# 
+>>> cat /proc/modules | grep 8192
+cat /proc/modules | grep 8192
+rtl8192cd 2912256 0 - Live 0x84000000 (O)
+cfg80211 393216 1 rtl8192cd, Live 0x83200000 (O)
+root@OpenWrt:~# 
+>>> echo ===MD5===
+echo ===MD5===
+===MD5===
+root@OpenWrt:~# 
+>>> md5sum /lib/modules/6.18.55/rtl8192cd.ko
+md5sum /lib/modules/6.18.55/rtl8192cd.ko
+904fbc3dbbf1fe22ccdefb20fedde893  /lib/modules/6.18.55/rtl8192cd.ko
+root@OpenWrt:~# 
+>>> echo ===UPTIME===
+echo ===UPTIME===
+===UPTIME===
+root@OpenWrt:~# 
+>>> cat /proc/uptime
+cat /proc/uptime
+383.56 1478.03
+root@OpenWrt:~# 
+>>> echo ===PROBE_END===
+echo ===PROBE_END===
+===PROBE_END===
+root@OpenWrt:~# 
+=== CAPTURE PHASE ===
+
+[CAPTURE_DONE 0 bytes]

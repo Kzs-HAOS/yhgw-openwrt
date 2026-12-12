@@ -1,0 +1,20 @@
+cat /tmp/v_pressure.txt
+BEGIN_MARK
+===LOADED_MD5_VIA_PROC===
+rtl8192cd 2912256 0 - Live 0x84600000 (O)
+cfg80211 393216 1 rtl8192cd, Live 0x83280000 (O)
+===WLAN_UP===
+wlan1     Link encap:Ethernet  HWaddr 00:E0:4C:81:86:86  
+          inet6 addr: fe80::2e0:4cff:fe81:8686/64 Scope:Link
+          UP BROADCAST RUNNING MULTICAST  MTU:1500  Metric:1
+===MIBSET_IOCTL===
+wlan1: 私有表不可用，使用固定 cmd 0x89f1
+MIBSET_RC=0
+===PANIC_COUNT===
+0
+===ALIVE===
+FINAL_ALIVE_MARK
+END_MARK
+root@OpenWrt:~# 
+root@OpenWrt:~# 
+[CAPTURE_DONE 538 bytes]

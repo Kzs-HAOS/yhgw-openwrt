@@ -1,0 +1,282 @@
+cat /tmp/v_wifi.txt
+
+BEGIN_MARK
+===HOSTAPD_CONF===
+/var/run/hostapd-kzs-2g.conf:interface=wlan1
+===HOSTAPD_PROC===
+ 2269 root      3724 S    /usr/sbin/hostapd -B /var/run/hostapd-kzs-2g.conf
+===WLAN_LIST===
+phy#1
+	Interface wlan1-vxd
+		ifindex 10
+		wdev 0x100000002
+		addr 00:e0:4c:81:86:86
+		type managed
+		txpower 13.00 dBm
+	Interface wlan1
+		ifindex 9
+		wdev 0x100000001
+		addr 00:e0:4c:81:86:86
+		type AP
+		txpower 13.00 dBm
+phy#0
+	Interface wlan0-vxd
+		ifindex 8
+		wdev 0x2
+		addr 00:e0:4c:81:86:86
+		type managed
+		txpower 13.00 dBm
+	Interface wlan0
+		ifindex 7
+		wdev 0x1
+		addr 00:e0:4c:81:86:86
+		type managed
+		channel 149 (5745 MHz), width: 20 MHz, center1: 5745 MHz
+		txpower 13.00 dBm
+===IFTYPE===
+Interface wlan1
+	ifindex 9
+	wdev 0x100000001
+	addr 00:e0:4c:81:86:86
+	type AP
+	wiphy 1
+	txpower 13.00 dBm
+END_MARK
+root@OpenWrt:~# 
+root@OpenWrt:~# [  245.381284] start_addr=(0x20000), end_addr=(0x40000), buffer_size=(0x20000), smp_number_max=(16384)
+[  245.391624] [set_8822_trx_regs] +++ 
+[  245.549744] -----------old efuse content 0x3D7 = 0xf0
+[  245.555474] -----------old efuse content 0x3D8 = 0xf2
+[  246.590252] TX PCIe stuck! 0x3f3=d
+[  246.599777] PCIe eMAC tx stuck:1, rx stuck:0
+[  246.604657] chip_version=0x1009,WlanSupportAbility = 0x3
+[  246.619557] PrepareRXBD88XX(499):size=605376, alloc_dma_buf:a4e00000, ring_virt_addr:a4e00000, ring_dma_addr:04e00000
+[  246.631474] QNum: 0x0, RXBDHead: 0x42bbec10, tmp_dma_ring_addr:0x04e00000
+[  246.643052] head:42bbec10, ring_dma_addr:04e00000, size:2000
+[  246.649380] ptxbd_head:6cefa965, tmp_tx_dma_ring_addr:04e02000
+[  246.655958] ptx_desc_head:6ed38740, tmp_tx_dma_ring_addr2:04e32400, size: 20, 40
+[  246.664255] ptxbd_bcn_head:4b59a0f3, tmp_tx_dma_ring_addr3:04e92c00,
+[  246.671391] ptxdesc_bcn_head:f676abdd, tmp_tx_dma_ring_addr4:04e92c80, 
+[  246.678772] PrepareTXBD88XX(790), q_num:0, TXBD_RWPtr_Reg:0x3b0, TXBD_Reg:0x310, ptxbd:6cefa965 04e02000, ptx_desc:6ed38740 04e32400
+[  246.692305] PrepareTXBD88XX(790), q_num:1, TXBD_RWPtr_Reg:0x3ac, TXBD_Reg:0x330, ptxbd:3f628bcd 04e0a000, ptx_desc:24dc789b 04e42400
+[  246.705806] PrepareTXBD88XX(790), q_num:2, TXBD_RWPtr_Reg:0x3a8, TXBD_Reg:0x328, ptxbd:09a9b233 04e12000, ptx_desc:9392c98c 04e52400
+[  246.719353] PrepareTXBD88XX(790), q_num:3, TXBD_RWPtr_Reg:0x3a4, TXBD_Reg:0x320, ptxbd:d7573544 04e1a000, ptx_desc:cde821e0 04e62400
+[  246.732864] PrepareTXBD88XX(790), q_num:4, TXBD_RWPtr_Reg:0x3a0, TXBD_Reg:0x318, ptxbd:6a1b3314 04e22000, ptx_desc:b4b419af 04e72400
+[  246.746380] PrepareTXBD88XX(790), q_num:5, TXBD_RWPtr_Reg:0x3b8, TXBD_Reg:0x340, ptxbd:d61d589a 04e2a000, ptx_desc:db572c37 04e82400
+[  246.759777] PrepareTXBD88XX(790), q_num:6, TXBD_RWPtr_Reg:0x3bc, TXBD_Reg:0x348, ptxbd:b396c06d 04e2b000, ptx_desc:962c86f5 04e84400
+[  246.773187] PrepareTXBD88XX(790), q_num:7, TXBD_RWPtr_Reg:0x3c0, TXBD_Reg:0x350, ptxbd:efe4a487 04e2c000, ptx_desc:8bcc2e92 04e86400
+[  246.786558] PrepareTXBD88XX(790), q_num:8, TXBD_RWPtr_Reg:0x3c4, TXBD_Reg:0x358, ptxbd:4c2be8a1 04e2d000, ptx_desc:e365d5be 04e88400
+[  246.799916] PrepareTXBD88XX(790), q_num:9, TXBD_RWPtr_Reg:0x3c8, TXBD_Reg:0x360, ptxbd:b4f778e1 04e2e000, ptx_desc:7b345857 04e8a400
+[  246.813280] PrepareTXBD88XX(790), q_num:10, TXBD_RWPtr_Reg:0x3cc, TXBD_Reg:0x368, ptxbd:7013e908 04e2f000, ptx_desc:efd62ece 04e8c400
+[  246.826747] PrepareTXBD88XX(790), q_num:11, TXBD_RWPtr_Reg:0x3d0, TXBD_Reg:0x370, ptxbd:1059a797 04e30000, ptx_desc:20a3224b 04e8e400
+[  246.840315] PrepareTXBD88XX(790), q_num:12, TXBD_RWPtr_Reg:0x3d4, TXBD_Reg:0x378, ptxbd:8aae770c 04e31000, ptx_desc:5af44ba5 04e90400
+[  246.853796] PrepareTXBD88XX(790), q_num:13, TXBD_RWPtr_Reg:0x132c, TXBD_Reg:0x1320, ptxbd:2d438cca 04e32000, ptx_desc:ced0e36f 04e92400
+[  246.867439] PrepareTXBD88XX(790), q_num:14, TXBD_RWPtr_Reg:0x0, TXBD_Reg:0x308, ptxbd:4b59a0f3 04e92c00, ptx_desc:f676abdd 04e92c80
+[  246.880700] ptxbd_bcn[0]: 0xa4e92c00, Dword0: 0x30, Dword1: 0x4e92c80 
+[  246.888757] eric-8822 [ODM_software_init][15583] 
+[  246.894001] clock 25MHz
+[  246.896721] [TRACE]pre_init_system_cfg_8822b ===>
+[  246.901969] [TRACE]set_hw_value_88xx ===>
+[  246.906443] [TRACE]set_hw_value_88xx <===
+[  246.910910] [TRACE]pre_init_system_cfg_8822b <===
+[  246.916151] [TRACE]mac_pwr_switch_pcie_8822b ===>
+[  246.921387] [TRACE]pwr = 1
+[  246.924396] [TRACE]8822B pwr seq ver = V35
+[  246.929525] [TRACE]mac_pwr_switch_pcie_8822b <===
+[  246.934764] InitPON OK!!!
+[  246.937688] [TRACE]init_system_cfg_8822b ===>
+[  246.942541] [TRACE]init_system_cfg_8822b <===
+[  246.947391] InitMAC Page0 
+[  246.950408] [TRACE]download_firmware_88xx ===>
+[  246.955355] [TRACE]halmac h2c ver = f, fw h2c ver = f!!
+[  246.963594] [ERR]send rvsd pg(pltfm)!!
+[  246.967773] [ERR]dl rsvd page!!
+[  246.971266] [ERR]send fw pkt!!
+[  246.974676] >>SetBeaconDownload88XX
+[  246.978551] Init Download FW Failed ,error status = d 
+[  246.984273] [TRACE]cfg_la_mode_88xx ===>
+[  246.988635] [TRACE]cfg_la_mode_88xx <===
+[  246.993002] [TRACE]init_mac_cfg_88xx ===>
+[  246.997463] [TRACE]init_trx_cfg_8822b ===>
+[  247.002024] [TRACE]rqpn_parser_88xx done
+[  247.006393] [TRACE]pg_num_parser_88xx done
+[  247.011006] [TRACE]h2c fs : 1024
+[  247.014596] [TRACE]init_trx_cfg_8822b <===
+[  247.019155] [TRACE]init_protocol_cfg_8822b ===>
+[  247.024206] [TRACE]init_protocol_cfg_8822b <===
+[  247.029248] [TRACE]init_edca_cfg_8822b ===>
+[  247.033913] [TRACE]init_edca_cfg_8822b <===
+[  247.038568] [TRACE]init_wmac_cfg_8822b ===>
+[  247.043230] [TRACE]init_wmac_cfg_8822b <===
+[  247.047887] [TRACE]init_mac_cfg_88xx <===
+[  247.052350] halmac_init_mac_cfg OK
+[  247.056132] halmac_cfg_rx_aggregation OK
+[  247.060499] [TRACE]cfg_mac_addr_88xx ===>
+[  247.064960] [TRACE]cfg_mac_addr_88xx <===
+[  247.069420] halmac_init_mac_cfg OK
+[  247.073206] [TRACE]cfg_drv_info_8822b ===>
+[  247.077762] [TRACE]drv info = 1
+[  247.081264] [TRACE]cfg_drv_info_8822b <===
+[  247.086514] [GetHwReg88XX][size PHY_REG_PG_8822Bmp_Type0]
+[  247.092586] [GetHwReg88XX][PHY_REG_PG_8822Bmp_Type0]
+[  247.098401] RL6302_MAC_PHY_Parameter_v018_20140708
+[  247.620593] start_addr=(0x20000), end_addr=(0x40000), buffer_size=(0x20000), smp_number_max=(16384)
+[  247.630925] [set_8822_trx_regs] +++ 
+[  247.789095] -----------old efuse content 0x3D7 = 0xf0
+[  247.794868] -----------old efuse content 0x3D8 = 0xf2
+[  248.840251] TX PCIe stuck! 0x3f3=d
+[  248.849767] PCIe eMAC tx stuck:1, rx stuck:0
+[  248.854653] chip_version=0x1009,WlanSupportAbility = 0x3
+[  248.869570] PrepareRXBD88XX(499):size=605376, alloc_dma_buf:a4e00000, ring_virt_addr:a4e00000, ring_dma_addr:04e00000
+[  248.881473] QNum: 0x0, RXBDHead: 0x42bbec10, tmp_dma_ring_addr:0x04e00000
+[  248.892948] head:42bbec10, ring_dma_addr:04e00000, size:2000
+[  248.899277] ptxbd_head:6cefa965, tmp_tx_dma_ring_addr:04e02000
+[  248.905860] ptx_desc_head:6ed38740, tmp_tx_dma_ring_addr2:04e32400, size: 20, 40
+[  248.914162] ptxbd_bcn_head:4b59a0f3, tmp_tx_dma_ring_addr3:04e92c00,
+[  248.921295] ptxdesc_bcn_head:f676abdd, tmp_tx_dma_ring_addr4:04e92c80, 
+[  248.928687] PrepareTXBD88XX(790), q_num:0, TXBD_RWPtr_Reg:0x3b0, TXBD_Reg:0x310, ptxbd:6cefa965 04e02000, ptx_desc:6ed38740 04e32400
+[  248.942217] PrepareTXBD88XX(790), q_num:1, TXBD_RWPtr_Reg:0x3ac, TXBD_Reg:0x330, ptxbd:3f628bcd 04e0a000, ptx_desc:24dc789b 04e42400
+[  248.955747] PrepareTXBD88XX(790), q_num:2, TXBD_RWPtr_Reg:0x3a8, TXBD_Reg:0x328, ptxbd:09a9b233 04e12000, ptx_desc:9392c98c 04e52400
+[  248.969284] PrepareTXBD88XX(790), q_num:3, TXBD_RWPtr_Reg:0x3a4, TXBD_Reg:0x320, ptxbd:d7573544 04e1a000, ptx_desc:cde821e0 04e62400
+[  248.982784] PrepareTXBD88XX(790), q_num:4, TXBD_RWPtr_Reg:0x3a0, TXBD_Reg:0x318, ptxbd:6a1b3314 04e22000, ptx_desc:b4b419af 04e72400
+[  248.996297] PrepareTXBD88XX(790), q_num:5, TXBD_RWPtr_Reg:0x3b8, TXBD_Reg:0x340, ptxbd:d61d589a 04e2a000, ptx_desc:db572c37 04e82400
+[  249.009656] PrepareTXBD88XX(790), q_num:6, TXBD_RWPtr_Reg:0x3bc, TXBD_Reg:0x348, ptxbd:b396c06d 04e2b000, ptx_desc:962c86f5 04e84400
+[  249.023028] PrepareTXBD88XX(790), q_num:7, TXBD_RWPtr_Reg:0x3c0, TXBD_Reg:0x350, ptxbd:efe4a487 04e2c000, ptx_desc:8bcc2e92 04e86400
+[  249.036400] PrepareTXBD88XX(790), q_num:8, TXBD_RWPtr_Reg:0x3c4, TXBD_Reg:0x358, ptxbd:4c2be8a1 04e2d000, ptx_desc:e365d5be 04e88400
+[  249.049769] PrepareTXBD88XX(790), q_num:9, TXBD_RWPtr_Reg:0x3c8, TXBD_Reg:0x360, ptxbd:b4f778e1 04e2e000, ptx_desc:7b345857 04e8a400
+[  249.063135] PrepareTXBD88XX(790), q_num:10, TXBD_RWPtr_Reg:0x3cc, TXBD_Reg:0x368, ptxbd:7013e908 04e2f000, ptx_desc:efd62ece 04e8c400
+[  249.076629] PrepareTXBD88XX(790), q_num:11, TXBD_RWPtr_Reg:0x3d0, TXBD_Reg:0x370, ptxbd:1059a797 04e30000, ptx_desc:20a3224b 04e8e400
+[  249.090101] PrepareTXBD88XX(790), q_num:12, TXBD_RWPtr_Reg:0x3d4, TXBD_Reg:0x378, ptxbd:8aae770c 04e31000, ptx_desc:5af44ba5 04e90400
+[  249.103563] PrepareTXBD88XX(790), q_num:13, TXBD_RWPtr_Reg:0x132c, TXBD_Reg:0x1320, ptxbd:2d438cca 04e32000, ptx_desc:ced0e36f 04e92400
+[  249.117205] PrepareTXBD88XX(790), q_num:14, TXBD_RWPtr_Reg:0x0, TXBD_Reg:0x308, ptxbd:4b59a0f3 04e92c00, ptx_desc:f676abdd 04e92c80
+[  249.130464] ptxbd_bcn[0]: 0xa4e92c00, Dword0: 0x30, Dword1: 0x4e92c80 
+[  249.138522] eric-8822 [ODM_software_init][15583] 
+[  249.143775] clock 25MHz
+[  249.146495] [TRACE]pre_init_system_cfg_8822b ===>
+[  249.151743] [TRACE]set_hw_value_88xx ===>
+[  249.156216] [TRACE]set_hw_value_88xx <===
+[  249.160683] [TRACE]pre_init_system_cfg_8822b <===
+[  249.165923] [TRACE]mac_pwr_switch_pcie_8822b ===>
+[  249.171160] [TRACE]pwr = 1
+[  249.174169] [TRACE]8822B pwr seq ver = V35
+[  249.179298] [TRACE]mac_pwr_switch_pcie_8822b <===
+[  249.184537] InitPON OK!!!
+[  249.187460] [TRACE]init_system_cfg_8822b ===>
+[  249.192314] [TRACE]init_system_cfg_8822b <===
+[  249.197163] InitMAC Page0 
+[  249.200178] [TRACE]download_firmware_88xx ===>
+[  249.205129] [TRACE]halmac h2c ver = f, fw h2c ver = f!!
+[  249.213376] [ERR]send rvsd pg(pltfm)!!
+[  249.217554] [ERR]dl rsvd page!!
+[  249.221048] [ERR]send fw pkt!!
+[  249.224458] >>SetBeaconDownload88XX
+[  249.228332] Init Download FW Failed ,error status = d 
+[  249.234055] [TRACE]cfg_la_mode_88xx ===>
+[  249.238417] [TRACE]cfg_la_mode_88xx <===
+[  249.242784] [TRACE]init_mac_cfg_88xx ===>
+[  249.247245] [TRACE]init_trx_cfg_8822b ===>
+[  249.251804] [TRACE]rqpn_parser_88xx done
+[  249.256175] [TRACE]pg_num_parser_88xx done
+[  249.260788] [TRACE]h2c fs : 1024
+[  249.264377] [TRACE]init_trx_cfg_8822b <===
+[  249.268937] [TRACE]init_protocol_cfg_8822b ===>
+[  249.273990] [TRACE]init_protocol_cfg_8822b <===
+[  249.279038] [TRACE]init_edca_cfg_8822b ===>
+[  249.283703] [TRACE]init_edca_cfg_8822b <===
+[  249.288357] [TRACE]init_wmac_cfg_8822b ===>
+[  249.293021] [TRACE]init_wmac_cfg_8822b <===
+[  249.297677] [TRACE]init_mac_cfg_88xx <===
+[  249.302140] halmac_init_mac_cfg OK
+[  249.305923] halmac_cfg_rx_aggregation OK
+[  249.310289] [TRACE]cfg_mac_addr_88xx ===>
+[  249.314750] [TRACE]cfg_mac_addr_88xx <===
+[  249.319210] halmac_init_mac_cfg OK
+[  249.322996] [TRACE]cfg_drv_info_8822b ===>
+[  249.327553] [TRACE]drv info = 1
+[  249.331054] [TRACE]cfg_drv_info_8822b <===
+[  249.336300] [GetHwReg88XX][size PHY_REG_PG_8822Bmp_Type0]
+[  249.342366] [GetHwReg88XX][PHY_REG_PG_8822Bmp_Type0]
+[  249.348184] RL6302_MAC_PHY_Parameter_v018_20140708
+[  249.870574] start_addr=(0x20000), end_addr=(0x40000), buffer_size=(0x20000), smp_number_max=(16384)
+[  249.880919] [set_8822_trx_regs] +++ 
+[  250.039037] -----------old efuse content 0x3D7 = 0xf0
+[  250.044767] -----------old efuse content 0x3D8 = 0xf2
+[  251.080247] TX PCIe stuck! 0x3f3=d
+[  251.089749] PCIe eMAC tx stuck:1, rx stuck:0
+[  251.094630] chip_version=0x1009,WlanSupportAbility = 0x3
+[  251.109539] PrepareRXBD88XX(499):size=605376, alloc_dma_buf:a4e00000, ring_virt_addr:a4e00000, ring_dma_addr:04e00000
+[  251.121451] QNum: 0x0, RXBDHead: 0x42bbec10, tmp_dma_ring_addr:0x04e00000
+[  251.132936] head:42bbec10, ring_dma_addr:04e00000, size:2000
+[  251.139264] ptxbd_head:6cefa965, tmp_tx_dma_ring_addr:04e02000
+[  251.145836] ptx_desc_head:6ed38740, tmp_tx_dma_ring_addr2:04e32400, size: 20, 40
+[  251.154138] ptxbd_bcn_head:4b59a0f3, tmp_tx_dma_ring_addr3:04e92c00,
+[  251.161276] ptxdesc_bcn_head:f676abdd, tmp_tx_dma_ring_addr4:04e92c80, 
+[  251.168665] PrepareTXBD88XX(790), q_num:0, TXBD_RWPtr_Reg:0x3b0, TXBD_Reg:0x310, ptxbd:6cefa965 04e02000, ptx_desc:6ed38740 04e32400
+[  251.182200] PrepareTXBD88XX(790), q_num:1, TXBD_RWPtr_Reg:0x3ac, TXBD_Reg:0x330, ptxbd:3f628bcd 04e0a000, ptx_desc:24dc789b 04e42400
+[  251.195738] PrepareTXBD88XX(790), q_num:2, TXBD_RWPtr_Reg:0x3a8, TXBD_Reg:0x328, ptxbd:09a9b233 04e12000, ptx_desc:9392c98c 04e52400
+[  251.209265] PrepareTXBD88XX(790), q_num:3, TXBD_RWPtr_Reg:0x3a4, TXBD_Reg:0x320, ptxbd:d7573544 04e1a000, ptx_desc:cde821e0 04e62400
+[  251.222767] PrepareTXBD88XX(790), q_num:4, TXBD_RWPtr_Reg:0x3a0, TXBD_Reg:0x318, ptxbd:6a1b3314 04e22000, ptx_desc:b4b419af 04e72400
+[  251.236281] PrepareTXBD88XX(790), q_num:5, TXBD_RWPtr_Reg:0x3b8, TXBD_Reg:0x340, ptxbd:d61d589a 04e2a000, ptx_desc:db572c37 04e82400
+[  251.249655] PrepareTXBD88XX(790), q_num:6, TXBD_RWPtr_Reg:0x3bc, TXBD_Reg:0x348, ptxbd:b396c06d 04e2b000, ptx_desc:962c86f5 04e84400
+[  251.263035] PrepareTXBD88XX(790), q_num:7, TXBD_RWPtr_Reg:0x3c0, TXBD_Reg:0x350, ptxbd:efe4a487 04e2c000, ptx_desc:8bcc2e92 04e86400
+[  251.276406] PrepareTXBD88XX(790), q_num:8, TXBD_RWPtr_Reg:0x3c4, TXBD_Reg:0x358, ptxbd:4c2be8a1 04e2d000, ptx_desc:e365d5be 04e88400
+[  251.289772] PrepareTXBD88XX(790), q_num:9, TXBD_RWPtr_Reg:0x3c8, TXBD_Reg:0x360, ptxbd:b4f778e1 04e2e000, ptx_desc:7b345857 04e8a400
+[  251.303140] PrepareTXBD88XX(790), q_num:10, TXBD_RWPtr_Reg:0x3cc, TXBD_Reg:0x368, ptxbd:7013e908 04e2f000, ptx_desc:efd62ece 04e8c400
+[  251.316634] PrepareTXBD88XX(790), q_num:11, TXBD_RWPtr_Reg:0x3d0, TXBD_Reg:0x370, ptxbd:1059a797 04e30000, ptx_desc:20a3224b 04e8e400
+[  251.330107] PrepareTXBD88XX(790), q_num:12, TXBD_RWPtr_Reg:0x3d4, TXBD_Reg:0x378, ptxbd:8aae770c 04e31000, ptx_desc:5af44ba5 04e90400
+[  251.343568] PrepareTXBD88XX(790), q_num:13, TXBD_RWPtr_Reg:0x132c, TXBD_Reg:0x1320, ptxbd:2d438cca 04e32000, ptx_desc:ced0e36f 04e92400
+[  251.357206] PrepareTXBD88XX(790), q_num:14, TXBD_RWPtr_Reg:0x0, TXBD_Reg:0x308, ptxbd:4b59a0f3 04e92c00, ptx_desc:f676abdd 04e92c80
+[  251.370479] ptxbd_bcn[0]: 0xa4e92c00, Dword0: 0x30, Dword1: 0x4e92c80 
+[  251.378544] eric-8822 [ODM_software_init][15583] 
+[  251.383797] clock 25MHz
+[  251.386516] [TRACE]pre_init_system_cfg_8822b ===>
+[  251.391764] [TRACE]set_hw_value_88xx ===>
+[  251.396239] [TRACE]set_hw_value_88xx <===
+[  251.400704] [TRACE]pre_init_system_cfg_8822b <===
+[  251.405946] [TRACE]mac_pwr_switch_pcie_8822b ===>
+[  251.411183] [TRACE]pwr = 1
+[  251.414192] [TRACE]8822B pwr seq ver = V35
+[  251.419320] [TRACE]mac_pwr_switch_pcie_8822b <===
+[  251.424559] InitPON OK!!!
+[  251.427483] [TRACE]init_system_cfg_8822b ===>
+[  251.432346] [TRACE]init_system_cfg_8822b <===
+[  251.437194] InitMAC Page0 
+[  251.440209] [TRACE]download_firmware_88xx ===>
+[  251.445161] [TRACE]halmac h2c ver = f, fw h2c ver = f!!
+[  251.453407] [ERR]send rvsd pg(pltfm)!!
+[  251.457585] [ERR]dl rsvd page!!
+[  251.461079] [ERR]send fw pkt!!
+[  251.464488] >>SetBeaconDownload88XX
+[  251.468365] Init Download FW Failed ,error status = d 
+[  251.474087] [TRACE]cfg_la_mode_88xx ===>
+[  251.478458] [TRACE]cfg_la_mode_88xx <===
+[  251.482824] [TRACE]init_mac_cfg_88xx ===>
+[  251.487284] [TRACE]init_trx_cfg_8822b ===>
+[  251.491845] [TRACE]rqpn_parser_88xx done
+[  251.496214] [TRACE]pg_num_parser_88xx done
+[  251.500828] [TRACE]h2c fs : 1024
+[  251.504418] [TRACE]init_trx_cfg_8822b <===
+[  251.508976] [TRACE]init_protocol_cfg_8822b ===>
+[  251.514027] [TRACE]init_protocol_cfg_8822b <===
+[  251.519071] [TRACE]init_edca_cfg_8822b ===>
+[  251.523734] [TRACE]init_edca_cfg_8822b <===
+[  251.528389] [TRACE]init_wmac_cfg_8822b ===>
+[  251.533051] [TRACE]init_wmac_cfg_8822b <===
+[  251.537708] [TRACE]init_mac_cfg_88xx <===
+[  251.542171] halmac_init_mac_cfg OK
+[  251.545954] halmac_cfg_rx_aggregation OK
+[  251.550321] [TRACE]cfg_mac_addr_88xx ===>
+[  251.554781] [TRACE]cfg_mac_addr_88xx <===
+[  251.559242] halmac_init_mac_cfg OK
+[  251.563027] [TRACE]cfg_drv_info_8822b ===>
+[  251.567584] [TRACE]drv info = 1
+[  251.571086] [TRACE]cfg_drv_info_8822b <===
+[  251.576337] [GetHwReg88XX][size PHY_REG_PG_8822Bmp_Type0]
+[  251.582406] [GetHwReg88XX][PHY_REG_PG_8822Bmp_Type0]
+[  251.588223] RL6302_MAC_PHY_Parameter_v018_20140708
+[  252.110571] start_addr=(0x20000), end_addr=(0x40000), buffer_size=(0x20000), smp_number_max=(16384)
+[  252.120914] [set_8822_trx_regs] +++ 
+[  252.279038] -----------old efuse content 0x3D7 = 0xf0
+[  252.284772] -----------old efuse content 0x3D8 = 0xf2
+
+[CAPTURE_DONE 17017 bytes]

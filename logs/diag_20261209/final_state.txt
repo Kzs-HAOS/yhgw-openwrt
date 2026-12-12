@@ -1,0 +1,20 @@
+cat /tmp/v_final.txt
+
+BEGIN_MARK
+===UPTIME===
+396.80 1514.57
+===PANIC_TOTAL===
+0
+===DRIVER===
+da699058f3ec09d5cc2b946b2c375d42  /lib/modules/6.18.55/rtl8192cd.ko
+===WLAN1===
+wlan1     Link encap:Ethernet  HWaddr 00:E0:4C:81:86:86  
+          inet6 addr: fe80::2e0:4cff:fe81:8686/64 Scope:Link
+          UP BROADCAST RUNNING MULTICAST  MTU:1500  Metric:1
+===MEM===
+              total        used        free      shared  buff/cache   available
+Mem:         247056       52572      174020         284       20464      159536
+END_MARK
+root@OpenWrt:~# 
+root@OpenWrt:~# 
+[CAPTURE_DONE 584 bytes]

@@ -1,0 +1,9 @@
+﻿
+===== $ dmesg =====
+dmesg
+
+/bin/sh: dmesg: not found
+
+#
+
+#

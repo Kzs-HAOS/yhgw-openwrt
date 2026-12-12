@@ -1,0 +1,11 @@
+cat /tmp/v_ft2.txt
+BEGIN_MARK
+===FT_CONF===
+===HOSTAPD_PROC===
+===PANIC===
+===UPTIME===
+276.01 1036.48
+END_MARK
+root@OpenWrt:~# 
+root@OpenWrt:~# 
+[CAPTURE_DONE 154 bytes]

@@ -1,0 +1,482 @@
+﻿Initializing cgroup subsys cpuset
+
+Initializing cgroup subsys cpu
+
+Initializing cgroup subsys cpuacct
+
+Linux version 3.18.24 (root@jenkinsserver) (gcc version 4.8.5 20150209 (prerelease) (Realtek MSDK-4.8.5p1 Build 2536) ) #1 SMP Tue Jul 1 11:00:54 CST 2025 [luna SDK V3.1.0]
+
+MIPS: machine is RTL9607C/RTL9603C
+
+[L2_DEBUG:(bsp_setup_syncctl,604)]mips_cm_base= bfbf8000
+
+[L2_DEBUG:(bsp_setup_syncctl,605)]read_gcr_control() = 0x1  => [L2_DEBUG:(bsp_setup_syncctl,608)]0x10001
+
+[L2_DEBUG:(bsp_scache_config,542)]L2_CONFIG= 0x0
+
+[L2_DEBUG:(bsp_scache_config,546)] - L2_DataStall= 0x0
+
+[L2_DEBUG:(bsp_scache_config,547)] - L2_TagStall = 0x0
+
+[L2_DEBUG:(bsp_scache_config,548)] - L2_WsStall  = 0x0
+
+[L2_DEBUG:(bsp_scache_config,549)] - L2_Bypass: Disable
+
+[L2_DEBUG:(bsp_setup_scache,579)]SCache LineSize= 32 (B)
+
+CPU clock is 900
+
+CPU0 revision is: 0001a120 (MIPS interAptiv (multi))
+
+Determined physical RAM map:
+
+ memory: 0bbff000 @ 00000000 (usable)
+
+ memory: 03eff000 @ 0c000000 (usable)
+
+ memory: 0fb00000 @ 20000000 (usable)
+
+Zone ranges:
+
+  Normal   [mem 0x00000000-0x1fffffff]
+
+  HighMem  [mem 0x20000000-0x2fafffff]
+
+Movable zone start for each node
+
+Early memory node ranges
+
+  node   0: [mem 0x00000000-0x0bbfefff]
+
+  node   0: [mem 0x0c000000-0x0fefefff]
+
+  node   0: [mem 0x20000000-0x2fafffff]
+
+Initmem setup node 0 [mem 0x00000000-0x2fafffff]
+
+VPE topology {2,2} total 4
+
+Primary instruction cache 64kB, VIPT, 4-way, linesize 32 bytes.
+
+Primary data cache 32kB, 4-way, PIPT, no aliases, linesize 32 bytes
+
+MIPS secondary cache 256kB, 8-way, linesize 32 bytes.
+
+PERCPU: Embedded 9 pages/cpu @86bcc000 s7168 r8192 d21504 u36864
+
+Built 1 zonelists in Zone order, mobility grouping on.  Total pages: 127486
+
+Kernel command line: console=ttyS0,115200 mtdparts=spinand:768K(boot),128K(env),128K(env2),3M(config),4M(k0),15M(r0),4M(k1)ro,15M(r1)ro,8M(framework1),8M(framework2),65M(apps),4K@0ro,4M@23M(linux),15M@27M(rootfs) root=31:7
+
+root_dev_setup line 301 root: 31:7
+
+PID hash table entries: 1024 (order: 0, 4096 bytes)
+
+Dentry cache hash table entries: 32768 (order: 5, 131072 bytes)
+
+Inode-cache hash table entries: 16384 (order: 4, 65536 bytes)
+
+Writing ErrCtl register=00000000
+
+Readback ErrCtl register=00000000
+
+allocated 1562624 bytes of page_cgroup
+
+please try 'cgroup_disable=memory' option if you don't want memory cgroups
+
+Memory: 401776K/514040K available (28863K kernel code, 1625K rwdata, 2304K rodata, 268K init, 71048K bss, 112264K reserved, 257024K highmem)
+
+Hierarchical RCU implementation.
+
+NR_IRQS:128
+
+gic_init: GIC_BASE_ADDR=0x1fbc0000, GIC_ADDRSPACE_SZ=0x00020000
+
+Console: colour dummy device 80x25
+
+Calibrating delay loop... 597.60 BogoMIPS (lpj=2988032)
+
+pid_max: default: 32768 minimum: 301
+
+Mount-cache hash table entries: 1024 (order: 0, 4096 bytes)
+
+Mountpoint-cache hash table entries: 1024 (order: 0, 4096 bytes)
+
+Initializing cgroup subsys memory
+
+Initializing cgroup subsys devices
+
+Initializing cgroup subsys freezer
+
+Initializing cgroup subsys blkio
+
+Initializing cgroup subsys debug
+
+Primary instruction cache 64kB, VIPT, 4-way, linesize 32 bytes.
+
+Primary data cache 32kB, 4-way, PIPT, no aliases, linesize 32 bytes
+
+MIPS secondary cache 256kB, 8-way, linesize 32 bytes.
+
+CPU1 revision is: 0001a120 (MIPS interAptiv (multi))
+
+Synchronize counters for CPU 1: done.
+
+Primary instruction cache 64kB, VIPT, 4-way, linesize 32 bytes.
+
+Primary data cache 32kB, 4-way, PIPT, no aliases, linesize 32 bytes
+
+MIPS secondary cache 256kB, 8-way, linesize 32 bytes.
+
+CPU2 revision is: 0001a120 (MIPS interAptiv (multi))
+
+Synchronize counters for CPU 2: done.
+
+Primary instruction cache 64kB, VIPT, 4-way, linesize 32 bytes.
+
+Primary data cache 32kB, 4-way, PIPT, no aliases, linesize 32 bytes
+
+MIPS secondary cache 256kB, 8-way, linesize 32 bytes.
+
+CPU3 revision is: 0001a120 (MIPS interAptiv (multi))
+
+Synchronize counters for CPU 3: done.
+
+Brought up 4 CPUs
+
+devtmpfs: initialized
+
+NET: Registered protocol family 16
+
+cpuidle: using governor ladder
+
+cpuidle: using governor menu
+
+pm-cps: CPC does not support clock gating
+
+SCSI subsystem initialized
+
+usb_enable_IP(778)
+
+set_usbphy(782)
+
+usbcore: registered new interface driver usbfs
+
+usbcore: registered new interface driver hub
+
+usbcore: registered new device driver usb
+
+Switched to clocksource MIPS
+
+NET: Registered protocol family 2
+
+====   SPEEDTEST TIMER 7   =====
+
+--------------------------------
+
+BSP_CTRLR(b8003278): 110000c8
+
+BSP_DATAR(b8003270): fffffff
+
+BSP_INTRR(b800327c): 0
+
+--------------------------------
+
+TCP established hash table entries: 2048 (order: 1, 8192 bytes)
+
+TCP bind hash table entries: 2048 (order: 2, 16384 bytes)
+
+TCP: Hash tables configured (established 2048 bind 2048)
+
+TCP: reno registered
+
+UDP hash table entries: 256 (order: 1, 8192 bytes)
+
+UDP-Lite hash table entries: 256 (order: 1, 8192 bytes)
+
+NET: Registered protocol family 1
+
+gpio_led_init: Init LED profile AH_925
+
+gpio_led_init: Init LED profile GD_925
+
+=================================
+
+CONFIG_LUNA_SOC_GPIO: gpio_init()
+
+=================================
+
+[Kthread : luan_watchdog ] init complete!
+
+************ Watchdog Setting ****************
+
+WDT_E=0, (1-enable, 0-disable)
+
+LX(MHz)=200
+
+WDT_CLK_SC=3
+
+PH1_TO=31
+
+PH2_TO=0
+
+WDT_RESET_MODE=0
+
+**********************************************
+
+====   Luna Watchdog Regs   =====
+
+BSP_WDTCNTRR(0xb8003260): 0x00000000
+
+BSP_WDTINTRR(0xb8003264): 0x00000000
+
+BSP_WDTCTRLR(0xb8003268): 0xe7c00000
+
+=================================
+
+futex hash table entries: 1024 (order: 4, 65536 bytes)
+
+squashfs: version 4.0 (2009/01/31) Phillip Lougher
+
+ntfs: driver 2.1.31 [Flags: R/W].
+
+fuse init (API version 7.23)
+
+msgmni has been set to 282
+
+bounce: pool size: 64 pages
+
+io scheduler noop registered
+
+io scheduler deadline registered
+
+io scheduler cfq registered (default)
+
+Serial: 8250/16550 driver, 1 ports, IRQ sharing disabled
+
+serial8250: ttyS0 at MMIO 0x18002000 (irq = 39, base_baud = 12327200) is a 16550A
+
+console [ttyS0] enabled
+
+aipcBoardChipId=0x96070001 aipcBoardChipRev=0x00000002 aipcBoardChipSubType=0x0000001c
+
+RTL9607C_CHIP_ID 0x96070001
+
+CHIP_REV_ID_B   0x00000002
+
+aipc: register chrdev(254,0)
+
+aipc: create device successed
+
+aipc: start aipc irq init
+
+aipc: Request IRQ for IPC OK
+
+aipc: create dsp console device successed
+
+aipc: init done
+
+Realtek Luna SPI NAND Flash Driver Rev:00:00:00 (ChaoYuan_Yang)
+
+[SPINAND] Blocks number under 6 are protected
+
+Use RTK bb func
+
+Use RTK bb scan
+
+nand: device found, Manufacturer ID: 0xc8, Chip ID: 0x01
+
+nand: ESMT/GD/Zentel 
+
+nand: 128MiB, SLC, page size: 2048, OOB size: 64
+
+good block number 1024
+
+14 cmdlinepart partitions found on MTD device spinand
+
+RTK: using dynamic nand partition
+
+Creating 14 MTD partitions on "spinand":
+
+0x000000000000-0x0000000c0000 : "boot"
+
+0x0000000c0000-0x0000000e0000 : "env"
+
+0x0000000e0000-0x000000100000 : "env2"
+
+0x000000100000-0x000000400000 : "config"
+
+0x000000400000-0x000000800000 : "k0"
+
+0x000000800000-0x000001700000 : "r0"
+
+0x000001700000-0x000001b00000 : "k1"
+
+0x000001b00000-0x000002a00000 : "r1"
+
+0x000002a00000-0x000003200000 : "framework1"
+
+0x000003200000-0x000003a00000 : "framework2"
+
+0x000003a00000-0x000007b00000 : "apps"
+
+0x000000000000-0x000000001000 : "Partition_011"
+
+0x000001700000-0x000001b00000 : "linux"
+
+0x000001b00000-0x000002a00000 : "rootfs"
+
+Size of the first partition is 6 blocks.
+
+Realtek SPINAND Flash Driver is successfully installing.
+
+8686 Ethernet driver v0.0.1 (Aug 17, 2016)[Dual Band Disable]
+
+GMAC0 Tx Ring Size:
+
+[#0]:1024 [#1]:64 [#2]:64 [#3]:64 [#4]:64 
+
+GMAC0 Rx Ring Size:
+
+[#0]:2048 [#1]:256 [#2]:256 [#3]:64 [#4]:64 [#5]:64 
+
+eth0: RTL-8686 at 0xb8012000, 00:00:00:01:00:02, IRQ 52
+
+RTL8686 GMAC Probing..
+
+Disable gmac[0] padding
+
+GMAC1 Tx Ring Size:
+
+[#0]:1024 [#1]:64 [#2]:64 [#3]:64 [#4]:64 
+
+GMAC1 Rx Ring Size:
+
+[#0]:1024 [#1]:256 [#2]:256 [#3]:64 [#4]:64 [#5]:64 
+
+eth1: RTL-8686 at 0xb8014000, 00:00:00:01:00:02, IRQ 54
+
+RTL8686 GMAC Probing..
+
+Disable gmac[1] padding
+
+GMAC2 Tx Ring Size:
+
+[#0]:256 [#1]:64 [#2]:64 [#3]:64 [#4]:64 
+
+GMAC2 Rx Ring Size:
+
+[#0]:256 [#1]:256 [#2]:256 [#3]:64 [#4]:64 [#5]:64 
+
+eth2: RTL-8686 at 0xb8016000, 00:00:00:01:00:02, IRQ 56
+
+RTL8686 GMAC Probing..
+
+Disable gmac[2] padding
+
+eth0.2: RTL-8686 at 0xb8012000, 00:00:00:01:00:02, IRQ 52
+
+eth0.3: RTL-8686 at 0xb8014000, 00:00:00:01:00:02, IRQ 54
+
+eth0.4: RTL-8686 at 0xb8016000, 00:00:00:01:00:02, IRQ 56
+
+eth0.5: RTL-8686 at 0xb8012000, 00:00:00:01:00:02, IRQ 52
+
+eth0.6: RTL-8686 at 0xb8012000, 00:00:00:01:00:02, IRQ 52
+
+nas0: RTL-8686 at 0xb8012000, 00:00:00:01:00:02, IRQ 52
+
+>>>> Set nas0 carrier off !!! 
+
+pon0: RTL-8686 at 0xb8012000, 00:00:00:01:00:02, IRQ 52
+
+first entry: 0, portmask 2047, rx: 808405f4
+
+priority: 0, portmask 2047, rx: 808405f4
+
+insert here, priority: 9, portmask 2047, rx: 8084160c
+
+eth0.2 -> 0x1
+
+eth0.3 -> 0x2
+
+eth0.4 -> 0x4
+
+eth0.5 -> 0x8
+
+eth0.6 -> 0x10
+
+Init RTK Driver Module....OK
+
+Init RTK Core Dev Module....OK
+
+
+
+ rtdrv_init !!! for netfilter
+
+pkt_redirect_init complete
+
+interrupt broadcaster init ok!
+
+
+
+rg_system_proc_init CPUID: 3
+
+priority: 9, portmask 2047, rx: 8084160c
+
+priority: 0, portmask 2047, rx: 808405f4
+
+insert here, priority: 1, portmask 2047, rx: 80492f90
+
+PPP generic driver version 2.4.2
+
+PPP MPPE Compression module registered
+
+NET: Registered protocol family 24
+
+PPTP driver version 0.8.5
+
+Realtek WLAN driver driver version 3.6.2 (2018-05-10 CTC)
+
+DFS function - version 2.0.6
+
+Adaptivity function - version 9.3.4
+
+CFG1 wdev->conf_addr:b8b10000,base_addr:b9000000
+
+PCIE1 reset pin is set to GPIO 39
+
+===> PCIE reset try 0
+
+9607c pcie port 1
+
+IC-B
+
+Port1 Link@2.5GHz
+
+MACHAL_version_init
+
+Setting wifi_dev=wlan0
+
+#### root=8fbd0000 ####
+
+
+
+
+
+#######################################################
+
+SKB_BUF_SIZE=9232 MAX_SKB_NUM=400
+
+#######################################################
+
+
+
+CFG0: wdev->conf_addr:b8b30000,base_addr:ba000000
+
+PCIE0 reset pin is set to GPIO 40
+
+===> PCIE reset try 0
+
+
+[READY]

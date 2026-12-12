@@ -1,0 +1,22 @@
+
+>>> echo ===ALIVE===
+
+>>> echo PING_OK
+
+>>> echo CUR_SIZE=$(wc -c </etc/board.json)
+
+>>> echo ROM_SIZE=$(wc -c </rom/etc/board.json)
+
+>>> echo ===CUR_TAIL===
+
+>>> tail -c 160 /etc/board.json
+
+>>> echo ===ROM_TAIL===
+
+>>> tail -c 160 /rom/etc/board.json
+
+>>> echo ===DONE===
+
+=== CAPTURE PHASE ===
+
+[CAPTURE_DONE 0 bytes]

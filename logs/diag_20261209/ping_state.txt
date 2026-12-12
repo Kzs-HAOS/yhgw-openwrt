@@ -1,0 +1,8 @@
+
+>>> echo PING_ALIVE
+echo PING_ALIVE
+PING_ALIVE
+root@OpenWrt:~# 
+=== CAPTURE PHASE ===
+
+[CAPTURE_DONE 0 bytes]

@@ -1,0 +1,10 @@
+--- a/net/core/dev_api.c
++++ b/net/core/dev_api.c
+@@ -25,6 +25,7 @@
+ 
+ 	return ret;
+ }
++EXPORT_SYMBOL(dev_change_name);
+ 
+ /**
+  * dev_set_alias() - change ifalias of a device

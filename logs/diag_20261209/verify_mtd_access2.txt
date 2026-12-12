@@ -1,0 +1,138 @@
+OK
+
+Starting kernel ...
+
+[    0.313506] printk: legacy console [ttyS0] enabled
+[    0.318848] printk: legacy bootconsole [early0] disabled
+[    0.359689] brd: module loaded
+[    0.366205] spi-nand spi0.0: ESMT SPI NAND was found.
+[    0.372106] spi-nand spi0.0: 128 MiB, block size: 128 KiB, page size: 2048, OOB size: 64
+[    0.383466] 12 fixed-partitions partitions found on MTD device spi0.0
+[    0.392198] Creating 12 MTD partitions on "spi0.0":
+[    0.397676] 0x000000000000-0x0000000c0000 : "boot"
+[    0.405145] 0x0000000c0000-0x0000000e0000 : "env"
+[    0.414358] 0x0000000e0000-0x000000100000 : "env2"
+[    0.422221] 0x000000100000-0x000000400000 : "config"
+[    0.432314] 0x000000400000-0x000000800000 : "k0"
+[    0.445036] 0x000000800000-0x000001700000 : "r0"
+[    0.469290] 0x000001700000-0x000001b00000 : "k1"
+[    0.481118] 0x000001b00000-0x000002100000 : "r1"
+[    0.495201] 0x000002100000-0x000002a00000 : "rootfs_data"
+[    0.513320] 0x000002a00000-0x000003200000 : "framework1"
+[    0.529446] 0x000003200000-0x000003a00000 : "framework2"
+[    0.546229] 0x000003a00000-0x000007b00000 : "apps"
+[    0.653333] rtl960x-gmac 18012000.ethernet eth0: RTL960X GMAC [mem 0x18012000-0x18013fff] irq 26
+[    0.663724] i2c_dev: i2c /dev entries driver
+[    0.677772] NET: Registered PF_INET6 protocol family
+[    0.688125] Segment Routing with IPv6
+[    0.692481] In-situ OAM (IOAM) with IPv6
+[    0.697055] NET: Registered PF_PACKET protocol family
+[    0.703440] 8021q: 802.1Q VLAN Support v1.8
+[    0.750234] realtek-pcie 18b20000.pcie: host bridge /pcie@18b20000 ranges:
+[    0.758152] realtek-pcie 18b20000.pcie:      MEM 0x001a000000..0x001affffff -> 0x001a000000
+[    0.767585] realtek-pcie 18b20000.pcie:       IO 0x0018e00000..0x0018e0ffff -> 0x0000000000
+[    1.002675] realtek-pcie 18b20000.pcie: link up, 2.5 GT/s PCIe
+[    1.009601] realtek-pcie 18b20000.pcie: PCI host bridge to bus 0000:00
+[    1.016995] pci_bus 0000:00: root bus resource [bus 00-ff]
+[    1.023172] pci_bus 0000:00: root bus resource [mem 0x1a000000-0x1affffff]
+[    1.030878] pci_bus 0000:00: root bus resource [io  0x0000-0xffff]
+[    1.037832] pci 0000:00:00.0: [10ec:8196] type 01 class 0x060400 PCIe Root Port
+[    1.046030] pci 0000:00:00.0: PCI bridge to [bus 00]
+[    1.051618] pci 0000:00:00.0:   bridge window [io  0x0000-0x0fff]
+[    1.058424] pci 0000:00:00.0:   bridge window [mem 0x00000000-0x000fffff]
+[    1.066017] pci 0000:00:00.0:   bridge window [mem 0x00000000-0x000fffff pref]
+[    1.074167] pci 0000:00:00.0: supports D1
+[    1.078644] pci 0000:00:00.0: PME# supported from D0 D1 D3hot
+[    1.085421] pci 0000:00:01.0: [10ec:b822] type 00 class 0x028000 PCIe Endpoint
+[    1.093634] pci 0000:00:01.0: BAR 0 [io  0x0000-0x00ff]
+[    1.099488] pci 0000:00:01.0: BAR 2 [mem 0x00000000-0x0000ffff 64bit]
+[    1.106849] pci 0000:00:01.0: supports D1 D2
+[    1.111652] pci 0000:00:01.0: PME# supported from D0 D1 D2 D3hot D3cold
+[    1.120767] pci 0000:00:00.0: bridge configuration invalid ([bus 00-00]), reconfiguring
+[    1.130019] pci 0000:00:00.0: PCI bridge to [bus 01-ff]
+[    1.135975] pci_bus 0000:01: busn_res: [bus 01-ff] end is updated to 01
+[    1.143413] pci 0000:00:00.0: disabling bridge window [mem 0x00000000-0x000fffff pref] to [bus 01] (unused)
+[    1.154340] pci 0000:00:00.0: disabling bridge window [mem 0x00000000-0x000fffff] to [bus 01] (unused)
+[    1.164793] pci 0000:00:01.0: BAR 2 [mem 0x1a000000-0x1a00ffff 64bit]: assigned
+[    1.173002] pci 0000:00:00.0: bridge window [io  0x0000-0x0fff]: assigned
+[    1.180618] pci 0000:00:01.0: BAR 0 [io  0x1000-0x10ff]: assigned
+[    1.187432] pci 0000:00:00.0: PCI bridge to [bus 01]
+[    1.192999] pci 0000:00:00.0:   bridge window [io  0x0000-0x0fff]
+[    1.199811] pci_bus 0000:00: resource 4 [mem 0x1a000000-0x1affffff]
+[    1.206822] pci_bus 0000:00: resource 5 [io  0x0000-0xffff]
+[    1.213065] pci_bus 0000:01: resource 0 [io  0x0000-0x0fff]
+[    1.219286] pci_bus 0000:01: resource 1 [mem 0x00000000-0x000fffff disabled]
+[    1.227174] pci_bus 0000:01: resource 2 [mem 0x00000000-0x000fffff pref disabled]
+[    1.236426] realtek-pcie 18b00000.pcie: host bridge /pcie@18b00000 ranges:
+[    1.244266] realtek-pcie 18b00000.pcie:      MEM 0x0019000000..0x0019ffffff -> 0x0019000000
+[    1.253651] realtek-pcie 18b00000.pcie:       IO 0x0018c00000..0x0018c0ffff -> 0x0000000000
+[    1.482669] realtek-pcie 18b00000.pcie: link up, 2.5 GT/s PCIe
+[    1.489483] realtek-pcie 18b00000.pcie: PCI host bridge to bus 0001:00
+[    1.496868] pci_bus 0001:00: root bus resource [bus 00-ff]
+[    1.503048] pci_bus 0001:00: root bus resource [mem 0x19000000-0x19ffffff]
+[    1.510748] pci_bus 0001:00: root bus resource [io  0x10000-0x1ffff] (bus address [0x0000-0xffff])
+[    1.520818] pci 0001:00:00.0: [10ec:8196] type 01 class 0x060400 PCIe Root Port
+[    1.528994] pci 0001:00:00.0: PCI bridge to [bus 00]
+[    1.534573] pci 0001:00:00.0:   bridge window [io  0x10000-0x10fff]
+[    1.541596] pci 0001:00:00.0:   bridge window [mem 0x00000000-0x000fffff]
+[    1.549177] pci 0001:00:00.0:   bridge window [mem 0x00000000-0x000fffff pref]
+[    1.557309] pci 0001:00:00.0: supports D1
+[    1.561809] pci 0001:00:00.0: PME# supported from D0 D1 D3hot
+[    1.568638] pci 0001:00:01.0: [10ec:818b] type 00 class 0x028000 PCIe Endpoint
+[    1.576811] pci 0001:00:01.0: BAR 0 [io  0x10000-0x100ff]
+[    1.582867] pci 0001:00:01.0: BAR 2 [mem 0x00000000-0x00003fff 64bit]
+[    1.590180] pci 0001:00:01.0: supports D1 D2
+[    1.594979] pci 0001:00:01.0: PME# supported from D0 D1 D2 D3hot D3cold
+[    1.603951] pci 0001:00:00.0: bridge configuration invalid ([bus 00-00]), reconfiguring
+[    1.613311] pci 0001:00:00.0: PCI bridge to [bus 01-ff]
+[    1.619181] pci_bus 0001:01: busn_res: [bus 01-ff] end is updated to 01
+[    1.626662] pci 0001:00:00.0: disabling bridge window [mem 0x00000000-0x000fffff pref] to [bus 01] (unused)
+[    1.637572] pci 0001:00:00.0: disabling bridge window [mem 0x00000000-0x000fffff] to [bus 01] (unused)
+[    1.648016] pci 0001:00:01.0: BAR 2 [mem 0x19000000-0x19003fff 64bit]: assigned
+[    1.656221] pci 0001:00:00.0: bridge window [io  0x10000-0x10fff]: assigned
+[    1.664022] pci 0001:00:01.0: BAR 0 [io  0x11000-0x110ff]: assigned
+[    1.671048] pci 0001:00:00.0: PCI bridge to [bus 01]
+[    1.676589] pci 0001:00:00.0:   bridge window [io  0x10000-0x10fff]
+[    1.683611] pci_bus 0001:00: resource 4 [mem 0x19000000-0x19ffffff]
+[    1.690629] pci_bus 0001:00: resource 5 [io  0x10000-0x1ffff]
+[    1.697038] pci_bus 0001:01: resource 0 [io  0x10000-0x10fff]
+[    1.703480] pci_bus 0001:01: resource 1 [mem 0x00000000-0x000fffff disabled]
+[    1.711400] pci_bus 0001:01: resource 2 [mem 0x00000000-0x000fffff pref disabled]
+[    1.737881] rtl960x-switch 1b000000.ethernet-switch: configuring for fixed/internal link mode
+[    1.747986] rtl960x-switch 1b000000.ethernet-switch lan1 (uninitialized): PHY [realtek-mdio-int:00] driver [Generic PHY] (irq=POLL)
+[    1.761359] rtl960x-switch 1b000000.ethernet-switch: Link is Up - 1Gbps/Full - flow control off
+[    1.774544] rtl960x-switch 1b000000.ethernet-switch lan2 (uninitialized): PHY [realtek-mdio-int:01] driver [Generic PHY] (irq=POLL)
+[    1.791016] rtl960x-switch 1b000000.ethernet-switch lan3 (uninitialized): PHY [realtek-mdio-int:02] driver [Generic PHY] (irq=POLL)
+[    1.807304] rtl960x-switch 1b000000.ethernet-switch lan4 (uninitialized): PHY [realtek-mdio-int:03] driver [Generic PHY] (irq=POLL)
+[    1.822524] rtl960x-gmac 18012000.ethernet eth0: entered promiscuous mode
+[    1.830268] DSA: tree 0 setup
+[    1.836918] clk: Disabling unused clocks
+[    1.841921] check access for rdinit=/init failed: -2, ignoring
+[    1.848901] mtdblock: MTD device 'r1' is NAND, please consider using UBI block devices instead.
+[    1.861064] mtdblock: MTD device 'r1' is NAND, please consider using UBI block devices instead.
+[    1.872472] mtdblock: MTD device 'r1' is NAND, please consider using UBI block devices instead.
+[    1.883931] mtdblock: MTD device 'r1' is NAND, please consider using UBI block devices instead.
+[    1.906516] VFS: Mounted root (squashfs filesystem) readonly on device 31:7.
+[    1.920928] Freeing unused kernel image (initmem) memory: 1308K
+[    1.927591] This architecture does not have kernel memory protection.
+[    1.934830] Run /sbin/init as init process
+[    1.939396]   with arguments:
+[    1.942736]     /sbin/init
+[    1.945759]   with environment:
+[    1.949252]     HOME=/
+[    1.951910]     TERM=linux
+[    3.040723] random: crng init done
+[    3.351153] init: Console is alive
+[    3.355461] init: - watchdog -
+[    5.198203] kmodloader: loading kernel modules from /etc/modules-boot.d/*
+[    5.244925] gpio_button_hotplug: loading out-of-tree module taints kernel.
+[    5.254219] kmodloader: done loading kernel modules from /etc/modules-boot.d/*
+[    5.269052] init: - preinit -
+Cannot parse config file '/etc/fw_env.config': No such file or directory
+Failed to find NVMEM device
+[    8.191296] rtl960x-gmac 18012000.ethernet eth0: datapath up (RX ring 1024, TX ring 2048)
+[    8.201215] rtl960x-switch 1b000000.ethernet-switch lan1: configuring for phy/internal link mode
+Press the [f] key and hit [enter] to enter failsafe mode
+Press the [1], [2], [3] or [4] key and hit [enter] to select the debug level
+
+[CAPTURE_DONE 9445 bytes]

@@ -1,0 +1,49 @@
+
+>>> echo ===MATCH_BLOCK===
+echo ===MATCH_BLOCK===
+===MATCH_BLOCK===
+root@OpenWrt:~# 
+>>> grep -n -A25 "yhgw\|rtl9607c" /etc/board.d/02_network | head -40
+grep -n -A25 "yhgw\|rtl9607c" /etc/board.d/02_network | head -40
+31:	youhua,yhgw-rtl9607c)
+32-		# DSA bridge with the two AP netdevs joined to VLAN 1.
+33-		ucidef_set_bridge_device switch
+34-		ucidef_set_interface_lan "$lan_list wlan0 wlan1"
+35-		;;
+36-	*)
+37-		ucidef_set_bridge_device switch
+38-		ucidef_set_interface_lan "$lan_list"
+39-	esac
+40-}
+41-
+42-realtek_setup_macs_lan()
+43-{
+44-	local lan_list="$1"
+45-	local lan_mac_start="$2"
+46-	local lan_mac_end="$3"
+47-
+48-	for lan in $lan_list; do
+49-		ucidef_set_network_device_mac $lan $lan_mac_start
+50-		[ -z "$lan_mac_end" ] || [ "$lan_mac_start" == "$lan_mac_end" ] && lan_mac_start=$(macaddr_setbit_la $lan_mac_start)
+51-		lan_mac_start=$(macaddr_add $lan_mac_start 1)
+52-	done
+53-}
+54-
+55-realtek_setup_macs()
+56-{
+root@OpenWrt:~# 
+>>> echo ===WLAN_IN_SCRIPT===
+echo ===WLAN_IN_SCRIPT===
+===WLAN_IN_SCRIPT===
+root@OpenWrt:~# 
+>>> grep -n -i "wlan\|wifi\|phy" /etc/board.d/02_network | head -15
+grep -n -i "wlan\|wifi\|phy" /etc/board.d/02_network | head -15
+34:		ucidef_set_interface_lan "$lan_list wlan0 wlan1"
+root@OpenWrt:~# 
+>>> echo ===PROBE_END===
+echo ===PROBE_END===
+===PROBE_END===
+root@OpenWrt:~# 
+=== CAPTURE PHASE ===
+
+[CAPTURE_DONE 0 bytes]

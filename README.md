@@ -1,0 +1,297 @@
+# 友华 YHGW（RTL9607C）OpenWrt 移植工程
+
+> **全网首发 · 2026-12-08**  
+> Linux 6.18.55 · LuCI · apk · firewall4 / nftables · Realtek 原厂无线驱动
+
+本工程把 OpenWrt 移植到国内常见的**友华 YHGW 天翼网关**（Realtek RTL9607C，原厂 Luna SDK V3.1.0）上。目标不是做一份“能亮机”的内核镜像，而是把启动、网络、无线、包管理和 Web 管理界面完整串起来，形成一套可复现的构建与调试流程。
+
+这是目前公开资料中第一份针对该机型的完整 OpenWrt 适配记录。
+
+---
+
+## 当前状态
+
+| 功能                    | 状态                               | 说明                                                                                                                                                                                      |
+| --------------------- | -------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Linux 6.18.55 启动      | 已验证                              | `logs/openwrt_ramboot2.txt` 中可见 `MIPS OpenWrt Linux-6.18.55` 与 `machine is Youhua YHGW (RTL9607C)`                                                                                      |
+| 4 个 LAN 口             | 已适配                              | 设备树中 `mag0..mag3` 对应 LAN1..LAN4；上游 rtl960x 补丁提供 switch/DSA 支持                                                                                                                           |
+| Wi-Fi（2.4G / 5G）      | 2.4G 已启用可用；FT panic 已修复并永久固化 | FT fix 驱动已写入 Flash 开机自动加载（MD5 904fbc3d…）。2.4G 经 wifi-kzs 方案启用，自扫实测 beacon 辐射正常（SSID kzs，信号 -52 dBm，WPA2-CCMP），开机自启已配，全程 0 panic。5G 按原设计不启 AP。详见 logs/diag_20261209/wifi_enable_result.md |
+| LuCI Web 管理           | 已验证                              | 设备上已运行 LuCI，见 `dumps/luci-index.json`、`luci_login.html`                                                                                                                                 |
+| apk 包管理               | 曾不可用，已修复                         | 原因为 `world` 中存在损坏的版本钉住，且源列表含不存在的 target feed；修复后可用，但需 `--allow-untrusted`                                                                                                               |
+| firewall4 / nftables  | 已验证                              | `dumps/ap_nft.json` 为设备上实际 nftables 规则                                                                                                                                                  |
+| 持久化运行                 | 设备已使用                            | 已有设备直接以 OpenWrt 作为日常系统；分区布局仍建议自行确认并做好备份                                                                                                                                                 |
+| PON 注册 / VoIP / TR069 | 未移植                              | 原厂 Luna 专有组件不在本工程范围内                                                                                                                                                                    |
+
+本工程早期验证使用 **initramfs 内存启动**，不触碰原厂 Flash；首发设备上已直接以 OpenWrt 作为日常系统运行。两种方式均在真实硬件上验证过。
+
+---
+
+## 首发版本已知问题
+
+### 1. Wi-Fi 基本不可用，连接可能触发内核 panic
+
+> **2026-12-09 深夜结论：2.4G 已启用并实测可用，panic 问题已解决。** ioctl 补丁与 FT fix 驱动均已永久固化进 Flash；2.4G 经 `/etc/init.d/wifi-kzs` 启用，自扫扫到本机 beacon（SSID `kzs`、-52 dBm、WPA2-CCMP），开机自启已配，全程 0 panic。以下为历史问题分析，保留备查。详见 `logs/diag_20261209/wifi_enable_result.md` 与 `ftfix_persist_result.md`。
+
+串口实测（`logs/diag_20261208/`）：
+
+- `kmod-rtl8192cd` 已加载，`wlan1` 上 2.4G `hostapd` 进程存在，`iw dev` 显示 AP 在 channel 6；
+- `wlan0` 处于 DOWN 且为 `managed`，5G AP 未启动，`/var/run/hostapd-kzs-5g.conf` 未生成；
+- `mibset` 写入原厂射频表失败，日志反复出现：
+  - `wlan1: 私有表不可用，使用固定 cmd 0x89f1`
+  - `set_mib: Operation not permitted`
+- 缺少 `TXPWR_LMT` 等 MIB 时 2.4G 发射功率为 0，手机基本扫不到 SSID；客户端关联时驱动可能命中未注册 RF 操作而 panic。
+
+根因已经定位到 Linux 6.18 的 netdev ioctl 分发变化：`SIOCDEVPRIVATE..SIOCDEVPRIVATE+15`（`mibset` 使用的 `0x89f1`）现在走 `ndo_siocdevprivate`，而厂商驱动只实现了老的 `ndo_do_ioctl`，所以 `set_mib` 根本到不了 `rtl8192cd_ioctl()`。这不是 UCI 配置问题。
+
+已在源码侧修复：`vendor/src/8192cd_osdep.c` 中增加了 `rtl8192cd_siocdevprivate()` 转接函数，并挂到全部 `net_device_ops` 上；WSL 构建树可用 `tools/wsl_patch_siocdevprivate.sh` 一键打同样的补丁。
+
+**2026-12-09 更新：补丁已编译并部署到设备。** 采用 stripped 版 `rtl8192cd_new_stripped.ko`（3.7 MB，MD5 `e15ef929…`）替换了设备上的 `/lib/modules/6.18.55/rtl8192cd.ko`。二进制级验证确认补丁生效：`net_device_ops` 的 `.ndo_siocdevprivate` 槽位（文件偏移 `0x159ed0`）保存函数地址 `0x1d118`，设备上该偏移实测为 `00 01 d1 18`，与本地新模块一致。详见 `logs/diag_20261209/wifi_ioctl_fix_report.md`。
+
+设备实测（不启 hostapd、无客户端关联）确认 **EPERM 已消失**：`mibset wlan1 ssid=kzs` 现在返回成功，只剩驱动"私有表不可用，使用固定 cmd 0x89f1"的兜底提示，说明 `0x89f1` 已能到达驱动。不过部署后暴露出**第二个独立的 panic**，导致 WiFi 仍无法正常使用（见下）；带客户端场景下的射频效果因此未能复测。
+
+### 2. 802.11r（FT）信道切换触发内核 panic（新发现，开机必现）
+
+部署 ioctl 补丁后抓到另一处 panic，调用栈：
+
+```
+cfg80211_ft_event → realtek_update_ft_ies → SwChnl →
+config_phydm_switch_band_8822b → config_phydm_read_rf_reg_8822b →
+phy_query_bb_reg+0x0/0xd4 [rtl8192cd]   BadVA 0xd5c
+```
+
+触发者为 `iw` 进程处理 802.11r 快速漫游事件时的信道切换，驱动在 `phy_query_bb_reg` 用未初始化的 adapter 指针访问 RF 寄存器。这与 ioctl 补丁无关，是厂商驱动在 6.18 上的另一处移植缺陷，正对应用户反馈的"连上就 panic"。该 panic 在开机约 37 秒、hostapd 启动时必现，一度使设备陷入重启循环。
+
+**当前处置：** 为让设备恢复稳定，已在设备上禁用 `wifi-kzs`/`wpad`/`hostapd` 自启（`/etc/rc.d/` 下已无相关链接），无线接口全部 DOWN，设备稳定运行。待修复 `phy_query_bb_reg` 空指针后再执行 `/etc/init.d/wifi-kzs enable` 恢复 WiFi。修复方向是在 `realtek_update_ft_ies`/`SwChnl` 路径中确保 adapter 指针有效，或关闭 802.11r（去掉 hostapd 配置中的 `ieee80211r=1`）规避。
+
+**2026-12-09 晚更新 — FT panic 修复已编译并在真机验证通过：**
+
+根因是 `dm->priv == NULL`（`phy_query_bb_reg` 的 `a0=0`，BadVA 0xd5c）。已在源码侧修复：
+
+- `tools/wsl_patch_ft_panic.sh`：在 `UpdateBBRFVal88XX_AC()` 调 phydm 前自愈 `dm->priv`，并在  
+  |  |  |  |  
+  | --- | --- | --- |  
+  `phydm_interface.c` 的 `odm_get_bb_reg/set_bb_reg` 增加 `if (!dm || !dm->priv)` 空指针防护；
+- 编译出 `rtl8192cd_ftfix.ko`（3,760,596 B，MD5 `904fbc3dbbf1fe22ccdefb20fedde893`）。
+
+实机验证（TFTP 内存启动，全程未写 Flash，详见 `logs/diag_20261209/ftfix_validation_result.md`）：
+
+1. 发现 bootm 新镜像后 `/lib/modules` 会被坏 overlay（`/dev/mtdblock8`）里的旧驱动覆盖，故改为把驱动 wget 到可写的 `/tmp`；
+2. `rmmod rtl8192cd`（旧版）→ `insmod /tmp/rtl8192cd_ftfix.ko`，均成功（RC=0），**未触发**此前必现的 cfg80211 panic；
+3. `ifconfig wlan1 up` 正常，`mibset wlan1 ssid=FTTEST` 返回 0x89f1 / RC=0（ioctl 补丁生效）；
+4. `dmesg` 中 panic/BadVA/Oops/phy_query_bb 计数 **0**，系统稳定运行 11 分钟以上。
+
+注意：FT fix 驱动仅验证了加载/卸载/ioctl 与长时间稳定；完整的 802.11r 客户端关联→漫游触发链需真实 802.11r 客户端补测。且修复驱动因 overlay 满 + ext4 损坏，尚未写入日常系统，断电后设备回到旧驱动。
+
+
+**2026-12-09 深夜更新 — FT fix 已永久固化到日常系统：**
+
+在内存验证有效后，采用「先备份再固化」：
+
+1. 完整备份 mtd8 镜像（`6eef0144…`）与全部配置到 `dumps/backup_20261209/`（可回滚）；
+2. WSL e2fsck 查明损坏集中在旧驱动 inode（195）与其目录（194），在副本上修复镜像，写入 FT fix 驱动，复检 e2fsck RC=0 干净；
+3. U-Boot 离线写回：先按物理地址 `0x2100000` 逐字节验证地址正确，再 `spi_nand erase`+`write`，回读 `cmp.b` 完全一致；
+4. 重启日常系统验证：`/lib/modules/6.18.55/rtl8192cd.ko` = FT fix（MD5 `904fbc3d…`）已加载，overlay 从 100% 满修到 62%，11 个配置全在，panic/BadVA/EXT4-error 全为 0。
+
+详见 `logs/diag_20261209/ftfix_persist_result.md`。WiFi 当前仍禁用（维稳），需用时把 `wireless` 的 `disabled` 改 0 即可。
+
+另注（已解决）：设备 overlay 曾有 EXT4 错误（`inode #194`/`inode #195`），已通过离线 e2fsck 修复并把 FT fix 驱动固化，见上方 2026-12-09 深夜更新。
+
+### 3. apk 曾完全不可用
+
+串口实测原因有两处：
+
+1. `/etc/apk/world` 中残留两条损坏的依赖钉住：
+   - `luci-i18n-base-zh-cn><Q1/W90+GhKMch4WgsIMeYNjvcskYo=`
+   - `luci-theme-argon><Q1kBevEgFASs0DkWx2qM1vhWVeVOM=`
+2. `/etc/apk/repositories.d/distfeeds.list` 中有一条官方并不存在的源：
+   - `https://downloads.openwrt.org/snapshots/targets/realtek/rtl960x/packages/packages.adb`
+
+修复方式（已在本机执行，原文件已备份为 `.bak.20261208`）：
+
+```bash
+cp /etc/apk/world /etc/apk/world.bak.20261208
+cp /etc/apk/repositories.d/distfeeds.list /etc/apk/repositories.d/distfeeds.list.bak
+sed -i '/snapshots\/targets\/realtek\/rtl960x\/packages\/packages.adb/d' /etc/apk/repositories.d/distfeeds.list
+sed -i 's/^luci-i18n-base-zh-cn>.*/luci-i18n-base-zh-cn/' /etc/apk/world
+sed -i 's/^luci-theme-argon>.*/luci-theme-argon/' /etc/apk/world
+sed -i '/^luci-theme-argon$/d; /^dropbear$/d' /etc/apk/world
+cat >> /etc/apk/repositories.d/customfeeds.list <<'EOF'
+https://downloads.openwrt.org/snapshots/packages/mips_24kc/luci/packages.adb
+https://downloads.openwrt.org/snapshots/packages/mips_24kc/routing/packages.adb
+https://downloads.openwrt.org/snapshots/packages/mips_24kc/telephony/packages.adb
+EOF
+apk update --allow-untrusted
+```
+
+验证结果：`OK: 9616 distinct packages available`，`apk add --no-cache --allow-untrusted --simulate htop` 可正常解析依赖。由于镜像内只有构建时的 `public-key.pem`，访问官方源仍需 `--allow-untrusted`，这是当前已知限制，不影响实际安装。
+
+---
+
+## 硬件平台
+
+| 项目   | 参数                                                                                |
+| ---- | --------------------------------------------------------------------------------- |
+| 主控   | Realtek RTL9607C / RTL9603C，MIPS interAptiv，4 线程，约 900 MHz                        |
+| 内存   | 512 MB DDR3（Linux 6.18.55 启动日志识别）                                                 |
+| 存储   | 128 MB SPI-NAND，2048 B page，64 B OOB                                              |
+| 无线   | 2 × RTL8822BE（PCIe0 / PCIe1）；厂商驱动同时支持 RTL8192EE                                   |
+| 网络   | 内置交换机，4 个 LAN 口                                                                   |
+| 串口   | TTL 115200 8N1，U-Boot 提示符 `9607C/9603C#`                                          |
+| 原厂分区 | `boot / env / env2 / config / k0 / r0 / k1 / r1 / framework1 / framework2 / apps` |
+
+原厂为 A/B 双系统布局（`k0+r0` 与 `k1+r1`），因此内存启动失败后断电重启即可回到原厂固件。
+
+---
+
+## 目录说明
+
+| 路径                   | 内容                                                     |
+| -------------------- | ------------------------------------------------------ |
+| `build/bsp/`         | 本机型设备树 `rtl9607c-yhgw.dts` 与镜像定义片段                     |
+| `build/pr20064.diff` | OpenWrt PR #20064 的 rtl960x 子目标补丁（BT-PON BT-G711AX 基线） |
+| `build/out/`         | 构建产出的 initramfs-kernel 与 squashfs-sysupgrade 镜像        |
+| `vendor/`            | RTL8192CD 厂商驱动核心源码与构建文件（来自 GPL-for-GP3000，已适配 6.18）    |
+| `tools/`             | 串口、TFTP、ubus/CGI、驱动补丁、镜像构建等脚本                          |
+| `dumps/`             | 原厂 Flash 备份、分区镜像、设备侧接口数据                               |
+| `logs/`              | 串口抓包、U-Boot 交互日志，以及 `diag_20261208/` 下的首发问题诊断记录        |
+| `stock_boot.log`     | 原厂固件完整启动日志，用于还原分区表与硬件信息                                |
+
+---
+
+## 构建方法
+
+构建环境为 WSL/Ubuntu，OpenWrt 源码置于 `~/openwrt`，内核版本 6.18.55。
+
+### 1. 准备 rtl960x 子目标
+
+`build/pr20064.diff` 为上游 rtl960x 支持补丁。由于 `config-6.18` 需要单独处理，实际应用中按 `tools/apply_dsa_patch.sh` 的方式分段 `git apply`。
+
+关键改动包括：
+
+- 新增 `target/linux/realtek/rtl960x` 子目标；
+- 新增 RTL9607C 平台补丁与内核配置；
+- 修正 `02_network`，在无 DSA 时使用 `eth0`；
+- 添加 `bt-pon,bt-g711ax` 的 uboot-envtools 配置。
+
+### 2. 加入本机型
+
+```bash
+bash tools/wsl_setup_board.sh
+```
+
+该脚本会完成：
+
+- 将 `build/bsp/rtl9607c-yhgw.dts` 安装为 `rtl9607_youhua_yhgw.dts`；
+- 追加 `Device/youhua_yhgw` 镜像定义；
+- 写入 `.config`：`CONFIG_TARGET_realtek_rtl960x`、initramfs、squashfs、firewall4 等。
+
+保留原厂 cmdline 的 mtdparts：
+
+```bash
+bash tools/fix_cmdline.sh
+# CONFIG_MIPS_CMDLINE_FROM_BOOTLOADER=y
+```
+
+### 3. 集成 Realtek 无线驱动
+
+厂商驱动树来自 `jameywine/GPL-for-GP3000`（Linux 5.10 分支），本工程将其移植到 6.18.55：
+
+- `tools/wsl_dl_8192cd.sh`：拉取 GPL 源码；
+- `tools/wsl_copy_core.sh`：拷贝核心源码到 `vendor/src/`；
+- `tools/wsl_patch_src.sh`：开启 RTL8192EE / RTL8822B，关闭暂时不稳定的 WPS / 11W；
+- `tools/wsl_add_pkg_conf.sh`：生成 `kmod-rtl8192cd` 包配置；
+- `tools/wsl_patch_siocdevprivate.sh`：为 6.18 补上 `ndo_siocdevprivate`，修复 `mibset` 的 `0x89f1` ioctl（见“已知问题”）；
+- `vendor/src/compat_618.h`、`tools/compat_618.h`：6.18 内核 API 兼容层。
+
+随后创建 `wifi-kzs` 启动包：
+
+```bash
+bash tools/wsl_make_wifikzs.sh
+```
+
+`wifi-kzs.init` 会等待 `wlan0/wlan1` 出现，使用 `mibset` 写入 Realtek 私有 MIB（包含 `opmode=16`、频段、PSK 等），再由 `hostapd` 启动双频 AP，并桥接到 `br-lan` 或 `switch.1`。
+
+### 4. 构建镜像
+
+```bash
+bash tools/wsl_build_image.sh
+bash tools/build_wifi.sh
+```
+
+输出位于 OpenWrt 的 `bin/targets/realtek/rtl960x/`，本仓库副本在 `build/out/`：
+
+- `openwrt-realtek-rtl960x-youhua_yhgw-initramfs-kernel.bin`：内存启动验证用；
+- `openwrt-realtek-rtl960x-youhua_yhgw-squashfs-sysupgrade.bin`：实验性刷机包，暂不建议直接写入 Flash。
+
+---
+
+## 运行与调试
+
+### 临时启动（推荐）
+
+主机侧启动精简 TFTP 服务：
+
+```bash
+python3 tools/tftp_min.py --root build/out --ip 10.0.0.231
+```
+
+串口进入 U-Boot 后执行：
+
+```
+setenv ipaddr 10.0.0.222
+setenv serverip 10.0.0.231
+tftpboot 0x82000000 openwrt-realtek-rtl960x-youhua_yhgw-initramfs-kernel.bin
+bootm 0x82000000
+```
+
+注意：加载地址必须是 `0x82000000`。`0x80100000` 会在解压时覆盖内核，出现 `LZMA: uncompress or overwrite error 1`，见 `logs/openwrt_ramboot.txt`。
+
+
+### 常用工具
+
+| 脚本                         | 用途                                     |
+| -------------------------- | -------------------------------------- |
+| `tools/serial_login.py`    | 串口登录尝试，按 `Login:` / `Password:` 提示对齐发送 |
+| `tools/enter_uboot*.py`    | 重启并打断 U-Boot 自动启动                      |
+| `tools/serial_cmd_file.py` | 通过串口批量执行命令，日志落盘到 `logs/`               |
+| `tools/tftp_min.py`        | Windows 下可用的精简 TFTP 服务端，支持 RRQ/WRQ     |
+| `tools/dump_partitions.py` | 导出 mtd 分区                              |
+| `tools/ubus_call.py`       | 通过 LuCI/ubus JSON-RPC 调用系统方法           |
+| `tools/ubus_exec.py`       | 通过 `file exec` 远程执行命令                  |
+| `tools/ubus_file.py`       | 通过 ubus 读写设备文件                         |
+| `tools/cgi_download.py`    | 通过 `cgi-bin/cgi-download` 下载设备文件       |
+
+示例：
+
+```bash
+python3 tools/ubus_call.py <设备地址> <口令> system board
+python3 tools/ubus_exec.py <设备地址> <口令> "ip -o link"
+python3 tools/ubus_file.py read <设备地址> <口令> /etc/config/network
+```
+
+本 README 不提供任何设备口令或真实网络拓扑；请填入自己设备的参数。
+
+---
+
+## 已知限制与风险
+
+1. **持久化布局需自行确认。** 原厂 `apps` 分区大但布局特殊，overlay 尝试过 JFFS2、F2FS、EXT4（`tools/build_overlay.sh`、`tools/build_f2fs.sh`、`tools/build_ext4_overlay.sh`）。首发设备已直接运行 OpenWrt，但其他机器复现时仍需按实际分区表操作并保留备份。
+2. **原厂能力缺失。** PON 注册、OMCI、VoIP、TR069 依赖 Luna SDK 闭源组件，切换 OpenWrt 后光猫业务需要由运营商设备或原厂系统承担。
+3. **分区表不能照抄。** 原厂 cmdline 中的 mtdparts 与 OpenWrt 镜像布局并不等价；错误写入会破坏双系统备份分区。
+4. **不要公开隐私数据。** `dumps/`、`logs/`、`build/rootfs_r1/` 含 MAC、校准数据、可能的 LOID/配置等本机信息；公开发布前请剔除。
+5. **清理凭据。** `tools/ubus_login.json` 内含实验用口令，公开发布前必须改为占位符。
+6. **合规使用。** 本项目仅用于个人设备的学习与研究，请遵守当地法规及运营商协议，不要用于绕过认证或盗用业务。
+
+---
+
+## 致谢与许可
+
+- OpenWrt 项目及 `rtl960x` 子目标补丁作者（PR #20064 / BT-PON BT-G711AX）；
+- `jameywine/GPL-for-GP3000` 提供 RTL8192CD 厂商驱动源码；
+- Realtek 提供的 GPL 驱动与固件二进制；
+- 所有参与串口抓包、分区备份、驱动兼容层调试的折腾者。
+- 同学姚子谦
+
+OpenWrt 内核与驱动源码遵循 GPL；原厂固件、校准数据和运营商配置不得随本工程再分发。
+
+**全网首发，欢迎复现、挑错与改进。**

@@ -1,0 +1,10 @@
+
+>>> iw dev wlan1 scan > /tmp/scanres.txt 2>&1; echo SCAN_RC=$?; wc -l /tmp/scanres.txt
+iw dev wlan1 scan > /tmp/scanres.txt 2>&1; echo SCAN_RC=$?; wc -
+l /tmp/scanres.txt
+
+=== CAPTURE PHASE ===
+SCAN_RC=0
+998 /tmp/scanres.txt
+root@OpenWrt:~# 
+[CAPTURE_DONE 49 bytes]

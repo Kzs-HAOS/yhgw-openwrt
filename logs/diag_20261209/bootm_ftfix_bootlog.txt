@@ -1,0 +1,459 @@
+
+>>> bootm 0x82000000
+bootm 0x82000000
+## Booting kernel from Legacy Image at 82000000 ...
+   Image Name:   MIPS OpenWrt Linux-6.18.55
+   Created:      2026-10-04  16:44:51 UTC
+   Image Type:   MIPS Linux Kernel Image (lzma compressed)
+   Data Size:    8218668 Bytes = 7.8 MB
+   Load Address: 80100000
+   Entry Point:  80100000
+   Verifying Checksum ... OK
+   Uncompressing Kernel Image ... 
+=== CAPTURE PHASE ===
+OK
+
+Starting kernel ...
+
+[    0.316277] printk: legacy console [ttyS0] enabled
+[    0.321967] printk: legacy bootconsole [early0] disabled
+[    0.377867] brd: module loaded
+[    0.388664] spi-nand spi0.0: ESMT SPI NAND was found.
+[    0.394421] spi-nand spi0.0: 128 MiB, block size: 128 KiB, page size: 2048, OOB size: 64
+[    0.406102] 12 fixed-partitions partitions found on MTD device spi0.0
+[    0.414457] Creating 12 MTD partitions on "spi0.0":
+[    0.419956] 0x000000000000-0x0000000c0000 : "boot"
+[    0.428296] 0x0000000c0000-0x0000000e0000 : "env"
+[    0.437007] 0x0000000e0000-0x000000100000 : "env2"
+[    0.444064] 0x000000100000-0x000000400000 : "config"
+[    0.460975] 0x000000400000-0x000000800000 : "k0"
+[    0.478062] 0x000000800000-0x000001700000 : "r0"
+[    0.524153] 0x000001700000-0x000001b00000 : "k1"
+[    0.543789] 0x000001b00000-0x000002100000 : "r1"
+[    0.565126] 0x000002100000-0x000002a00000 : "rootfs_data"
+[    0.596778] 0x000002a00000-0x000003200000 : "framework1"
+[    0.626570] 0x000003200000-0x000003a00000 : "framework2"
+[    0.656355] 0x000003a00000-0x000007b00000 : "apps"
+[    0.937969] rtl960x-gmac 18012000.ethernet eth0: RTL960X GMAC [mem 0x18012000-0x18013fff] irq 26
+[    0.948436] i2c_dev: i2c /dev entries driver
+[    0.958650] NET: Registered PF_INET6 protocol family
+[    0.970798] Segment Routing with IPv6
+[    0.975007] In-situ OAM (IOAM) with IPv6
+[    0.979556] NET: Registered PF_PACKET protocol family
+[    0.986027] 8021q: 802.1Q VLAN Support v1.8
+[    1.037732] realtek-pcie 18b20000.pcie: host bridge /pcie@18b20000 ranges:
+[    1.045665] realtek-pcie 18b20000.pcie:      MEM 0x001a000000..0x001affffff -> 0x001a000000
+[    1.055078] realtek-pcie 18b20000.pcie:       IO 0x0018e00000..0x0018e0ffff -> 0x0000000000
+[    1.282340] realtek-pcie 18b20000.pcie: link up, 2.5 GT/s PCIe
+[    1.289271] realtek-pcie 18b20000.pcie: PCI host bridge to bus 0000:00
+[    1.296651] pci_bus 0000:00: root bus resource [bus 00-ff]
+[    1.302828] pci_bus 0000:00: root bus resource [mem 0x1a000000-0x1affffff]
+[    1.310539] pci_bus 0000:00: root bus resource [io  0x0000-0xffff]
+[    1.317492] pci 0000:00:00.0: [10ec:8196] type 01 class 0x060400 PCIe Root Port
+[    1.325708] pci 0000:00:00.0: PCI bridge to [bus 00]
+[    1.331306] pci 0000:00:00.0:   bridge window [io  0x0000-0x0fff]
+[    1.338109] pci 0000:00:00.0:   bridge window [mem 0x00000000-0x000fffff]
+[    1.345720] pci 0000:00:00.0:   bridge window [mem 0x00000000-0x000fffff pref]
+[    1.353894] pci 0000:00:00.0: supports D1
+[    1.358375] pci 0000:00:00.0: PME# supported from D0 D1 D3hot
+[    1.365160] pci 0000:00:01.0: [10ec:b822] type 00 class 0x028000 PCIe Endpoint
+[    1.373397] pci 0000:00:01.0: BAR 0 [io  0x0000-0x00ff]
+[    1.379254] pci 0000:00:01.0: BAR 2 [mem 0x00000000-0x0000ffff 64bit]
+[    1.386630] pci 0000:00:01.0: supports D1 D2
+[    1.391441] pci 0000:00:01.0: PME# supported from D0 D1 D2 D3hot D3cold
+[    1.400590] pci 0000:00:00.0: bridge configuration invalid ([bus 00-00]), reconfiguring
+[    1.409863] pci 0000:00:00.0: PCI bridge to [bus 01-ff]
+[    1.415785] pci_bus 0000:01: busn_res: [bus 01-ff] end is updated to 01
+[    1.423273] pci 0000:00:00.0: disabling bridge window [mem 0x00000000-0x000fffff pref] to [bus 01] (unused)
+[    1.434199] pci 0000:00:00.0: disabling bridge window [mem 0x00000000-0x000fffff] to [bus 01] (unused)
+[    1.444660] pci 0000:00:01.0: BAR 2 [mem 0x1a000000-0x1a00ffff 64bit]: assigned
+[    1.452881] pci 0000:00:00.0: bridge window [io  0x0000-0x0fff]: assigned
+[    1.460515] pci 0000:00:01.0: BAR 0 [io  0x1000-0x10ff]: assigned
+[    1.467329] pci 0000:00:00.0: PCI bridge to [bus 01]
+[    1.472905] pci 0000:00:00.0:   bridge window [io  0x0000-0x0fff]
+[    1.479717] pci_bus 0000:00: resource 4 [mem 0x1a000000-0x1affffff]
+[    1.486740] pci_bus 0000:00: resource 5 [io  0x0000-0xffff]
+[    1.492998] pci_bus 0000:01: resource 0 [io  0x0000-0x0fff]
+[    1.499218] pci_bus 0000:01: resource 1 [mem 0x00000000-0x000fffff disabled]
+[    1.507120] pci_bus 0000:01: resource 2 [mem 0x00000000-0x000fffff pref disabled]
+[    1.516394] realtek-pcie 18b00000.pcie: host bridge /pcie@18b00000 ranges:
+[    1.524270] realtek-pcie 18b00000.pcie:      MEM 0x0019000000..0x0019ffffff -> 0x0019000000
+[    1.533690] realtek-pcie 18b00000.pcie:       IO 0x0018c00000..0x0018c0ffff -> 0x0000000000
+[    1.742360] realtek-pcie 18b00000.pcie: link up, 2.5 GT/s PCIe
+[    1.749175] realtek-pcie 18b00000.pcie: PCI host bridge to bus 0001:00
+[    1.756580] pci_bus 0001:00: root bus resource [bus 00-ff]
+[    1.762805] pci_bus 0001:00: root bus resource [mem 0x19000000-0x19ffffff]
+[    1.770536] pci_bus 0001:00: root bus resource [io  0x10000-0x1ffff] (bus address [0x0000-0xffff])
+[    1.780631] pci 0001:00:00.0: [10ec:8196] type 01 class 0x060400 PCIe Root Port
+[    1.788809] pci 0001:00:00.0: PCI bridge to [bus 00]
+[    1.794411] pci 0001:00:00.0:   bridge window [io  0x10000-0x10fff]
+[    1.801452] pci 0001:00:00.0:   bridge window [mem 0x00000000-0x000fffff]
+[    1.809036] pci 0001:00:00.0:   bridge window [mem 0x00000000-0x000fffff pref]
+[    1.817186] pci 0001:00:00.0: supports D1
+[    1.821710] pci 0001:00:00.0: PME# supported from D0 D1 D3hot
+[    1.828471] pci 0001:00:01.0: [10ec:818b] type 00 class 0x028000 PCIe Endpoint
+[    1.836709] pci 0001:00:01.0: BAR 0 [io  0x10000-0x100ff]
+[    1.842800] pci 0001:00:01.0: BAR 2 [mem 0x00000000-0x00003fff 64bit]
+[    1.850125] pci 0001:00:01.0: supports D1 D2
+[    1.854927] pci 0001:00:01.0: PME# supported from D0 D1 D2 D3hot D3cold
+[    1.863925] pci 0001:00:00.0: bridge configuration invalid ([bus 00-00]), reconfiguring
+[    1.873236] pci 0001:00:00.0: PCI bridge to [bus 01-ff]
+[    1.879103] pci_bus 0001:01: busn_res: [bus 01-ff] end is updated to 01
+[    1.886607] pci 0001:00:00.0: disabling bridge window [mem 0x00000000-0x000fffff pref] to [bus 01] (unused)
+[    1.897534] pci 0001:00:00.0: disabling bridge window [mem 0x00000000-0x000fffff] to [bus 01] (unused)
+[    1.908002] pci 0001:00:01.0: BAR 2 [mem 0x19000000-0x19003fff 64bit]: assigned
+[    1.916227] pci 0001:00:00.0: bridge window [io  0x10000-0x10fff]: assigned
+[    1.924046] pci 0001:00:01.0: BAR 0 [io  0x11000-0x110ff]: assigned
+[    1.931090] pci 0001:00:00.0: PCI bridge to [bus 01]
+[    1.936633] pci 0001:00:00.0:   bridge window [io  0x10000-0x10fff]
+[    1.943666] pci_bus 0001:00: resource 4 [mem 0x19000000-0x19ffffff]
+[    1.950703] pci_bus 0001:00: resource 5 [io  0x10000-0x1ffff]
+[    1.957118] pci_bus 0001:01: resource 0 [io  0x10000-0x10fff]
+[    1.963570] pci_bus 0001:01: resource 1 [mem 0x00000000-0x000fffff disabled]
+[    1.971479] pci_bus 0001:01: resource 2 [mem 0x00000000-0x000fffff pref disabled]
+[    2.014315] rtl960x-switch 1b000000.ethernet-switch: configuring for fixed/internal link mode
+[    2.024289] rtl960x-switch 1b000000.ethernet-switch: Link is Up - 1Gbps/Full - flow control off
+[    2.031069] rtl960x-switch 1b000000.ethernet-switch lan1 (uninitialized): PHY [realtek-mdio-int:00] driver [Generic PHY] (irq=POLL)
+[    2.050750] rtl960x-switch 1b000000.ethernet-switch lan2 (uninitialized): PHY [realtek-mdio-int:01] driver [Generic PHY] (irq=POLL)
+[    2.066896] rtl960x-switch 1b000000.ethernet-switch lan3 (uninitialized): PHY [realtek-mdio-int:02] driver [Generic PHY] (irq=POLL)
+[    2.083312] rtl960x-switch 1b000000.ethernet-switch lan4 (uninitialized): PHY [realtek-mdio-int:03] driver [Generic PHY] (irq=POLL)
+[    2.098456] rtl960x-gmac 18012000.ethernet eth0: entered promiscuous mode
+[    2.106302] DSA: tree 0 setup
+[    2.111783] clk: Disabling unused clocks
+[    2.201067] Freeing unused kernel image (initmem) memory: 16924K
+[    2.207814] This architecture does not have kernel memory protection.
+[    2.215028] Run /init as init process
+[    2.219109]   with arguments:
+[    2.222448]     /init
+[    2.224988]   with environment:
+[    2.228481]     HOME=/
+[    2.231129]     TERM=linux
+[    2.932090] init: Console is alive
+[    2.936427] init: - watchdog -
+[    2.957642] kmodloader: loading kernel modules from /etc/modules-boot.d/*
+[    2.995551] gpio_button_hotplug: loading out-of-tree module taints kernel.
+[    3.006016] kmodloader: done loading kernel modules from /etc/modules-boot.d/*
+[    3.022572] init: - preinit -
+[    6.490307] random: crng init done
+Cannot parse config file '/etc/fw_env.config': No such file or directory
+Failed to find NVMEM device
+[    7.066720] rtl960x-gmac 18012000.ethernet eth0: datapath up (RX ring 1024, TX ring 2048)
+[    7.076461] rtl960x-switch 1b000000.ethernet-switch lan1: configuring for phy/internal link mode
+Press the [f] key and hit [enter] to enter failsafe mode
+Press the [1], [2], [3] or [4] key and hit [enter] to select the debug level
+[   11.231755] rtl960x-switch 1b000000.ethernet-switch lan1: Link is Up - 1Gbps/Full - flow control rx/tx
+- generating board file -
+[   11.633808] rtl960x-switch 1b000000.ethernet-switch lan1: Link is Down
+[   11.655447] procd: - early -
+[   11.659002] procd: - watchdog -
+[   12.282751] procd: - watchdog -
+[   12.286694] procd: - ubus -
+[   12.346410] procd: - init -
+Please press Enter to activate this console.
+[   13.037556] kmodloader: loading kernel modules from /etc/modules.d/*
+[   13.658748] Loading modules backported from Linux version v7.2-0-g8d3ae59288f1
+[   13.666931] Backport generated by backports.git v5.15.58-1-198-g2580fa90cb79
+[   13.876204] urngd: v1.0.2 started.
+[   13.901496] Realtek WLAN driver - version 4.0.8.5(2023-08-09)(SVN:)
+[   13.908542] Adaptivity function - version 9.7.08
+[   13.914240] =====>> INSIDE rtl8192cd_init_one <<=====
+[   13.920569] Device Name = RTKWiFi0 
+[   13.924487] VIF_NUM=0
+[   13.934611] Realtek WLAN driver 0000:00:01.0: enabling device (0000 -> 0003)
+[   13.942595] IS_RTL8822B_SERIES value8 = a 
+[   13.947171] Hardware type = RTL8822BE
+[   13.951309] MACHAL_version_init
+[   13.954833] 55772M
+[   13.954833] HALMAC_MAJOR_VER = 1
+[   13.954833] HALMAC_PROTOTYPE_VER = 6
+[   13.954833] HALMAC_MINOR_VER = 6
+[   13.954833] HALMAC_PATCH_VER = 23
+[   13.971946] [TRACE]halmac_init_adapter <===
+[   13.976615] halmac_init_adapter Succss 
+[   13.980958] [MACFM_software_init 256]wifi hal support Mac function = 0x11ff
+[   13.997906] not two slots, enable_efuse=1
+[   14.005371] DESC: cpu_addr 42bbec10, dma_handle c8ba6caa, size 605376
+[   14.013937] AMSDU: cpu_addr dc531d71, dma_handle 7d77a189, size 266240
+[   14.027858] 
+[   14.027858] WARNING!! Tend to configure wlan0 with zero MAC address!!
+[   14.036775] =====>> EXIT rtl8192cd_init_one <<=====
+[   14.042354] =====>> INSIDE rtl8192cd_init_one <<=====
+[   14.048934] [MACFM_software_init 256]wifi hal support Mac function = 0x11ff
+[   14.058658] not two slots, enable_efuse=1
+[   14.063304] 
+[   14.063304] WARNING!! Tend to configure wlan0-vxd with zero MAC address!!
+[   14.072635] =====>> EXIT rtl8192cd_init_one <<=====
+[   14.078839] =====>> INSIDE rtl8192cd_init_one <<=====
+[   14.084989] Device Name = RTKWiFi1 
+[   14.088914] VIF_NUM=0
+[   14.098836] Realtek WLAN driver 0001:00:01.0: enabling device (0000 -> 0003)
+[   14.106864] MACHAL_version_init
+[   14.110465] [MACFM_software_init 256]wifi hal support Mac function = 0x100
+[   14.123614] not two slots, enable_efuse=1
+[   14.131298] DESC: cpu_addr b60bb856, dma_handle f2b934f5, size 605376
+[   14.139855] AMSDU: cpu_addr 5c121072, dma_handle 33f9257e, size 266240
+[   14.149236] 
+[   14.149236] WARNING!! Tend to configure wlan1 with zero MAC address!!
+[   14.158195] =====>> EXIT rtl8192cd_init_one <<=====
+[   14.163748] =====>> INSIDE rtl8192cd_init_one <<=====
+[   14.170477] [MACFM_software_init 256]wifi hal support Mac function = 0x100
+[   14.180491] not two slots, enable_efuse=1
+[   14.185110] 
+[   14.185110] WARNING!! Tend to configure wlan1-vxd with zero MAC address!!
+[   14.194407] =====>> EXIT rtl8192cd_init_one <<=====
+[   14.200461] [__rtl8192cd_init(19106)] Register 2 interface(s) sucessfully
+[   14.224990] kmodloader: done loading kernel modules from /etc/modules.d/*
+[   20.092630] rtl960x-gmac 18012000.ethernet eth0: datapath up (RX ring 1024, TX ring 2048)
+[   20.110050] rtl960x-switch 1b000000.ethernet-switch lan1: configuring for phy/internal link mode
+[   20.123527] switch: port 1(lan1) entered blocking state
+[   20.129593] switch: port 1(lan1) entered disabled state
+[   20.136232] rtl960x-switch 1b000000.ethernet-switch lan1: entered allmulticast mode
+[   20.145217] rtl960x-gmac 18012000.ethernet eth0: entered allmulticast mode
+[   20.176344] rtl960x-switch 1b000000.ethernet-switch lan1: entered promiscuous mode
+[   20.246197] rtl960x-switch 1b000000.ethernet-switch lan2: configuring for phy/internal link mode
+[   20.257548] switch: port 2(lan2) entered blocking state
+[   20.263639] switch: port 2(lan2) entered disabled state
+[   20.269687] rtl960x-switch 1b000000.ethernet-switch lan2: entered allmulticast mode
+[   20.300181] rtl960x-switch 1b000000.ethernet-switch lan2: entered promiscuous mode
+[   20.348476] rtl960x-switch 1b000000.ethernet-switch lan3: configuring for phy/internal link mode
+[   20.361665] switch: port 3(lan3) entered blocking state
+[   20.367748] switch: port 3(lan3) entered disabled state
+[   20.374201] rtl960x-switch 1b000000.ethernet-switch lan3: entered allmulticast mode
+[   20.401859] rtl960x-switch 1b000000.ethernet-switch lan3: entered promiscuous mode
+[   20.417735] rtl960x-switch 1b000000.ethernet-switch lan4: configuring for phy/internal link mode
+[   20.429506] switch: port 4(lan4) entered blocking state
+[   20.435834] switch: port 4(lan4) entered disabled state
+[   20.442198] rtl960x-switch 1b000000.ethernet-switch lan4: entered allmulticast mode
+[   20.469830] rtl960x-switch 1b000000.ethernet-switch lan4: entered promiscuous mode
+[   22.194712] rtl960x-switch 1b000000.ethernet-switch lan1: Link is Up - 1Gbps/Full - flow control rx/tx
+[   22.208386] switch: port 1(lan1) entered blocking state
+[   22.214673] switch: port 1(lan1) entered forwarding state
+[   25.136475] chip_version=0x1005,WlanSupportAbility = 0x3
+[   25.152417] PrepareRXBD88XX(499):size=605376, alloc_dma_buf:a4f00000, ring_virt_addr:a4f00000, ring_dma_addr:04f00000
+[   25.164432] QNum: 0x0, RXBDHead: 0xb60bb856, tmp_dma_ring_addr:0x04f00000
+[   25.179247] head:b60bb856, ring_dma_addr:04f00000, size:2000
+[   25.185785] ptxbd_head:d4147146, tmp_tx_dma_ring_addr:04f02000
+[   25.192505] ptx_desc_head:a7136ce3, tmp_tx_dma_ring_addr2:04f32400, size: 20, 40
+[   25.200966] ptxbd_bcn_head:e8cb9a7b, tmp_tx_dma_ring_addr3:04f92c00,
+[   25.208123] ptxdesc_bcn_head:d9255a7d, tmp_tx_dma_ring_addr4:04f92c80, 
+[   25.215696] PrepareTXBD88XX(790), q_num:0, TXBD_RWPtr_Reg:0x3b0, TXBD_Reg:0x310, ptxbd:d4147146 04f02000, ptx_desc:a7136ce3 04f32400
+[   25.229401] PrepareTXBD88XX(790), q_num:1, TXBD_RWPtr_Reg:0x3ac, TXBD_Reg:0x330, ptxbd:ca1f2287 04f0a000, ptx_desc:2bf866ea 04f42400
+[   25.243105] PrepareTXBD88XX(790), q_num:2, TXBD_RWPtr_Reg:0x3a8, TXBD_Reg:0x328, ptxbd:646a4f3e 04f12000, ptx_desc:6bd623d5 04f52400
+[   25.256906] PrepareTXBD88XX(790), q_num:3, TXBD_RWPtr_Reg:0x3a4, TXBD_Reg:0x320, ptxbd:289f47f3 04f1a000, ptx_desc:b1d5a190 04f62400
+[   25.270623] PrepareTXBD88XX(790), q_num:4, TXBD_RWPtr_Reg:0x3a0, TXBD_Reg:0x318, ptxbd:fb4e06b2 04f22000, ptx_desc:a3d3a8c0 04f72400
+[   25.284321] PrepareTXBD88XX(790), q_num:5, TXBD_RWPtr_Reg:0x3b8, TXBD_Reg:0x340, ptxbd:fcb784a7 04f2a000, ptx_desc:0e13f85c 04f82400
+[   25.297876] PrepareTXBD88XX(790), q_num:6, TXBD_RWPtr_Reg:0x3bc, TXBD_Reg:0x348, ptxbd:8690b6d5 04f2b000, ptx_desc:135cada6 04f84400
+[   25.311415] PrepareTXBD88XX(790), q_num:7, TXBD_RWPtr_Reg:0x3c0, TXBD_Reg:0x350, ptxbd:af49bf6a 04f2c000, ptx_desc:808cd25c 04f86400
+[   25.324960] PrepareTXBD88XX(790), q_num:8, TXBD_RWPtr_Reg:0x3c4, TXBD_Reg:0x358, ptxbd:be172859 04f2d000, ptx_desc:b0e7fbe8 04f88400
+[   25.338538] PrepareTXBD88XX(790), q_num:9, TXBD_RWPtr_Reg:0x3c8, TXBD_Reg:0x360, ptxbd:15c955c7 04f2e000, ptx_desc:e906752e 04f8a400
+[   25.352110] PrepareTXBD88XX(790), q_num:10, TXBD_RWPtr_Reg:0x3cc, TXBD_Reg:0x368, ptxbd:0ae4a195 04f2f000, ptx_desc:10443d81 04f8c400
+[   25.365772] PrepareTXBD88XX(790), q_num:11, TXBD_RWPtr_Reg:0x3d0, TXBD_Reg:0x370, ptxbd:92ce0ce7 04f30000, ptx_desc:b255d13c 04f8e400
+[   25.379450] PrepareTXBD88XX(790), q_num:12, TXBD_RWPtr_Reg:0x3d4, TXBD_Reg:0x378, ptxbd:19a7e190 04f31000, ptx_desc:4a209ecf 04f90400
+[   25.393085] PrepareTXBD88XX(790), q_num:13, TXBD_RWPtr_Reg:0x0, TXBD_Reg:0x0, ptxbd:8afea4c7 04f32000, ptx_desc:4fa37e8d 04f92400
+[   25.406366] PrepareTXBD88XX(790), q_num:14, TXBD_RWPtr_Reg:0x0, TXBD_Reg:0x308, ptxbd:e8cb9a7b 04f92c00, ptx_desc:d9255a7d 04f92c80
+[   25.419830] ptxbd_bcn[0]: 0xa4f92c00, Dword0: 0x28, Dword1: 0x4f92c80 
+[   25.428326] acli: domain:1 cn: US found: 1
+[   25.433433] eric-8822 [ODM_software_init][15583] 
+[   25.438744] clock 25MHz
+[   25.448744] 
+[   25.448744] 
+[   25.448744] ************* Initialize MAC/PHY parameter *************
+[   25.459201] [MAC_REG_8192Emp]
+[   25.462672] RTL8192E_MAC_PHY_Parameter_v016_MP_20130705
+[   25.469011] [PHY_REG_8192Emp]
+[   25.472686] RTL8192E_MAC_PHY_Parameter_v043_MP_20141229
+[   25.479230] [PHY_REG_PG_8192E_new]
+[   25.483165] RL6286_MAC_PHY_Parameter_v024_20130125
+[   25.488609] [AGC_TAB_8192Emp]
+[   25.492092] RTL8192E_MAC_PHY_Parameter_v043_MP_20141229
+[   25.498258] [RadioA_8192Emp]
+[   25.501655] RTL8192E_MAC_PHY_Parameter_v043_MP_20141229
+[   25.855508] [RadioB_8192Emp]
+[   25.858796] RTL8192E_MAC_PHY_Parameter_v043_MP_20141229
+[   26.187443] [PHY_ConfigTXPwrTrackingWithParaFile 5183]
+[   26.193244] [PHY_ConfigTXPwrTrackingWithParaFile 5245] read_bytes=2246
+[   26.200575] [TxPowerTrack_AP_8192E]
+[   26.578713] Default mcst_min_rsvd_mem (3000 KB) is lower than 1.167 * kernel's min_free_kbytes (4778 KB), reset mcst_min_rsvd_mem to 4778 KB
+[   26.600697] chip_version=0x1009,WlanSupportAbility = 0x3
+[   26.615812] PrepareRXBD88XX(499):size=605376, alloc_dma_buf:a4e00000, ring_virt_addr:a4e00000, ring_dma_addr:04e00000
+[   26.627728] QNum: 0x0, RXBDHead: 0x42bbec10, tmp_dma_ring_addr:0x04e00000
+[   26.643246] head:42bbec10, ring_dma_addr:04e00000, size:2000
+[   26.649659] ptxbd_head:6cefa965, tmp_tx_dma_ring_addr:04e02000
+[   26.656433] ptx_desc_head:6ed38740, tmp_tx_dma_ring_addr2:04e32400, size: 20, 40
+[   26.664912] ptxbd_bcn_head:4b59a0f3, tmp_tx_dma_ring_addr3:04e92c00,
+[   26.672201] ptxdesc_bcn_head:f676abdd, tmp_tx_dma_ring_addr4:04e92c80, 
+[   26.679666] PrepareTXBD88XX(790), q_num:0, TXBD_RWPtr_Reg:0x3b0, TXBD_Reg:0x310, ptxbd:6cefa965 04e02000, ptx_desc:6ed38740 04e32400
+[   26.693524] PrepareTXBD88XX(790), q_num:1, TXBD_RWPtr_Reg:0x3ac, TXBD_Reg:0x330, ptxbd:3f628bcd 04e0a000, ptx_desc:24dc789b 04e42400
+[   26.707266] PrepareTXBD88XX(790), q_num:2, TXBD_RWPtr_Reg:0x3a8, TXBD_Reg:0x328, ptxbd:09a9b233 04e12000, ptx_desc:9392c98c 04e52400
+[   26.720990] PrepareTXBD88XX(790), q_num:3, TXBD_RWPtr_Reg:0x3a4, TXBD_Reg:0x320, ptxbd:d7573544 04e1a000, ptx_desc:cde821e0 04e62400
+[   26.734684] PrepareTXBD88XX(790), q_num:4, TXBD_RWPtr_Reg:0x3a0, TXBD_Reg:0x318, ptxbd:6a1b3314 04e22000, ptx_desc:b4b419af 04e72400
+[   26.748420] PrepareTXBD88XX(790), q_num:5, TXBD_RWPtr_Reg:0x3b8, TXBD_Reg:0x340, ptxbd:d61d589a 04e2a000, ptx_desc:db572c37 04e82400
+[   26.761967] PrepareTXBD88XX(790), q_num:6, TXBD_RWPtr_Reg:0x3bc, TXBD_Reg:0x348, ptxbd:b396c06d 04e2b000, ptx_desc:962c86f5 04e84400
+[   26.775566] PrepareTXBD88XX(790), q_num:7, TXBD_RWPtr_Reg:0x3c0, TXBD_Reg:0x350, ptxbd:efe4a487 04e2c000, ptx_desc:8bcc2e92 04e86400
+[   26.789116] PrepareTXBD88XX(790), q_num:8, TXBD_RWPtr_Reg:0x3c4, TXBD_Reg:0x358, ptxbd:4c2be8a1 04e2d000, ptx_desc:e365d5be 04e88400
+[   26.802654] PrepareTXBD88XX(790), q_num:9, TXBD_RWPtr_Reg:0x3c8, TXBD_Reg:0x360, ptxbd:b4f778e1 04e2e000, ptx_desc:7b345857 04e8a400
+[   26.816203] PrepareTXBD88XX(790), q_num:10, TXBD_RWPtr_Reg:0x3cc, TXBD_Reg:0x368, ptxbd:7013e908 04e2f000, ptx_desc:efd62ece 04e8c400
+[   26.829845] PrepareTXBD88XX(790), q_num:11, TXBD_RWPtr_Reg:0x3d0, TXBD_Reg:0x370, ptxbd:1059a797 04e30000, ptx_desc:20a3224b 04e8e400
+[   26.843496] PrepareTXBD88XX(790), q_num:12, TXBD_RWPtr_Reg:0x3d4, TXBD_Reg:0x378, ptxbd:8aae770c 04e31000, ptx_desc:5af44ba5 04e90400
+[   26.857172] PrepareTXBD88XX(790), q_num:13, TXBD_RWPtr_Reg:0x132c, TXBD_Reg:0x1320, ptxbd:2d438cca 04e32000, ptx_desc:ced0e36f 04e92400
+[   26.870955] PrepareTXBD88XX(790), q_num:14, TXBD_RWPtr_Reg:0x0, TXBD_Reg:0x308, ptxbd:4b59a0f3 04e92c00, ptx_desc:f676abdd 04e92c80
+[   26.884427] ptxbd_bcn[0]: 0xa4e92c00, Dword0: 0x30, Dword1: 0x4e92c80 
+[   26.892879] acli: domain:1 cn: US found: 1
+[   26.897771] eric-8822 [ODM_software_init][15583] 
+[   26.903090] clock 25MHz
+[   26.905856] [TRACE]pre_init_system_cfg_8822b ===>
+[   26.911156] [TRACE]set_hw_value_88xx ===>
+[   26.915693] [TRACE]set_hw_value_88xx <===
+[   26.920234] [TRACE]pre_init_system_cfg_8822b <===
+[   26.925566] [TRACE]mac_pwr_switch_pcie_8822b ===>
+[   26.930861] [TRACE]pwr = 1
+[   26.933933] [TRACE]8822B pwr seq ver = V35
+[   26.939177] [TRACE]mac_pwr_switch_pcie_8822b <===
+[   26.944495] InitPON OK!!!
+[   26.947492] [TRACE]init_system_cfg_8822b ===>
+[   26.952415] [TRACE]init_system_cfg_8822b <===
+[   26.957320] InitMAC Page0 
+[   26.960373] [TRACE]download_firmware_88xx ===>
+[   26.965349] [TRACE]halmac h2c ver = f, fw h2c ver = f!!
+[   26.976526] [TRACE]=== FW info ===
+[   26.980377] [TRACE]ver : 1F
+[   26.983553] [TRACE]sub-ver : 0
+[   26.986981] [TRACE]sub-idx : 0
+[   26.990386] [TRACE]build : 2024/11/11 16:26
+[   26.995073] [TRACE]Dlfw OK, enable CPU
+[   26.999241] [TRACE]0x80=0xC078, cnt=5000
+[   27.003611] [TRACE]download_firmware_88xx <===
+[   27.008567] >>SetBeaconDownload88XX
+[   27.012451] Init Download FW OK 
+[   27.016040] [TRACE]cfg_la_mode_88xx ===>
+[   27.020407] [TRACE]cfg_la_mode_88xx <===
+[   27.024778] [TRACE]init_mac_cfg_88xx ===>
+[   27.029240] [TRACE]init_trx_cfg_8822b ===>
+[   27.033799] [TRACE]rqpn_parser_88xx done
+[   27.038170] [TRACE]pg_num_parser_88xx done
+[   27.042786] [TRACE]h2c fs : 1024
+[   27.046382] [TRACE]init_trx_cfg_8822b <===
+[   27.050942] [TRACE]init_protocol_cfg_8822b ===>
+[   27.055990] [TRACE]init_protocol_cfg_8822b <===
+[   27.061037] [TRACE]init_edca_cfg_8822b ===>
+[   27.065706] [TRACE]init_edca_cfg_8822b <===
+[   27.070363] [TRACE]init_wmac_cfg_8822b ===>
+[   27.075024] [TRACE]init_wmac_cfg_8822b <===
+[   27.079681] [TRACE]init_mac_cfg_88xx <===
+[   27.084145] halmac_init_mac_cfg OK
+[   27.087936] halmac_cfg_rx_aggregation OK
+[   27.092302] [TRACE]cfg_mac_addr_88xx ===>
+[   27.096762] [TRACE]cfg_mac_addr_88xx <===
+[   27.101226] halmac_init_mac_cfg OK
+[   27.105016] [TRACE]cfg_drv_info_8822b ===>
+[   27.109574] [TRACE]drv info = 1
+[   27.113075] [TRACE]cfg_drv_info_8822b <===
+[   27.118404] [GetHwReg88XX][size PHY_REG_PG_8822Bmp_Type0]
+[   27.124516] [GetHwReg88XX][PHY_REG_PG_8822Bmp_Type0]
+[   27.130588] RL6302_MAC_PHY_Parameter_v018_20140708
+[   27.653407] start_addr=(0x20000), end_addr=(0x40000), buffer_size=(0x20000), smp_number_max=(16384)
+[   27.663729] [set_8822_trx_regs] +++ 
+[   27.849457] -----------old efuse content 0x3D7 = 0xf0
+[   27.855208] -----------old efuse content 0x3D8 = 0xf2
+[   27.861704] Default mcst_min_rsvd_mem (3000 KB) is lower than 1.167 * kernel's min_free_kbytes (4778 KB), reset mcst_min_rsvd_mem to 4778 KB
+[   30.461319] chip_version=0x1005,WlanSupportAbility = 0x3
+[   30.478486] PrepareRXBD88XX(499):size=605376, alloc_dma_buf:a4f00000, ring_virt_addr:a4f00000, ring_dma_addr:04f00000
+[   30.490388] QNum: 0x0, RXBDHead: 0xb60bb856, tmp_dma_ring_addr:0x04f00000
+[   30.503367] head:b60bb856, ring_dma_addr:04f00000, size:2000
+[   30.509714] ptxbd_head:d4147146, tmp_tx_dma_ring_addr:04f02000
+[   30.516298] ptx_desc_head:a7136ce3, tmp_tx_dma_ring_addr2:04f32400, size: 20, 40
+[   30.524628] ptxbd_bcn_head:e8cb9a7b, tmp_tx_dma_ring_addr3:04f92c00,
+[   30.531778] ptxdesc_bcn_head:d9255a7d, tmp_tx_dma_ring_addr4:04f92c80, 
+[   30.539174] PrepareTXBD88XX(790), q_num:0, TXBD_RWPtr_Reg:0x3b0, TXBD_Reg:0x310, ptxbd:d4147146 04f02000, ptx_desc:a7136ce3 04f32400
+[   30.552691] PrepareTXBD88XX(790), q_num:1, TXBD_RWPtr_Reg:0x3ac, TXBD_Reg:0x330, ptxbd:ca1f2287 04f0a000, ptx_desc:2bf866ea 04f42400
+[   30.566231] PrepareTXBD88XX(790), q_num:2, TXBD_RWPtr_Reg:0x3a8, TXBD_Reg:0x328, ptxbd:646a4f3e 04f12000, ptx_desc:6bd623d5 04f52400
+[   30.579796] PrepareTXBD88XX(790), q_num:3, TXBD_RWPtr_Reg:0x3a4, TXBD_Reg:0x320, ptxbd:289f47f3 04f1a000, ptx_desc:b1d5a190 04f62400
+[   30.593320] PrepareTXBD88XX(790), q_num:4, TXBD_RWPtr_Reg:0x3a0, TXBD_Reg:0x318, ptxbd:fb4e06b2 04f22000, ptx_desc:a3d3a8c0 04f72400
+[   30.606834] PrepareTXBD88XX(790), q_num:5, TXBD_RWPtr_Reg:0x3b8, TXBD_Reg:0x340, ptxbd:fcb784a7 04f2a000, ptx_desc:0e13f85c 04f82400
+[   30.620207] PrepareTXBD88XX(790), q_num:6, TXBD_RWPtr_Reg:0x3bc, TXBD_Reg:0x348, ptxbd:8690b6d5 04f2b000, ptx_desc:135cada6 04f84400
+[   30.633611] PrepareTXBD88XX(790), q_num:7, TXBD_RWPtr_Reg:0x3c0, TXBD_Reg:0x350, ptxbd:af49bf6a 04f2c000, ptx_desc:808cd25c 04f86400
+[   30.646976] PrepareTXBD88XX(790), q_num:8, TXBD_RWPtr_Reg:0x3c4, TXBD_Reg:0x358, ptxbd:be172859 04f2d000, ptx_desc:b0e7fbe8 04f88400
+[   30.660355] PrepareTXBD88XX(790), q_num:9, TXBD_RWPtr_Reg:0x3c8, TXBD_Reg:0x360, ptxbd:15c955c7 04f2e000, ptx_desc:e906752e 04f8a400
+[   30.673742] PrepareTXBD88XX(790), q_num:10, TXBD_RWPtr_Reg:0x3cc, TXBD_Reg:0x368, ptxbd:0ae4a195 04f2f000, ptx_desc:10443d81 04f8c400
+[   30.687246] PrepareTXBD88XX(790), q_num:11, TXBD_RWPtr_Reg:0x3d0, TXBD_Reg:0x370, ptxbd:92ce0ce7 04f30000, ptx_desc:b255d13c 04f8e400
+[   30.700744] PrepareTXBD88XX(790), q_num:12, TXBD_RWPtr_Reg:0x3d4, TXBD_Reg:0x378, ptxbd:19a7e190 04f31000, ptx_desc:4a209ecf 04f90400
+[   30.714233] PrepareTXBD88XX(790), q_num:13, TXBD_RWPtr_Reg:0x0, TXBD_Reg:0x0, ptxbd:8afea4c7 04f32000, ptx_desc:4fa37e8d 04f92400
+[   30.727297] PrepareTXBD88XX(790), q_num:14, TXBD_RWPtr_Reg:0x0, TXBD_Reg:0x308, ptxbd:e8cb9a7b 04f92c00, ptx_desc:d9255a7d 04f92c80
+[   30.740556] ptxbd_bcn[0]: 0xa4f92c00, Dword0: 0x28, Dword1: 0x4f92c80 
+[   30.748597] acli: domain:1 cn: US found: 1
+[   30.753392] eric-8822 [ODM_software_init][15583] 
+[   30.758661] clock 25MHz
+[   30.768336] 
+[   30.768336] 
+[   30.768336] ************* Initialize MAC/PHY parameter *************
+[   30.778716] [MAC_REG_8192Emp]
+[   30.782080] RTL8192E_MAC_PHY_Parameter_v016_MP_20130705
+[   30.788148] [PHY_REG_8192Emp]
+[   30.791664] RTL8192E_MAC_PHY_Parameter_v043_MP_20141229
+[   30.798144] [PHY_REG_PG_8192E_new]
+[   30.802105] RL6286_MAC_PHY_Parameter_v024_20130125
+[   30.807548] [AGC_TAB_8192Emp]
+[   30.810971] RTL8192E_MAC_PHY_Parameter_v043_MP_20141229
+[   30.817129] [RadioA_8192Emp]
+[   30.820520] RTL8192E_MAC_PHY_Parameter_v043_MP_20141229
+[   31.174679] [RadioB_8192Emp]
+[   31.177983] RTL8192E_MAC_PHY_Parameter_v043_MP_20141229
+[   31.506564] [PHY_ConfigTXPwrTrackingWithParaFile 5183]
+[   31.512367] [PHY_ConfigTXPwrTrackingWithParaFile 5245] read_bytes=2246
+[   31.519652] [TxPowerTrack_AP_8192E]
+[   33.057455] switch: port 5(wlan1) entered blocking state
+[   33.063468] switch: port 5(wlan1) entered disabled state
+[   33.069459] RTKWiFi1 RTKWiFi1 wlan1: entered allmulticast mode
+[   33.076900] RTKWiFi1 RTKWiFi1 wlan1: entered promiscuous mode
+[   33.083869] switch: port 5(wlan1) entered blocking state
+[   33.089868] switch: port 5(wlan1) entered forwarding state
+[   87.062756] switch: port 5(wlan1) entered disabled state
+[   88.080518] chip_version=0x1005,WlanSupportAbility = 0x3
+[   88.095699] PrepareRXBD88XX(499):size=605376, alloc_dma_buf:a4f00000, ring_virt_addr:a4f00000, ring_dma_addr:04f00000
+[   88.107634] QNum: 0x0, RXBDHead: 0xb60bb856, tmp_dma_ring_addr:0x04f00000
+[   88.120616] head:b60bb856, ring_dma_addr:04f00000, size:2000
+[   88.126976] ptxbd_head:d4147146, tmp_tx_dma_ring_addr:04f02000
+[   88.133550] ptx_desc_head:a7136ce3, tmp_tx_dma_ring_addr2:04f32400, size: 20, 40
+[   88.141930] ptxbd_bcn_head:e8cb9a7b, tmp_tx_dma_ring_addr3:04f92c00,
+[   88.149071] ptxdesc_bcn_head:d9255a7d, tmp_tx_dma_ring_addr4:04f92c80, 
+[   88.156510] PrepareTXBD88XX(790), q_num:0, TXBD_RWPtr_Reg:0x3b0, TXBD_Reg:0x310, ptxbd:d4147146 04f02000, ptx_desc:a7136ce3 04f32400
+[   88.170091] PrepareTXBD88XX(790), q_num:1, TXBD_RWPtr_Reg:0x3ac, TXBD_Reg:0x330, ptxbd:ca1f2287 04f0a000, ptx_desc:2bf866ea 04f42400
+[   88.183710] PrepareTXBD88XX(790), q_num:2, TXBD_RWPtr_Reg:0x3a8, TXBD_Reg:0x328, ptxbd:646a4f3e 04f12000, ptx_desc:6bd623d5 04f52400
+[   88.197326] PrepareTXBD88XX(790), q_num:3, TXBD_RWPtr_Reg:0x3a4, TXBD_Reg:0x320, ptxbd:289f47f3 04f1a000, ptx_desc:b1d5a190 04f62400
+[   88.210938] PrepareTXBD88XX(790), q_num:4, TXBD_RWPtr_Reg:0x3a0, TXBD_Reg:0x318, ptxbd:fb4e06b2 04f22000, ptx_desc:a3d3a8c0 04f72400
+[   88.224520] PrepareTXBD88XX(790), q_num:5, TXBD_RWPtr_Reg:0x3b8, TXBD_Reg:0x340, ptxbd:fcb784a7 04f2a000, ptx_desc:0e13f85c 04f82400
+[   88.237964] PrepareTXBD88XX(790), q_num:6, TXBD_RWPtr_Reg:0x3bc, TXBD_Reg:0x348, ptxbd:8690b6d5 04f2b000, ptx_desc:135cada6 04f84400
+[   88.251420] PrepareTXBD88XX(790), q_num:7, TXBD_RWPtr_Reg:0x3c0, TXBD_Reg:0x350, ptxbd:af49bf6a 04f2c000, ptx_desc:808cd25c 04f86400
+[   88.264843] PrepareTXBD88XX(790), q_num:8, TXBD_RWPtr_Reg:0x3c4, TXBD_Reg:0x358, ptxbd:be172859 04f2d000, ptx_desc:b0e7fbe8 04f88400
+[   88.278280] PrepareTXBD88XX(790), q_num:9, TXBD_RWPtr_Reg:0x3c8, TXBD_Reg:0x360, ptxbd:15c955c7 04f2e000, ptx_desc:e906752e 04f8a400
+[   88.291736] PrepareTXBD88XX(790), q_num:10, TXBD_RWPtr_Reg:0x3cc, TXBD_Reg:0x368, ptxbd:0ae4a195 04f2f000, ptx_desc:10443d81 04f8c400
+[   88.305287] PrepareTXBD88XX(790), q_num:11, TXBD_RWPtr_Reg:0x3d0, TXBD_Reg:0x370, ptxbd:92ce0ce7 04f30000, ptx_desc:b255d13c 04f8e400
+[   88.318821] PrepareTXBD88XX(790), q_num:12, TXBD_RWPtr_Reg:0x3d4, TXBD_Reg:0x378, ptxbd:19a7e190 04f31000, ptx_desc:4a209ecf 04f90400
+[   88.332375] PrepareTXBD88XX(790), q_num:13, TXBD_RWPtr_Reg:0x0, TXBD_Reg:0x0, ptxbd:8afea4c7 04f32000, ptx_desc:4fa37e8d 04f92400
+[   88.345507] PrepareTXBD88XX(790), q_num:14, TXBD_RWPtr_Reg:0x0, TXBD_Reg:0x308, ptxbd:e8cb9a7b 04f92c00, ptx_desc:d9255a7d 04f92c80
+[   88.358838] ptxbd_bcn[0]: 0xa4f92c00, Dword0: 0x28, Dword1: 0x4f92c80 
+[   88.367053] acli: domain:1 cn: US found: 1
+[   88.371892] eric-8822 [ODM_software_init][15583] 
+[   88.377173] clock 25MHz
+[   88.386835] 
+[   88.386835] 
+[   88.386835] ************* Initialize MAC/PHY parameter *************
+[   88.397234] [MAC_REG_8192Emp]
+[   88.400630] RTL8192E_MAC_PHY_Parameter_v016_MP_20130705
+[   88.406755] [PHY_REG_8192Emp]
+[   88.410408] RTL8192E_MAC_PHY_Parameter_v043_MP_20141229
+[   88.416994] [PHY_REG_PG_8192E_new]
+[   88.420990] RL6286_MAC_PHY_Parameter_v024_20130125
+[   88.426441] [AGC_TAB_8192Emp]
+[   88.429816] RTL8192E_MAC_PHY_Parameter_v043_MP_20141229
+[   88.436178] [RadioA_8192Emp]
+[   88.439519] RTL8192E_MAC_PHY_Parameter_v043_MP_20141229
+[   88.794714] [RadioB_8192Emp]
+[   88.798030] RTL8192E_MAC_PHY_Parameter_v043_MP_20141229
+[   89.127913] [PHY_ConfigTXPwrTrackingWithParaFile 5183]
+[   89.133728] [PHY_ConfigTXPwrTrackingWithParaFile 5245] read_bytes=2246
+[   89.141086] [TxPowerTrack_AP_8192E]
+[   89.520599] switch: port 5(wlan1) entered blocking state
+[   89.529233] switch: port 5(wlan1) entered forwarding state
+
+[CAPTURE_DONE 31679 bytes]

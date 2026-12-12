@@ -1,0 +1,44 @@
+
+>>> echo ===PWRTABLE_TEST===
+echo ===PWRTABLE_TEST===
+===PWRTABLE_TEST===
+root@OpenWrt:~# 
+>>> for m in txpwr_lmt_index=4 pwrlevelCCK_A=2a2a2a2c2c2c2c2c2c2d2d2d2d2d pwrlevelCCK_B=2d2d2d2c2c2c2c2c2c2c2d2d2d2d2 pwrdiffHT40_2S=0000000000000000000000000000 pwrdiffHT20=0f0f0efdedfdededfddedededede pwrdiffOFDM=3131310000000000000000000000 tssi_enable=0 ther=33 xcap=37; do printf "TEST %-22s " "$m"; mibset wlan1 "$m" 2>&1 | tail -1; done
+for m in txpwr_lmt_index=4 pwrlevelCCK_A=2a2a2a2c2c2c2c2c2c2d2d2
+d2d2d pwrlevelCCK_B=2d2d2d2c2c2c2c2c2c2c2d2d2d2d2 pwrdiffHT40_2S=000000000000000
+0000000000000 pwrdiffHT20=0f0f0efdedfdededfddedededede pwrdiffOFDM=3131310000000
+000000000000000 tssi_enable=0 ther=33 xcap=37; do printf "TEST %-22s " "$m"; mib
+set wlan1 "$m" 2>&1 | tail -1; done
+TEST txpwr_lmt_index=4      wlan1: 私有表不可用，使用固定 cmd 0x89f1
+TEST pwrlevelCCK_A=2a2a2a2c2c2c2c2c2c2d2d2d2d2d wlan1: 私有表不可用，使用固定 cmd 0x89f1
+TEST pwrlevelCCK_B=2d2d2d2c2c2c2c2c2c2c2d2d2d2d2 set_mib: Operation not permitted
+TEST pwrdiffHT40_2S=0000000000000000000000000000 wlan1: 私有表不可用，使用固定 cmd 0x89f1
+TEST pwrdiffHT20=0f0f0efdedfdededfddedededede wlan1: 私有表不可用，使用固定 cmd 0x89f1
+TEST pwrdiffOFDM=3131310000000000000000000000 wlan1: 私有表不可用，使用固定 cmd 0x89f1
+TEST tssi_enable=0          wlan1: 私有表不可用，使用固定 cmd 0x89f1
+TEST ther=33                wlan1: 私有表不可用，使用固定 cmd 0x89f1
+TEST xcap=37                wlan1: 私有表不可用，使用固定 cmd 0x89f1
+root@OpenWrt:~# 
+>>> echo ===PROC_STAT===
+echo ===PROC_STAT===
+===PROC_STAT===
+root@OpenWrt:~# 
+>>> ls /proc/rtl8192cd 2>/dev/null; ls /proc/net/rtl8192cd 2>/dev/null
+ls /proc/rtl8192cd 2>/dev/null; ls /proc/net/rtl8192cd 2>/dev/nu
+ll
+root@OpenWrt:~# 
+>>> echo ===TX_NOW===
+echo ===TX_NOW===
+===TX_NOW===
+root@OpenWrt:~# 
+>>> ifconfig wlan1 | grep "TX packets"
+ifconfig wlan1 | grep "TX packets"
+          TX packets:0 errors:0 dropped:0 overruns:0 carrier:0
+root@OpenWrt:~# 
+>>> echo ===TEST_END===
+echo ===TEST_END===
+===TEST_END===
+root@OpenWrt:~# 
+=== CAPTURE PHASE ===
+
+[CAPTURE_DONE 0 bytes]

@@ -1,0 +1,34 @@
+# ===== 项目元数据 =====
+.workbuddy/
+
+# ===== 原厂固件备份 / 抓取数据（含运营商信息 + 体积大，不公开）=====
+dumps/
+build/rootfs_r1/
+build/unpacked/
+
+# ===== 含登录密码的脚本 / 日志 =====
+tools/ubus_login.json
+tools/serial_login.py
+logs/console_*.log
+logs/login*.txt
+logs/kernel_boot.txt
+logs/boot_after_powercycle.txt
+logs/uboot_*.log
+logs/tftp.log
+
+# ===== 含原始密码的中间镜像 / 未修复驱动 / 无效占位文件 =====
+build/out/mtd8_orig_for_verify.img
+build/out/mtd8_fixed_ftfix.img
+rtl8192cd_new.ko
+rtl8192cd_new_stripped.ko
+rtl8192cd_dl.err
+rtl8192cd_device_original.ko
+
+# ===== 备份 / 临时文件 =====
+*.bak
+*.bak_*
+cookies.txt
+*.lock
+*.tmp
+Thumbs.db
+.DS_Store

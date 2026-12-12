@@ -1,0 +1,1 @@
+echo ---MTD; grep rootfs_data /proc/mtd; echo ---DMESG; dmesg | grep -iE 'jffs2|rootfs_data|overlay|ECC' | tail -n 15; echo ---TRY; mount -t jffs2 /dev/mtdblock8 /mnt; echo ret=$?; ls /mnt | head; umount /mnt 2>/dev/null; echo ---HOSTNAME; cat /proc/cmdline

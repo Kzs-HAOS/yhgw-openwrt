@@ -1,0 +1,36 @@
+
+>>> echo MARK_BEGIN
+echo MARK_BEGIN
+MARK_BEGIN
+root@OpenWrt:~# 
+>>> wc -c /etc/board.json
+wc -c /etc/board.json
+0 /etc/board.json
+root@OpenWrt:~# 
+>>> wc -c /rom/etc/board.json
+wc -c /rom/etc/board.json
+wc: /rom/etc/board.json: No such file or directory
+root@OpenWrt:~# 
+>>> echo CUR_TAIL
+echo CUR_TAIL
+CUR_TAIL
+root@OpenWrt:~# 
+>>> tail -c 160 /etc/board.json
+tail -c 160 /etc/board.json
+root@OpenWrt:~# 
+>>> echo ROM_TAIL
+echo ROM_TAIL
+ROM_TAIL
+root@OpenWrt:~# 
+>>> tail -c 160 /rom/etc/board.json
+tail -c 160 /rom/etc/board.json
+tail: can't open '/rom/etc/board.json': No such file or directory
+tail: no files
+root@OpenWrt:~# 
+>>> echo MARK_END
+echo MARK_END
+MARK_END
+root@OpenWrt:~# 
+=== CAPTURE PHASE ===
+
+[CAPTURE_DONE 0 bytes]

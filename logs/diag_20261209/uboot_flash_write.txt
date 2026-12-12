@@ -1,0 +1,20 @@
+
+>>> spi_nand erase 0x2100000 0x900000
+spi_nand erase 0x2100000 0x900000
+72 block(s) erased 
+9607C/9603C# 
+>>> echo ERASE_DONE
+echo ERASE_DONE
+ERASE_DONE
+9607C/9603C# 
+>>> spi_nand write 0x83000000 0x2100000 0x900000
+spi_nand write 0x83000000 0x2100000 0x900000
+
+>>> echo WRITE_DONE
+
+=== CAPTURE PHASE ===
+done
+9607C/9603C# echo WRITE_DONE
+WRITE_DONE
+9607C/9603C# 
+[CAPTURE_DONE 61 bytes]

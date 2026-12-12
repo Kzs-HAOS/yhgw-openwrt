@@ -1,0 +1,47 @@
+cat /tmp/v_odump.txt
+
+BEGIN_MARK
+===UPPER_TOP===
+drwxr-xr-x    7 root     root          4096 Oct  4 16:44 .
+drwxr-xr-x    4 root     root          4096 Dec  9 12:17 ..
+drwxr-xr-x    8 root     root          4096 Dec  9 11:57 etc
+drwxr-xr-x    5 root     root          4096 Dec  9 11:58 lib
+drwxr-x---    2 root     root          4096 Dec  9 12:02 root
+lrwxrwxrwx    1 root     root             8 Oct  4 16:44 run -> /var/run
+drwxr-xr-x    5 root     root          4096 Dec  9 11:58 usr
+drwxr-xr-x    3 root     root          4096 Dec  9 11:58 www
+===DU_TOP===
+856	/overlay/upper/www
+416	/overlay/upper/usr
+196	/overlay/upper/lib
+136	/overlay/upper/etc
+4	/overlay/upper/root
+0	/overlay/upper/run
+===DU_ETC===
+44	/overlay/upper/etc/config
+36	/overlay/upper/etc/apk
+8	/overlay/upper/etc/init.d
+8	/overlay/upper/etc/crontabs
+4	/overlay/upper/etc/urandom.seed
+4	/overlay/upper/etc/uci-defaults
+4	/overlay/upper/etc/shadow-
+4	/overlay/upper/etc/shadow
+4	/overlay/upper/etc/rc.local
+4	/overlay/upper/etc/rc.d
+4	/overlay/upper/etc/passwd-
+4	/overlay/upper/etc/passwd
+0	/overlay/upper/etc/testwrite.txt
+0	/overlay/upper/etc/resolv.conf
+0	/overlay/upper/etc/board.json
+===DU_USR===
+208	/overlay/upper/usr/lib
+152	/overlay/upper/usr/share
+48	/overlay/upper/usr/libexec
+0	/overlay/upper/usr/testwrite.txt
+===APK_CACHE===
+156	/overlay/upper/lib/apk
+===INODE===
+END_MARK
+root@OpenWrt:~# 
+root@OpenWrt:~# 
+[CAPTURE_DONE 1435 bytes]

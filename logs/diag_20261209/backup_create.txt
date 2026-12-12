@@ -1,0 +1,19 @@
+
+>>> mkdir -p /tmp/bak; dd if=/dev/mtdblock8 of=/tmp/bak/mtd8_full.img bs=64K 2>/tmp/bak/dd.err; echo DD_RC=$?; ls -l /tmp/bak/mtd8_full.img; md5sum /tmp/bak/mtd8_full.img; tar czf /tmp/bak/config.tgz /etc/config /etc/apk /etc/shadow /etc/passwd /etc/rc.local /etc/hosts /etc/firewall.user /etc/board.json /etc/init.d /etc/rc.d 2>/tmp/bak/tar.err; echo TAR_RC=$?; ls -l /tmp/bak/config.tgz; md5sum /tmp/bak/config.tgz; echo BAK_DONE
+mkdir -p /tmp/bak; dd if=/dev/mtdblock8 of=/tmp/bak/mtd8_full.im
+g bs=64K 2>/tmp/bak/dd.err; echo DD_RC=$?; ls -l /tmp/bak/mtd8_full.img; md5sum 
+/tmp/bak/mtd8_full.img; tar czf /tmp/bak/config.tgz /etc/config /etc/apk /etc/sh
+adow /etc/passwd /etc/rc.local /etc/hosts /etc/firewall.user /etc/board.json /et
+c/init.d /etc/rc.d 2>/tmp/bak/tar.err; echo TAR_RC=$?; ls -l /tmp/bak/config.tgz
+; md5sum /tmp/bak/config.tgz; echo BAK_DONE
+
+=== CAPTURE PHASE ===
+DD_RC=0
+-rw-r--r--    1 root     root       9437184 Dec  9 12:57 [0;0m/tmp/bak/mtd8_full.img[m
+6eef0144e43b24355b3d2766a41f444c  /tmp/bak/mtd8_full.img
+TAR_RC=1
+-rw-r--r--    1 root     root         19115 Dec  9 12:57 [0;0m/tmp/bak/config.tgz[m
+c1a18ac5b873f455061404f09b93c328  /tmp/bak/config.tgz
+BAK_DONE
+root@OpenWrt:~# 
+[CAPTURE_DONE 335 bytes]

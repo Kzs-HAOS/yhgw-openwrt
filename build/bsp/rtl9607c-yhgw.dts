@@ -1,0 +1,161 @@
+// SPDX-License-Identifier: GPL-2.0-or-later OR MIT
+/*
+ * 友华 RTL9607C 天翼网关（YHGW, Luna SDK V3.1.0）设备树
+ *
+ * 依据原厂固件实测信息编写：
+ *   - SoC: RTL9607C/RTL9603C, 4x MIPS interAptiv (2C4T), 256MB DDR
+ *   - 存储: SPI-NAND 128MB, page 2K / block 128K, ECC BCH-6 (OOB)
+ *   - 分区: 与原厂 mtdparts 完全一致，便于原地回退
+ *   - 网口: 内置 switch, 4 个 LAN 口（eth0.2~eth0.5 对应 port1~4）
+ *   - WiFi: PCIe0/PCIe1 各挂一颗 RTL8822BE
+ *   - 语音: FXS (Luna VoIP)，激光器挂在 i2c_mst1
+ *
+ * 用途：仅用于 initramfs 内存启动验证；不要把此 DTS 的固件写入 Flash。
+ */
+
+/dts-v1/;
+
+#include "rtl960x.dtsi"
+
+/ {
+	compatible = "youhua,yhgw-rtl9607c", "realtek,rtl9607c-soc";
+
+	model = "Youhua YHGW (RTL9607C)";
+
+	memory@0 {
+		device_type = "memory";
+		reg = <0x0 0x10000000>;
+	};
+
+	chosen {
+		bootargs = "console=ttyS0,115200 earlycon";
+		stdout-path = "serial0:115200n8";
+	};
+};
+
+&i2c_mst1 {
+	status = "okay";
+
+	/* 光模块激光器驱动 */
+	i2c0: i2c@0 {
+		reg = <0>;
+	};
+};
+
+&ecc0 {
+	status = "okay";
+};
+
+&snand {
+	status = "okay";
+
+	flash@0 {
+		compatible = "spi-nand";
+		reg = <0>;
+
+		nand-ecc-engine = <&ecc0>;
+		nand-ecc-strength = <6>;
+		nand-ecc-step-size = <512>;
+		nand-ecc-algo = "bch";
+		nand-ecc-placement = "oob";
+
+		partitions {
+			compatible = "fixed-partitions";
+			#address-cells = <1>;
+			#size-cells = <1>;
+
+			partition@0 {
+				label = "boot";
+				reg = <0x0000000 0x0c0000>;
+				read-only;
+			};
+
+			partition@c0000 {
+				compatible = "u-boot,env-redundant-count";
+				label = "env";
+				reg = <0x00c0000 0x020000>;
+				read-only;
+			};
+
+			partition@e0000 {
+				compatible = "u-boot,env-redundant-count";
+				label = "env2";
+				reg = <0x00e0000 0x020000>;
+				read-only;
+			};
+
+			partition@100000 {
+				label = "config";
+				reg = <0x0100000 0x300000>;
+				read-only;
+			};
+
+			partition@400000 {
+				label = "k0";
+				reg = <0x0400000 0x400000>;
+				read-only;
+			};
+
+			partition@800000 {
+				label = "r0";
+				reg = <0x0800000 0xf00000>;
+				read-only;
+			};
+
+			partition@1700000 {
+				label = "k1";
+				reg = <0x1700000 0x400000>;
+				read-only;
+			};
+
+			partition@1b00000 {
+				label = "r1";
+				reg = <0x1b00000 0xf00000>;
+				read-only;
+			};
+
+			partition@2a00000 {
+				label = "framework1";
+				reg = <0x2a00000 0x800000>;
+				read-only;
+			};
+
+			partition@3200000 {
+				label = "framework2";
+				reg = <0x3200000 0x800000>;
+				read-only;
+			};
+
+			partition@3a00000 {
+				label = "apps";
+				reg = <0x3a00000 0x4100000>;
+				read-only;
+			};
+		};
+	};
+};
+
+/* 4 个 LAN 口：mag0..mag3 依次为 LAN1..LAN4 */
+&mdio_ctrl {
+	PHY_C22(0, 0)
+	PHY_C22(1, 1)
+	PHY_C22(2, 2)
+	PHY_C22(3, 3)
+};
+
+&switch0 {
+	ethernet-ports {
+		SWITCH_PORT(0, 1, internal)
+		SWITCH_PORT(1, 2, internal)
+		SWITCH_PORT(2, 3, internal)
+		SWITCH_PORT(3, 4, internal)
+	};
+};
+
+&pcie0 {
+	status = "okay";
+};
+
+&pcie1 {
+	status = "okay";
+};

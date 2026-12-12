@@ -1,0 +1,81 @@
+
+>>> echo ===HAPD_BIN===
+echo ===HAPD_BIN===
+===HAPD_BIN===
+root@OpenWrt:~# 
+>>> ls -l /usr/sbin/hostapd
+ls -l /usr/sbin/hostapd
+lrwxrwxrwx    1 root     root             4 Oct  4 16:44 [1;36m/usr/sbin/hostapd[m -> [1;32mwpad[m
+root@OpenWrt:~# 
+>>> echo ===UCISHOW===
+echo ===UCISHOW===
+===UCISHOW===
+root@OpenWrt:~# 
+>>> uci show wireless | grep -iE "disabled|ssid|radio1|device|mode|band"
+uci show wireless | grep -iE "disabled|ssid|radio1|device|mode|b
+and"
+wireless.radio0=wifi-device
+wireless.radio0.band='5g'
+wireless.radio0.htmode='VHT80'
+wireless.default_radio0.device='radio0'
+wireless.default_radio0.mode='ap'
+wireless.default_radio0.ssid='OpenWrt'
+wireless.default_radio0.disabled='1'
+wireless.radio1=wifi-device
+wireless.radio1.type='mac80211'
+wireless.radio1.path='virtual/RTKWiFi1/RTKWiFi1'
+wireless.radio1.band='2g'
+wireless.radio1.channel='1'
+wireless.radio1.htmode='HT20'
+wireless.default_radio1=wifi-iface
+wireless.default_radio1.device='radio1'
+wireless.default_radio1.network='lan'
+wireless.default_radio1.mode='ap'
+wireless.default_radio1.ssid='OpenWrt'
+wireless.default_radio1.encryption='none'
+wireless.default_radio1.disabled='0'
+root@OpenWrt:~# 
+>>> echo ===CONFS===
+echo ===CONFS===
+===CONFS===
+root@OpenWrt:~# 
+>>> ls -l /var/run/hostapd*
+ls -l /var/run/hostapd*
+ls: /var/run/hostapd*: No such file or directory
+root@OpenWrt:~# 
+>>> echo ===WIFI_RELOAD===
+echo ===WIFI_RELOAD===
+===WIFI_RELOAD===
+root@OpenWrt:~# 
+>>> wifi reload
+wifi reload
+root@OpenWrt:~# 
+>>> sleep 5
+sleep 5
+
+>>> echo ===AFTER_RELOAD===
+echo ===AFTER_RELOAD===
+
+>>> ps | grep hostapd | grep -v grep
+ps | grep hostapd | grep -v grep
+
+>>> echo ===HAPD_CONF===
+echo ===HAPD_CONF===
+
+>>> cat /var/run/hostapd-kzs* 2>/dev/null | head -5
+cat /var/run/hostapd-kzs* 2>/dev/null | head -5
+
+>>> echo ===DONE===
+echo ===DONE===
+root@OpenWrt:~# echo ===AFTER_RELOAD===
+===AFTER_RELOAD===
+root@OpenWrt:~# ps | grep hostapd | grep -v grep
+root@OpenWrt:~# echo ===HAPD_CONF===
+===HAPD_CONF===
+root@OpenWrt:~# cat /var/run/hostapd-kzs* 2>/dev/null | head -5
+root@OpenWrt:~# echo ===DONE===
+===DONE===
+root@OpenWrt:~# 
+=== CAPTURE PHASE ===
+
+[CAPTURE_DONE 0 bytes]

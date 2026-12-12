@@ -1,0 +1,1 @@
+echo ---CHK; which mkfs.f2fs; ls -l /dev/mtdblock8; mount | grep -E 'mtdblock8|on / '; echo ---MKFS; umount /overlay 2>/dev/null; mkfs.f2fs -q /dev/mtdblock8; echo MKFS=$?; sync; echo ---DONE

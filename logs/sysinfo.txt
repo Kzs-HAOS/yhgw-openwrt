@@ -1,0 +1,179 @@
+﻿
+===== $ cat /proc/cpuinfo =====
+cat /proc/cpuinfo
+
+system type		: RTL9607C/RTL9603C
+
+machine			: RTL9607C/RTL9603C
+
+processor		: 0
+
+cpu model		: MIPS interAptiv (multi) V2.0
+
+BogoMIPS		: 597.60
+
+wait instruction	: yes
+
+microsecond timers	: yes
+
+tlb_entries		: 64
+
+extra interrupt vector	: yes
+
+hardware watchpoint	: no
+
+isa			: mips1 mips32r2
+
+ASEs implemented	: mips16 mt eva
+
+shadow register sets	: 1
+
+kscratch registers	: 0
+
+package			: 0
+
+core			: 0
+
+VPE			: 0
+
+
+
+processor		: 1
+
+cpu model		: MIPS interAptiv (multi) V2.0
+
+BogoMIPS		: 449.74
+
+wait instruction	: yes
+
+microsecond timers	: yes
+
+tlb_entries		: 64
+
+extra interrupt vector	: yes
+
+hardware watchpoint	: no
+
+isa			: mips1 mips32r2
+
+ASEs implemented	: mips16 mt eva
+
+shadow register sets	: 1
+
+kscratch registers	: 0
+
+package			: 0
+
+core			: 0
+
+VPE			: 1
+
+
+
+processor		: 2
+
+cpu model		: MIPS interAptiv (multi) V2.0
+
+BogoMIPS		: 597.60
+
+wait instruction	: yes
+
+microsecond timers	: yes
+
+tlb_entries		: 64
+
+extra interrupt vector	: yes
+
+hardware watchpoint	: no
+
+isa			: mips1 mips32r2
+
+ASEs implemented	: mips16 mt eva
+
+shadow register sets	: 1
+
+kscratch registers	: 0
+
+package			: 0
+
+core			: 1
+
+VPE			: 0
+
+
+
+processor		: 3
+
+cpu model		: MIPS interAptiv (multi) V2.0
+
+BogoMIPS		: 597.60
+
+wait instruction	: yes
+
+microsecond timers	: yes
+
+tlb_entries		: 64
+
+extra interrupt vector	: yes
+
+hardware watchpoint	: no
+
+isa			: mips1 mips32r2
+
+ASEs implemented	: mips16 mt eva
+
+shadow register sets	: 1
+
+kscratch registers	: 0
+
+package			: 0
+
+core			: 1
+
+VPE			: 1
+
+
+
+#
+
+#
+===== $ free =====
+free
+
+             total         used         free       shared      buffers
+
+Mem:        402044       148908       253136          536        14696
+
+-/+ buffers:             134212       267832
+
+Swap:            0            0            0
+
+#
+
+#
+===== $ which dd gzip nc tar md5sum base64 xxd =====
+which dd gzip nc tar md5sum base64 xxd
+
+
+
+/sbin/gzip
+
+/sbin/nc
+
+/sbin/tar
+
+/sbin/md5sum
+
+#
+
+#[udhcpd] died!
+
+
+===== $ cat /proc/version =====
+cat /proc/version
+
+Linux version 3.18.24 (root@jenkinsserver) (gcc version 4.8.5 20150209 (prerelease) (Realtek MSDK-4.8.5p1 Build 2536) ) #1 SMP Tue Jul 1 11:00:54 CST 2025 [luna SDK V3.1.0]
+
+#
+
+#

@@ -1,0 +1,41 @@
+
+>>> echo ===CTRL_SOCKET===
+echo ===CTRL_SOCKET===
+===CTRL_SOCKET===
+root@OpenWrt:~# 
+>>> find /var/run /tmp -name "*wlan1*" -o -name "hostapd*" 2>/dev/null | head -10
+find /var/run /tmp -name "*wlan1*" -o -name "hostapd*" 2>/dev/nu
+ll | head -10
+/var/run/hostapd-kzs-2g.conf
+/tmp/run/hostapd-kzs-2g.conf
+root@OpenWrt:~# 
+>>> echo ===HAPD_CONF_CLI===
+echo ===HAPD_CONF_CLI===
+===HAPD_CONF_CLI===
+root@OpenWrt:~# 
+>>> grep -i ctrl /var/run/hostapd-kzs-2g.conf 2>/dev/null
+grep -i ctrl /var/run/hostapd-kzs-2g.conf 2>/dev/null
+root@OpenWrt:~# 
+>>> echo ===CLI_STATUS===
+echo ===CLI_STATUS===
+===CLI_STATUS===
+root@OpenWrt:~# 
+>>> hostapd_cli -p /var/run -i wlan1 status 2>&1 | head -15
+hostapd_cli -p /var/run -i wlan1 status 2>&1 | head -15
+-ash: hostapd_cli: not found
+root@OpenWrt:~# 
+>>> echo ===CLI_STA===
+echo ===CLI_STA===
+===CLI_STA===
+root@OpenWrt:~# 
+>>> hostapd_cli -p /var/run/wlan1 -i wlan1 status 2>&1 | head -15
+hostapd_cli -p /var/run/wlan1 -i wlan1 status 2>&1 | head -15
+-ash: hostapd_cli: not found
+root@OpenWrt:~# 
+>>> echo ===END===
+echo ===END===
+===END===
+root@OpenWrt:~# 
+=== CAPTURE PHASE ===
+
+[CAPTURE_DONE 0 bytes]

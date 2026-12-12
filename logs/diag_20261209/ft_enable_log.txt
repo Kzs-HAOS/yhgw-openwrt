@@ -1,0 +1,13 @@
+
+>>> uci set wireless.default_radio1.ieee80211r=1; uci set wireless.default_radio1.mobility_domain=4f57; uci set wireless.default_radio1.ft_over_ds=0; uci set wireless.default_radio1.ft_psk_generate_local=1; uci commit wireless; echo UCI_SET_OK; wifi reload; echo WIFI_RELOAD_DONE
+uci set wireless.default_radio1.ieee80211r=1; uci set wireless.d
+efault_radio1.mobility_domain=4f57; uci set wireless.default_radio1.ft_over_ds=0
+; uci set wireless.default_radio1.ft_psk_generate_local=1; uci commit wireless; 
+echo UCI_SET_OK; wifi reload; echo WIFI_RELOAD_DONE
+uci: I/O error
+UCI_SET_OK
+WIFI_RELOAD_DONE
+root@OpenWrt:~# 
+=== CAPTURE PHASE ===
+
+[CAPTURE_DONE 0 bytes]

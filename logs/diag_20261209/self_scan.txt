@@ -1,0 +1,37 @@
+
+>>> echo ===SCAN_SELF===
+echo ===SCAN_SELF===
+===SCAN_SELF===
+root@OpenWrt:~# 
+>>> iw dev wlan1 scan 2>/dev/null | grep -iE "SSID|freq|signal" | head -20
+iw dev wlan1 scan 2>/dev/null | grep -iE "SSID|freq|signal" | he
+ad -20
+
+>>> echo ===SCAN_DONE===
+echo ===SCAN_DONE===
+
+=== CAPTURE PHASE ===
+	freq: 2412.0
+	signal: -27.00 dBm
+	SSID: ChinaNet-wVgY
+		 * center freq segment 1: 1
+		 * center freq segment 2: 0
+	freq: 2437.0
+	signal: -48.00 dBm
+	SSID: liner666
+		 * center freq segment 1: 6
+		 * center freq segment 2: 0
+	freq: 2437.0
+	signal: -52.00 dBm
+	SSID: liner666_Wi-Fi5
+		 * center freq segment 1: 6
+		 * center freq segment 2: 0
+	freq: 2447.0
+	signal: -52.00 dBm
+	SSID: kzs1
+		 * center freq segment 1: 8
+		 * center freq segment 2: 0
+root@OpenWrt:~# echo ===SCAN_DONE===
+===SCAN_DONE===
+root@OpenWrt:~# 
+[CAPTURE_DONE 539 bytes]

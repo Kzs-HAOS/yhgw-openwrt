@@ -1,0 +1,29 @@
+﻿[0] boot cmd: cat /dev/mtd0 | nc -l -p 6000 &
+  SIZE_MISMATCH(expect 786432) dumps/mtd/mtd0_boot.bin size=0 md5=d41d8cd98f00b204e9800998ecf8427e
+[1] env cmd: cat /dev/mtd1 | nc -l -p 6001 &
+  OK dumps/mtd/mtd1_env.bin size=131072 md5=923d61122c490cbfa08d34a911f5a623
+[2] env2 cmd: cat /dev/mtd2 | nc -l -p 6002 &
+  OK dumps/mtd/mtd2_env2.bin size=131072 md5=56a292c3c3dcb0eb2eb6848892081a5d
+[3] config cmd: cat /dev/mtd3 | nc -l -p 6003 &
+  OK dumps/mtd/mtd3_config.bin size=3145728 md5=77a1f662169b10fdca1a53b85aa0b4bc
+[4] k0 cmd: cat /dev/mtd4 | nc -l -p 6004 &
+  OK dumps/mtd/mtd4_k0.bin size=4194304 md5=3be933243f14f701a5ec78177500394b
+[5] r0 cmd: cat /dev/mtd5 | nc -l -p 6005 &
+  OK dumps/mtd/mtd5_r0.bin size=15728640 md5=1e72d3b6a126d1c617f924fbfcf70d56
+[6] k1 cmd: cat /dev/mtd6 | nc -l -p 6006 &
+  OK dumps/mtd/mtd6_k1.bin size=4194304 md5=871c9c81d578109753a56f8d3d6145d6
+[7] r1 cmd: cat /dev/mtd7 | nc -l -p 6007 &
+  OK dumps/mtd/mtd7_r1.bin size=15728640 md5=52000ab6235c526654913218928501e6
+[8] framework1 cmd: cat /dev/mtd8 | nc -l -p 6008 &
+  OK dumps/mtd/mtd8_framework1.bin size=8388608 md5=5071f39fefbfdd3195e1d58e56a0e630
+[9] framework2 cmd: cat /dev/mtd9 | nc -l -p 6009 &
+  OK dumps/mtd/mtd9_framework2.bin size=8388608 md5=5071f39fefbfdd3195e1d58e56a0e630
+[10] apps cmd: cat /dev/mtd10 | nc -l -p 6010 &
+  OK dumps/mtd/mtd10_apps.bin size=68157440 md5=4687f53db5ea4f07de0aebaf99cde4ed
+[11] part011 cmd: cat /dev/mtd11 | nc -l -p 6011 &
+  SIZE_MISMATCH(expect 4096) dumps/mtd/mtd11_part011.bin size=0 md5=d41d8cd98f00b204e9800998ecf8427e
+
+===== SUMMARY =====
+!! mtd0 boot: 0/786432
+!! mtd11 part011: 0/4096
+HAS_FAILURE

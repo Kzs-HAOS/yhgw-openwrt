@@ -1,0 +1,12 @@
+ip link add name br-lan type bridge 2>/dev/null
+for p in lan1 lan2 lan3 lan4; do ip link set $p master br-lan 2>/dev/null; ip link set $p up; done
+ip link set br-lan up
+ip addr add 10.0.0.222/24 dev br-lan 2>/dev/null
+sleep 1
+ping -c 1 -W 2 10.0.0.231
+nc 10.0.0.231 9101 > /tmp/rfdata.jffs2
+ls -l /tmp/rfdata.jffs2
+echo ---WRITE
+dd if=/tmp/rfdata.jffs2 of=/dev/mtdblock8 bs=4096 conv=notrunc
+sync
+echo ---OK

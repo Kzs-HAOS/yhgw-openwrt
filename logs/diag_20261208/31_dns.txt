@@ -1,0 +1,16 @@
+cat /etc/resolv.conf; date -u; echo ---; ping -c 2 -W 2 download
+s.openwrt.org 2>&1 | tail -5
+
+# Interface lan
+nameserver fdd5:7d5b:fd2a::1
+nameserver 10.0.0.1
+Tue Dec  8 15:00:29 UTC 2026
+---
+64 bytes from 146.75.114.132: seq=1 ttl=52 time=106.326 ms
+
+--- downloads.openwrt.org ping statistics ---
+2 packets transmitted, 2 packets received, 0% packet loss
+round-trip min/avg/max = 106.326/106.489/106.652 ms
+root@OpenWrt:/# 
+root@OpenWrt:/# 
+[CAPTURE_DONE 457 bytes]

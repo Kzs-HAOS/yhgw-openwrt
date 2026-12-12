@@ -1,0 +1,47 @@
+
+>>> echo ===INITD_KZS===
+echo ===INITD_KZS===
+===INITD_KZS===
+root@OpenWrt:~# 
+>>> ls -l /etc/init.d/wifi-kzs /etc/rc.d/*wifi-kzs* 2>/dev/null
+ls -l /etc/init.d/wifi-kzs /etc/rc.d/*wifi-kzs* 2>/dev/null
+-rwxr-xr-x    1 root     root          2710 Dec  8 12:10 [1;32m/etc/init.d/wifi-kzs[m
+root@OpenWrt:~# 
+>>> echo ===HAPD_BIN===
+echo ===HAPD_BIN===
+===HAPD_BIN===
+root@OpenWrt:~# 
+>>> ls -l /usr/sbin/hostapd
+ls -l /usr/sbin/hostapd
+lrwxrwxrwx    1 root     root             4 Oct  4 16:44 [1;36m/usr/sbin/hostapd[m -> [1;32mwpad[m
+root@OpenWrt:~# 
+>>> echo ===BOARD_WLAN===
+echo ===BOARD_WLAN===
+===BOARD_WLAN===
+root@OpenWrt:~# 
+>>> grep -A20 -i wlan /etc/board.json 2>/dev/null | head -25
+grep -A20 -i wlan /etc/board.json 2>/dev/null | head -25
+root@OpenWrt:~# 
+>>> echo ===WLANIF===
+echo ===WLANIF===
+===WLANIF===
+root@OpenWrt:~# 
+>>> ls -l /sys/class/net/wlan0 /sys/class/net/wlan1 2>/dev/null
+ls -l /sys/class/net/wlan0 /sys/class/net/wlan1 2>/dev/null
+lrwxrwxrwx    1 root     root             0 Dec  9 11:58 [1;36m/sys/class/net/wlan0[m -> [1;34m../../devices/virtual/RTKWiFi0/RTKWiFi0/net/wlan0[m
+lrwxrwxrwx    1 root     root             0 Dec  9 11:58 [1;36m/sys/class/net/wlan1[m -> [1;34m../../devices/virtual/RTKWiFi1/RTKWiFi1/net/wlan1[m
+root@OpenWrt:~# 
+>>> echo ===ENABLED_FLAG===
+echo ===ENABLED_FLAG===
+===ENABLED_FLAG===
+root@OpenWrt:~# 
+>>> ls -l /etc/rc.d/ | grep -i kzs
+ls -l /etc/rc.d/ | grep -i kzs
+root@OpenWrt:~# 
+>>> echo ===PROBE_END===
+echo ===PROBE_END===
+===PROBE_END===
+root@OpenWrt:~# 
+=== CAPTURE PHASE ===
+
+[CAPTURE_DONE 0 bytes]

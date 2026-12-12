@@ -1,0 +1,5 @@
+cat /tmp/v_daily.txt
+
+> 
+> 
+[CAPTURE_DONE 30 bytes]

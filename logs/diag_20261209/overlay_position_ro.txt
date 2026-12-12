@@ -1,0 +1,70 @@
+echo ===MTD===; cat /proc/mtd; echo ===MOUNTS===; cat /proc/moun
+ts | grep -iE "overlay|ext4|rootfs_data"; echo ===CMDLINE===; cat /proc/cmdline;
+ echo ===BLKDEV===; ls -l /dev/mtdblock* /dev/ubiblock* 2>/dev/null; echo ===DME
+SG_EXT4===; dmesg | grep -iE "EXT4|overlay|rootfs_data|mtdblock" | tail -40; ech
+o ===DF===; df -h 2>/dev/null; echo ===DONE===
+
+===MTD===
+dev:    size   erasesize  name
+mtd0: 000c0000 00020000 "boot"
+mtd1: 00020000 00020000 "env"
+mtd2: 00020000 00020000 "env2"
+mtd3: 00300000 00020000 "config"
+mtd4: 00400000 00020000 "k0"
+mtd5: 00f00000 00020000 "r0"
+mtd6: 00400000 00020000 "k1"
+mtd7: 00600000 00020000 "r1"
+mtd8: 00900000 00020000 "rootfs_data"
+mtd9: 00800000 00020000 "framework1"
+mtd10: 00800000 00020000 "framework2"
+mtd11: 04100000 00020000 "apps"
+===MOUNTS===
+/dev/mtdblock8 /overlay ext4 rw,noatime 0 0
+overlayfs:/overlay / overlay rw,noatime,lowerdir=/,upperdir=/overlay/upper,workdir=/overlay/work 0 0
+===CMDLINE===
+console=ttyS0,115200 mtdparts=spinand:768K(boot),128K(env),128K(env2),3M(config),4M(k0),15M(r0),4M(k1)ro,15M(r1)ro,8M(framework1),8M(framework2),65M(apps),4K@0ro,4M@23M(linux),15M@27M(rootfs) root=31:7console=ttyS0,115200 mtdparts=spinand:768K(boot),128K(env),128K(env2),3M(config),4M(k0),15M(r0),4M(k1)ro,15M(r1)ro,8M(framework1),8M(framework2),65M(apps),4K@0ro,4M@23M(linux),15M@27M(rootfs) root=31:7
+===BLKDEV===
+brw-------    1 root     root       31,   0 Jan  1  1970 [1;35m/dev/mtdblock0[m
+brw-------    1 root     root       31,   1 Jan  1  1970 [1;35m/dev/mtdblock1[m
+brw-------    1 root     root       31,  10 Jan  1  1970 [1;35m/dev/mtdblock10[m
+brw-------    1 root     root       31,  11 Jan  1  1970 [1;35m/dev/mtdblock11[m
+brw-------    1 root     root       31,   2 Jan  1  1970 [1;35m/dev/mtdblock2[m
+brw-------    1 root     root       31,   3 Jan  1  1970 [1;35m/dev/mtdblock3[m
+brw-------    1 root     root       31,   4 Jan  1  1970 [1;35m/dev/mtdblock4[m
+brw-------    1 root     root       31,   5 Jan  1  1970 [1;35m/dev/mtdblock5[m
+brw-------    1 root     root       31,   6 Jan  1  1970 [1;35m/dev/mtdblock6[m
+brw-------    1 root     root       31,   7 Jan  1  1970 [1;35m/dev/mtdblock7[m
+brw-------    1 root     root       31,   8 Jan  1  1970 [1;35m/dev/mtdblock8[m
+brw-------    1 root     root       31,   9 Jan  1  1970 [1;35m/dev/mtdblock9[m
+===DMESG_EXT4===
+[    0.487616] 0x000002100000-0x000002a00000 : "rootfs_data"
+[    1.817360] mtdblock: MTD device 'r1' is NAND, please consider using UBI block devices instead.
+[    1.829219] mtdblock: MTD device 'r1' is NAND, please consider using UBI block devices instead.
+[    1.840700] mtdblock: MTD device 'r1' is NAND, please consider using UBI block devices instead.
+[    1.852162] mtdblock: MTD device 'r1' is NAND, please consider using UBI block devices instead.
+[   12.630119] mtdblock: MTD device 'rootfs_data' is NAND, please consider using UBI block devices instead.
+[   12.789048] EXT4-fs (mtdblock8): warning: mounting unchecked fs, running e2fsck is recommended
+[   12.894215] EXT4-fs (mtdblock8): mounted filesystem bc5e7aa0-f8a6-4b4c-8475-022614eb178f r/w without journal. Quota mode: disabled.
+[   12.919500] mount_root: switching to ext4 overlay
+[   12.950594] EXT4-fs error (device mtdblock8): ext4_mb_generate_buddy:1314: group 0, block bitmap and bg descriptor inconsistent: 847 vs 848 free clusters
+[   15.266608] EXT4-fs error (device mtdblock8): htree_dirblock_to_tree:1077: inode #194: block 344: comm modprobe: bad entry in directory: rec_len % 4 != 0 - offset=0, inode=762015841, rec_len=25197, size=4096 fake=0
+[   16.235713] EXT4-fs error (device mtdblock8): htree_dirblock_to_tree:1077: inode #194: block 344: comm kmodloader: bad entry in directory: rec_len % 4 != 0 - offset=0, inode=762015841, rec_len=25197, size=4096 fake=0
+[   16.502382] EXT4-fs error (device mtdblock8): htree_dirblock_to_tree:1077: inode #194: block 344: comm modprobe: bad entry in directory: rec_len % 4 != 0 - offset=0, inode=762015841, rec_len=25197, size=4096 fake=0
+[   16.689984] EXT4-fs error (device mtdblock8): htree_dirblock_to_tree:1077: inode #194: block 344: comm modprobe: bad entry in directory: rec_len % 4 != 0 - offset=0, inode=762015841, rec_len=25197, size=4096 fake=0
+[   28.144825] EXT4-fs error (device mtdblock8): htree_dirblock_to_tree:1077: inode #194: block 344: comm modprobe: bad entry in directory: rec_len % 4 != 0 - offset=0, inode=762015841, rec_len=25197, size=4096 fake=0
+[   28.412224] EXT4-fs error (device mtdblock8): htree_dirblock_to_tree:1077: inode #194: block 344: comm modprobe: bad entry in directory: rec_len % 4 != 0 - offset=0, inode=762015841, rec_len=25197, size=4096 fake=0
+[  315.387291] EXT4-fs (mtdblock8): error count since last fsck: 79
+[  315.394058] EXT4-fs (mtdblock8): initial error at time 1796742444: htree_dirblock_to_tree:1077: inode 194: block 344
+[  315.405851] EXT4-fs (mtdblock8): last error at time 1796817490: htree_dirblock_to_tree:1077: inode 194: block 344
+===DF===
+Filesystem                Size      Used Available Use% Mounted on
+/dev/root                 4.8M      4.8M         0 100% /rom
+tmpfs                   120.6M    200.0K    120.4M   0% /tmp
+tmpfs                     4.0K         0      4.0K   0% /tmp/.ujail
+/dev/mtdblock8            8.4M      8.4M         0 100% /overlay
+overlayfs:/overlay        8.4M      8.4M         0 100% /
+tmpfs                   512.0K         0    512.0K   0% /dev
+===DONE===
+root@OpenWrt:~# 
+root@OpenWrt:~# 
+[CAPTURE_DONE 5563 bytes]

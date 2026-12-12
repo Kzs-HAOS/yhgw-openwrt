@@ -1,0 +1,20 @@
+
+>>> cp -f /etc/board.json /tmp/board.json.empty.bak
+cp -f /etc/board.json /tmp/board.json.empty.bak
+root@OpenWrt:~# 
+>>> /bin/board_detect /etc/board.json
+/bin/board_detect /etc/board.json
+Cannot parse config file '/etc/fw_env.config': No such file or directory
+Failed to find NVMEM device
+root@OpenWrt:~# 
+>>> echo BD_RC=$?
+echo BD_RC=$?
+BD_RC=0
+root@OpenWrt:~# 
+>>> ls -l /etc/board.json
+ls -l /etc/board.json
+-rw-r--r--    1 root     root           498 Dec 10 04:35 [0;0m/etc/board.json[m
+root@OpenWrt:~# 
+=== CAPTURE PHASE ===
+
+[CAPTURE_DONE 0 bytes]
