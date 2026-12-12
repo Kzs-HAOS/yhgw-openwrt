@@ -9,6 +9,23 @@
 
 ---
 
+## 📦 完整可刷镜像（想直接刷机看这里）
+
+`build/out/full-flash/` 提供**完整可刷**的镜像——基于真机验证过的 kernel + rootfs，已内置 FT panic 修复驱动、2.4G WiFi 自启、干净配置（root 无密码、LAN 192.168.1.1、合法 board.json、LuCI 正常）：
+
+| 文件 | 写入分区 | 物理地址 | MD5 |
+|---|---|---|---|
+| `kernel.bin` | k1 | `0x1700000` | `4130a788d5b056556e26b54e0764c08b` |
+| `root.bin` | r1 | `0x1b00000` | `4fbfbb5550e7782da9bae82d7ccd0893` |
+
+完整刷机步骤（U-Boot / 原厂 telnet 两条路）见 **`build/out/full-flash/FLASH_GUIDE.md`**。
+
+> ⚠️ **旧文件 `build/out/yhgw-openwrt-clean.img` 只是 `rootfs_data` overlay 分区，不能单独刷入，刷了设备起不来。** 它仅用于"已有基础系统后替换 overlay"，普通用户请忽略，改用上面的完整包。
+
+> ⚠️ `build/out/openwrt-...-squashfs-sysupgrade.bin` 是早期实验性构建，rootfs 精简且不含 FT fix，同样不建议直接刷。
+
+---
+
 ## 当前状态
 
 | 功能                    | 状态                               | 说明                                                                                                                                                                                      |
