@@ -1,34 +1,7 @@
-# 友华 YHGW (RTL9607C) OpenWrt 完整刷机包
+# 友华 YHGW PT925g中国电信定制版 (RTL9607C) OpenWrt 完整刷机包
 
-> 这是**完整可刷**的镜像（修复了 WiFi panic、去掉了密码、自带干净配置）。
-> 之前仓库里的 `yhgw-openwrt-clean.img` 只是 overlay 分区，**不能单独刷、刷了起不来**，请忽略它。
-
-## 包内容
-
-| 文件 | 大小 | 说明 | MD5 |
-|---|---|---|---|
-| `kernel.bin` | 3,676,670 B | Linux 6.18.55 内核 (uImage)，真机验证可启动 | `4130a788d5b056556e26b54e0764c08b` |
-| `root.bin` | 5,349,376 B | squashfs rootfs，含 FT fix 驱动 + mibset/hostapd + wifi-kzs + LuCI + 干净配置 | `4fbfbb5550e7782da9bae82d7ccd0893` |
-
-`root.bin` 已内置（别人拿到即开箱可用）：
-- **802.11r FT panic 修复驱动** `rtl8192cd.ko`（MD5 `904fbc3d…` 对应版本）
-- 2.4G WiFi 开机自启 `wifi-kzs`
-- 合法 `board.json`（LuCI 不再报 JSON 错误）
-- root **无密码**（首次登录请立即 `passwd` 设置）
-- LAN IP `192.168.1.1/24`
-- apk 源已修复、argon 主题、LuCI 中文
-
-## 分区映射（关键，务必看懂）
-
-原厂是 A/B 双系统。U-Boot 环境变量已定义好升级命令，我们**只写备用槽 k1/r1**（`sw_active=1`），失败可切回 k0/r0 原厂：
-
-| 内容 | 物理地址 | 大小 | U-Boot 环境变量 |
-|---|---|---|---|
-| 内核 k1 | `0x1700000` | 4 MB | `fl_kernel2` / `fl_kernel2_sz=0x400000` |
-| rootfs r1 | `0x1b00000` | 15 MB | `fl_rootfs2` / `fl_rootfs2_sz=0xf00000` |
-
-U-Boot 已有现成命令：`upk1`（写内核）、`upr1`（写 rootfs），无需记地址。
-
+镜像下载：https://github.com/Kzs-HAOS/yhgw-openwrt
+新手上路，请多指教
 ---
 
 ## 方法一：U-Boot + TFTP 刷入（推荐，最可靠）
@@ -58,31 +31,38 @@ reset
 
 ---
 
-## 方法二：从原厂系统 telnet 免 TTL 刷入
+## 方法二：从原厂系统 telnet 免 TTL 刷入（2026-12-12 真机验证通过）
 
-前提：原厂系统能进 shell（隐藏页 `http://192.168.1.1/bd/modify_hide.asp` 勾选"启用telnet"，此开关重启失效）。
+前提：原厂系统能进 telnet root shell。隐藏页 `http://192.168.1.1/bd/modify_hide.asp` 勾选"启用 telnet"（重启失效），擦除重建 cfgfs 恢复出厂默认后，`admin` / `TeleCom_1234` 即为 uid=0 完整 root shell。若被错密锁定，先 `rm -f /var/telnetd.lock.*`，**只用正确账号登录，不要试错密码**。
 
-原厂系统里有 `/bin/mtd`、`/bin/flash_erase`、`/bin/nv`（详见 `docs/stock_telnet_and_version_research.md`）。思路：用原厂工具把 kernel/rootfs 写进备用槽，再改 `sw_active` 切过去：
+原厂系统里有 `/bin/nv`（读写 U-Boot env）、`/bin/flash_erase`、独立 `wget`，但**没有 dd、没有 nandwrite，且 `/bin/mtd` 只有 show/writeOn（没有 write）**。正确做法是用 `flash_erase` + `cat 镜像 > /dev/mtdblockN` 写备用槽，再用 `nv` 切槽（详见 `docs/no_ttl_flash_research.md` 第七节）。
+
+原厂跑在 k1/r1（`sw_active=1 sw_commit=1`）时，**OpenWrt 写进备用槽 k0/r0（mtd4/mtd5）**：
 
 ```sh
 cd /tmp
-# 从 PC 传两个文件（PC 起 HTTP）
-wget http://192.168.1.7:8000/kernel.bin -O uImage
-wget http://192.168.1.7:8000/root.bin   -O rootfs
+# PC 起 HTTP 服务：python -m http.server 8000（目录指向本文件夹）
+wget http://<PC_IP>:8000/kernel.bin -O /tmp/ow-kernel.bin
+wget http://<PC_IP>:8000/root.bin   -O /tmp/ow-root.bin
 
-# 写备用槽 k1/r1（先确认 mtd 号：cat /proc/mtd）
-flash_erase /dev/mtd6 0 0
-nandwrite -p /dev/mtd6 uImage
-flash_erase /dev/mtd7 0 0
-nandwrite -p /dev/mtd7 rootfs
+# 先确认 mtd 号：cat /proc/mtd （本机型 k0=mtd4, r0=mtd5；运行槽 mtd6/7 写保护）
+flash_erase /dev/mtd4 0 0
+cat /tmp/ow-kernel.bin > /dev/mtdblock4
+flash_erase /dev/mtd5 0 0
+cat /tmp/ow-root.bin   > /dev/mtdblock5
 
-# 切换活动系统到 k1 并重启
-nv setenv sw_active 1
-nv setenv sw_commit 1
+# 校验：cmp 报 "EOF on ow-kernel.bin" 即前 N 字节完全一致（md5sum 整块会因尾部 0xFF 误报）
+cmp /tmp/ow-kernel.bin /dev/mtdblock4
+cmp /tmp/ow-root.bin   /dev/mtdblock5
+
+# 切换活动系统到 k0/r0 并重启
+nv setenv sw_active 0
+nv setenv sw_commit 0
 reboot
 ```
 
-> 方法二依赖原厂 `mtd`/`nandwrite` 工具的实际参数，不同固件版本可能有差异；**方法一经真机验证，优先用方法一**。
+> 回滚：`nv setenv sw_active 1; nv setenv sw_commit 1; reboot` 切回原厂 k1/r1。
+> **刷前务必先备份原厂 mtd0~mtd11**（mtd0 可按需跳过），并确认本机的槽位映射，不要照抄 mtd 号。两条路径均已真机验证：有串口用方法一，无串口用方法二。
 
 ---
 

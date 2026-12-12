@@ -12,7 +12,7 @@
 |---|---|---|
 | 固件版本（运行态） | **V3.00.925R1003** | `stock_boot.log:921` → `-----FWVER:V3.00.925R1003 ---` |
 | 版本文件 | **V3.00.925R1001** | `/etc/version`、`/etc/VERSION`：`V3.00.925R1001 -- Tue Jul 1 11:20:10 CST 2025` |
-| 完整版本串 | **SN_925_RTL960x-IAD_V5.1.00_V3.00.925R1003_1CD5E27F0CB2** | `stock_boot.log:6683` |
+| 完整版本串 | **SN_925_RTL960x-IAD_V5.1.00_V3.00.925R1003_XXXXXXXXXXXX** | `stock_boot.log:6683` |
 | 省份/配置模板 | **SN_925**（陕西电信配置文件 `config_SN_925.xml`） | 启动日志 `MIB_HW_PROVINCE_NAME[SN_925]` |
 | Linux 内核 | **3.18.24**，编译于 `Tue Jul 1 11:00:54 CST 2025` | `stock_boot.log:64` |
 | SDK | Realtek **luna SDK V3.1.0** / MSDK-4.8.5p1 | `stock_boot.log:64` |
@@ -60,9 +60,17 @@
 | Telnet（串口同理） | `admin` | `1234` | `config_SN_925.xml: MIB_SERIAL_USERNAME/PASSWD` |
 | 串口 console（本机实测） | `root` | `********` | 用户实测，OpenWrt 侧账号 |
 
-**待真机确认项**：
-- 正式发布的 SN_925 配置里没有明写 `MIB_TELNET_USER/PASSWD`，只有工厂模板有 `admin/1234`。因此 telnet 实际账号可能是工厂默认 `admin/1234`，也可能被运营商改为超管 `telecomadmin/********`。教程里建议**两者都试**。
-- `login` 程序内含 `/tmp/debug_ignore_login_auth` 字符串——存在「免密登录」后门标记，若能写入该文件可绕过密码（需要已有一个可写手段，如 Web 命令执行）。
+**真机实测确认项（2026-12-12，覆盖上面的推测）**：
+- 从串口用 `/sbin/mib all cs` dump 出当前生效 MIB（证据 `dumps/live_backup_20261212/mib_all.txt`）：
+  - `MIB_TELNET_USER=admin` / `MIB_TELNET_PASSWD=TeleCom_1234` → **普通 telnet 账号（受限诊断 shell）**
+  - `MIB_TELNET_CLI_USER=telecomadmin` / `MIB_TELNET_CLI_PASSWD=TeleCom_<MAC后6位>` → **telnet CLI 账号（疑似完整 shell）**
+  - `MIB_TELNET_WAN_USERNAME=admin` / `MIB_TELNET_WAN_PASSWD=TeleCom_1234`
+  - `PROVINCE_TELNETCLI_ENABLE=0`（工厂模板 `config_FACTORY.xml` 默认=1，被省份配置关闭）
+- 密码规律：`TeleCom_<MAC后6位>` 尾段 = 机身 MAC `<本机MAC>` 后 6 位 → **CLI 密码按机器 MAC 生成，教程需说明"用本机 MAC 后 6 位替换"**。
+- 隐藏页 `formTelnetEnable` 的底层 = `mib set PROVINCE_TELNETCLI_ENABLE 1`（已实测可 set、可逆）。
+- 串口 `admin/1234` = 完整 root shell（uid=0，身份显示 telecomadmin）；telnet `admin/TeleCom_1234` = 受限 shell（白名单，mtd/wget/cat/sh 全 not allowed）。**两套账号体系不同**，教程务必区分。
+- `/tmp/debug_ignore_login_auth` 后门标记在本机型 telnet 未生效。
+- 注意：本机 telnet 受限 shell 无法直接刷机；CLI 账号能否拿到完整 shell 因本机 framework 被污染、shell 反复卡死而**未能实测确认**，需在干净原厂机上验证。
 
 ---
 

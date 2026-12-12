@@ -16,9 +16,11 @@
 | 文件 | 写入分区 | 物理地址 | MD5 |
 |---|---|---|---|
 | `kernel.bin` | k1 | `0x1700000` | `4130a788d5b056556e26b54e0764c08b` |
-| `root.bin` | r1 | `0x1b00000` | `4fbfbb5550e7782da9bae82d7ccd0893` |
+| `root.bin` | r1 | `0x1b00000` | `b4c5b92c950da357b6ca6788b8e8244d` |
 
-完整刷机步骤（U-Boot / 原厂 telnet 两条路）见 **`build/out/full-flash/FLASH_GUIDE.md`**。
+完整刷机步骤（U-Boot / 原厂 telnet 两条路）见 **`build/out/full-flash/FLASH_GUIDE.md`**。目录内另附 `rtl8192cd_ftfix.ko`（MD5 `904fbc3dbbf1fe22ccdefb20fedde893`，仅供需要单独替换驱动时备用；正式 root.bin 已含修复，无需手动加载）。
+
+> **免 TTL 已实证成功（2026-12-12）：** 刷回纯原厂后，靠 telnet（`admin` / `TeleCom_1234`）拿 root shell，`wget` 传镜像，`flash_erase` + `cat 镜像 > /dev/mtdblockN` 写入备用槽 k0/r0，`nv` 切槽重启即进 OpenWrt，全程未接串口。证据与踩坑见 `docs/no_ttl_flash_research.md` 第七节。原厂系统**没有 dd、没有 nandwrite，mtd 也没有 write 子命令**，旧教程里的写法都是错的。
 
 > ⚠️ **旧文件 `build/out/yhgw-openwrt-clean.img` 只是 `rootfs_data` overlay 分区，不能单独刷入，刷了设备起不来。** 它仅用于"已有基础系统后替换 overlay"，普通用户请忽略，改用上面的完整包。
 
@@ -32,11 +34,12 @@
 | --------------------- | -------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | Linux 6.18.55 启动      | 已验证                              | `logs/openwrt_ramboot2.txt` 中可见 `MIPS OpenWrt Linux-6.18.55` 与 `machine is Youhua YHGW (RTL9607C)`                                                                                      |
 | 4 个 LAN 口             | 已适配                              | 设备树中 `mag0..mag3` 对应 LAN1..LAN4；上游 rtl960x 补丁提供 switch/DSA 支持                                                                                                                           |
-| Wi-Fi（2.4G / 5G）      | 2.4G 已启用可用；FT panic 已修复并永久固化 | FT fix 驱动已写入 Flash 开机自动加载（MD5 904fbc3d…）。2.4G 经 wifi-kzs 方案启用，自扫实测 beacon 辐射正常（SSID kzs，信号 -52 dBm，WPA2-CCMP），开机自启已配，全程 0 panic。5G 按原设计不启 AP。详见 logs/diag_20261209/wifi_enable_result.md |
+| Wi-Fi（2.4G / 5G）      | 2.4G 已启用可用；FT panic 已修复并永久固化 | FT fix 驱动已写入 Flash 开机自动加载（MD5 904fbc3d…）；`wifi-kzs` 已补上 `ip link set wlan0 up`，跨射频切信道不再 panic。2.4G 自扫实测 beacon 正常（SSID kzs，-52 dBm，WPA2-CCMP），开机自启已配，长时间静置 0 panic。5G 按原设计不启 AP。详见 docs/no_ttl_flash_research.md 第八节 |
 | LuCI Web 管理           | 已验证                              | 设备上已运行 LuCI，见 `dumps/luci-index.json`、`luci_login.html`                                                                                                                                 |
 | apk 包管理               | 曾不可用，已修复                         | 原因为 `world` 中存在损坏的版本钉住，且源列表含不存在的 target feed；修复后可用，但需 `--allow-untrusted`                                                                                                               |
 | firewall4 / nftables  | 已验证                              | `dumps/ap_nft.json` 为设备上实际 nftables 规则                                                                                                                                                  |
 | 持久化运行                 | 设备已使用                            | 已有设备直接以 OpenWrt 作为日常系统；分区布局仍建议自行确认并做好备份                                                                                                                                                 |
+| 免 TTL 刷入                | 真机实证成功（2026-12-12）             | 纯原厂系统下 telnet + wget + flash_erase + cat + nv 完成，全程未接串口；详见 docs/no_ttl_flash_research.md 第七节                                                                                                   |
 | PON 注册 / VoIP / TR069 | 未移植                              | 原厂 Luna 专有组件不在本工程范围内                                                                                                                                                                    |
 
 本工程早期验证使用 **initramfs 内存启动**，不触碰原厂 Flash；首发设备上已直接以 OpenWrt 作为日常系统运行。两种方式均在真实硬件上验证过。
@@ -78,7 +81,7 @@ phy_query_bb_reg+0x0/0xd4 [rtl8192cd]   BadVA 0xd5c
 
 触发者为 `iw` 进程处理 802.11r 快速漫游事件时的信道切换，驱动在 `phy_query_bb_reg` 用未初始化的 adapter 指针访问 RF 寄存器。这与 ioctl 补丁无关，是厂商驱动在 6.18 上的另一处移植缺陷，正对应用户反馈的"连上就 panic"。该 panic 在开机约 37 秒、hostapd 启动时必现，一度使设备陷入重启循环。
 
-**当前处置：** 为让设备恢复稳定，已在设备上禁用 `wifi-kzs`/`wpad`/`hostapd` 自启（`/etc/rc.d/` 下已无相关链接），无线接口全部 DOWN，设备稳定运行。待修复 `phy_query_bb_reg` 空指针后再执行 `/etc/init.d/wifi-kzs enable` 恢复 WiFi。修复方向是在 `realtek_update_ft_ies`/`SwChnl` 路径中确保 adapter 指针有效，或关闭 802.11r（去掉 hostapd 配置中的 `ieee80211r=1`）规避。
+**历史处置（已废止）：** 一度禁用 `wifi-kzs`/`wpad`/`hostapd` 自启让设备维稳。真正的根因见下方 2026-12-12 更新——并不是驱动空指针，而是 `wifi-kzs` 启动脚本把 `ip link set wlan0 up` 注释掉了，wlan0 未初始化导致 2.4G 处理漫游时跨射频切信道 panic。现在 WiFi 已恢复自启并长期稳定运行。
 
 **2026-12-09 晚更新 — FT panic 修复已编译并在真机验证通过：**
 
@@ -109,7 +112,9 @@ phy_query_bb_reg+0x0/0xd4 [rtl8192cd]   BadVA 0xd5c
 3. U-Boot 离线写回：先按物理地址 `0x2100000` 逐字节验证地址正确，再 `spi_nand erase`+`write`，回读 `cmp.b` 完全一致；
 4. 重启日常系统验证：`/lib/modules/6.18.55/rtl8192cd.ko` = FT fix（MD5 `904fbc3d…`）已加载，overlay 从 100% 满修到 62%，11 个配置全在，panic/BadVA/EXT4-error 全为 0。
 
-详见 `logs/diag_20261209/ftfix_persist_result.md`。WiFi 当前仍禁用（维稳），需用时把 `wireless` 的 `disabled` 改 0 即可。
+详见 `logs/diag_20261209/ftfix_persist_result.md`。
+
+**2026-12-12 最终结论（免拆刷入后的稳定性修复）：** 免 TTL 刷入后每约 89 秒必现一次 `iw` 触发的 FT panic。先后打 V2/V3/V4 驱动补丁均属"打地鼠"，未根治；最终定位为 `wifi-kzs` 里 `# ip link set wlan0 up` 被注释——脚本注释早已写明 wlan0 必须完成一次初始化，否则跨射频切信道会命中未注册 RF 操作。取消该行注释、重打包 root.bin 后，静置 230 秒 0 panic，hostapd/wlan0/wlan1 全部正常，LuCI HTTP 200。**这是当前正式镜像里的修复，不需要用户手动改驱动或关 802.11r。** 详见 `docs/no_ttl_flash_research.md` 第八节。
 
 另注（已解决）：设备 overlay 曾有 EXT4 错误（`inode #194`/`inode #195`），已通过离线 e2fsck 修复并把 FT fix 驱动固化，见上方 2026-12-09 深夜更新。
 
@@ -167,9 +172,11 @@ apk update --allow-untrusted
 | `build/bsp/`         | 本机型设备树 `rtl9607c-yhgw.dts` 与镜像定义片段                     |
 | `build/pr20064.diff` | OpenWrt PR #20064 的 rtl960x 子目标补丁（BT-PON BT-G711AX 基线） |
 | `build/out/`         | 构建产出的 initramfs-kernel 与 squashfs-sysupgrade 镜像        |
+| `build/out/full-flash/` | **正式完整刷机包**（kernel.bin + root.bin + FLASH_GUIDE.md） |
+| `docs/`              | 原厂 telnet/版本研究、刷回原厂实战、免 TTL 刷入实证                       |
 | `vendor/`            | RTL8192CD 厂商驱动核心源码与构建文件（来自 GPL-for-GP3000，已适配 6.18）    |
 | `tools/`             | 串口、TFTP、ubus/CGI、驱动补丁、镜像构建等脚本                          |
-| `dumps/`             | 原厂 Flash 备份、分区镜像、设备侧接口数据                               |
+| `dumps/`             | 原厂 Flash 备份、分区镜像、设备侧接口数据（含本机隐私，发布前需剔除）             |
 | `logs/`              | 串口抓包、U-Boot 交互日志，以及 `diag_20261208/` 下的首发问题诊断记录        |
 | `stock_boot.log`     | 原厂固件完整启动日志，用于还原分区表与硬件信息                                |
 
