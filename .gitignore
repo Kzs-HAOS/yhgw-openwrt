@@ -24,6 +24,13 @@ rtl8192cd_new_stripped.ko
 rtl8192cd_dl.err
 rtl8192cd_device_original.ko
 
+# ===== 一次性诊断/构建脚本(过程性,按需本地保留) =====
+tools/inspect_sysupgrade.sh
+tools/inspect_clean_upper.sh
+tools/verify_full_sysupgrade.sh
+tools/build_full_sysupgrade.sh
+tools/build_verified_kernel_root.sh
+
 # ===== 备份 / 临时文件 =====
 *.bak
 *.bak_*
