@@ -91,8 +91,8 @@ python3 tools/one_click_flash.py
 SSID 和默认密码由启动脚本 `/etc/init.d/wifi-kzs` 写入，可自行修改。串口或 SSH 登录后编辑该脚本，把 `wpa_passphrase=12345678`（以及 `ssid=kzs`）改成想要的值，然后重启生效：
 
 ```sh
-vi /etc/init.d/wifi-kzs          # 改 wpa_passphrase / ssid（有两处：5G 与 2.4G，2.4G 是 kzs 那段）
-/etc/init.d/wifi-kzs restart     # 或直接 reboot
+vi /etc/init.d/wifi-kzs    # 改 wpa_passphrase / ssid（有两处：5G 与 2.4G，2.4G 是 kzs 那段）
+reboot                     # 重启后自动按新配置起 WiFi
 ```
 
 密码至少 8 位。改动写入 overlay，重启后保留；如需恢复默认，把值改回 `12345678` 即可。
