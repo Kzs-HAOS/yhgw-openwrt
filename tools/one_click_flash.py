@@ -71,6 +71,11 @@ def ok(msg):  print(f"[+] {msg}", flush=True)
 def err(msg): print(f"[!] {msg}", flush=True)
 def die(msg): err(msg); sys.exit(1)
 
+def _lastnum(text):
+    """从 nv getenv 输出里取最后出现的 0/1（兼容前导提示符与回显）。"""
+    nums = [c for c in text if c in "01"]
+    return nums[-1] if nums else "?"
+
 def md5(path):
     h = hashlib.md5()
     with open(path, "rb") as f:
@@ -99,10 +104,12 @@ def set_pc_ip(nic):
 class QuietHandler(http.server.SimpleHTTPRequestHandler):
     def log_message(self, *a): pass
 
+class _ReuseTCPServer(socketserver.TCPServer):
+    allow_reuse_address = True   # 必须在 bind 之前设为类属性，否则重跑会 "Address already in use"
+
 def start_http():
     handler = lambda *a, **k: QuietHandler(*a, directory=str(PKG_DIR), **k)
-    srv = socketserver.TCPServer(("0.0.0.0", HTTP_PORT), handler)
-    srv.allow_reuse_address = True
+    srv = _ReuseTCPServer(("0.0.0.0", HTTP_PORT), handler)
     th = threading.Thread(target=srv.serve_forever, daemon=True); th.start()
     ok(f"HTTP 服务已启动 :{HTTP_PORT} -> {PKG_DIR}")
     return srv
@@ -221,20 +228,24 @@ def flash(t, device_ip):
     t.cmd(f"cat /tmp/ow-overlay > {'/dev/mtdblock' + OVERLAY_MTD[-1]}", sec=30)
     ok("三个镜像已写入（kernel/root/overlay）")
 
-    # 6. 校验（cmp：报 EOF on /tmp/ow-* 即前 N 字节一致）
+    # 6. 校验（cmp：报 EOF on /tmp/ow-* 即镜像全长与 Flash 前 N 字节一致）
+    #    校验失败必须中止，绝不带着坏镜像切槽重启（否则变砖）。
     for key, blk in [("kernel", slot["kernel"]), ("root", slot["root"])]:
         cmp = t.cmd(f"cmp /tmp/ow-{key} /dev/mtdblock{blk[-1]}", sec=12)
-        if "EOF" in cmp:
+        if "EOF" in cmp and "differ" not in cmp.lower():
             ok(f"{key} 写入校验通过 (cmp 报 EOF = 镜像全长一致)")
         else:
-            err(f"{key} cmp 结果异常: {cmp[-160:]!r}")
+            die(f"{key} 写入校验失败: {cmp[-160:]!r}。未切槽、未重启，Flash 保持原状，"
+                f"请检查写入步骤后重试；如已写坏请用备份恢复。")
 
-    # 7. 切槽 + 重启
-    log(f"切槽到 r0 (sw_active=0/sw_commit=0) 并重启 ...")
+    # 7. 切槽 + 重启（与真机验证方案一致：commit/active/tryactive 三个变量都设）
+    log(f"切槽到 r0 (sw_active=0/sw_commit=0/sw_tryactive=2) 并重启 ...")
     t.cmd(f"nv setenv sw_active {target}", sec=3)
     t.cmd(f"nv setenv sw_commit {target}", sec=3)
+    t.cmd("nv setenv sw_tryactive 2", sec=3)
     act2 = t.cmd("nv getenv sw_active", 2.0)
-    ok(f"确认 sw_active={act2.strip()[-8:]}")
+    cmt2 = t.cmd("nv getenv sw_commit", 2.0)
+    ok(f"确认 sw_active={_lastnum(act2)} sw_commit={_lastnum(cmt2)}")
     t.cmd("sync", 2.0)
     t.cmd("reboot -f", sec=3)
     ok("已下发 reboot。设备将引导进 OpenWrt（约 1-2 分钟）")
