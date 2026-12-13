@@ -3,7 +3,7 @@
 镜像下载：https://github.com/Kzs-HAOS/yhgw-openwrt
 新手上路，请多指教
 
-> **2026-12-13 更新（重要）：** ①`root.bin` 已内置 dnsmasq 并在 `/etc/rc.local` 开机自启（DHCP），手机连 `kzs` 可自动拿 192.168.1.x IP。② **必须刷 r0（k0/r0），不能刷 r1！** 真机确认内核分区表里 r1(mtd7) 只有 6M，装不下 6.3M 的 `root.bin`，刷 r1 会 `VFS: Unable to mount root fs on 31:7` panic 反复重启；r0(mtd5) 是完整 15M。本指南与一键脚本均已固定为 r0 方案。最新 MD5：`kernel.bin`=`0c8421664bc863d5fc5480e9c8220f48`，`root.bin`=`827c10d1e9708b08d9066ab965193925`。
+> **2026-12-13 更新（重要）：** ①`root.bin` 已内置 dnsmasq，并在 `/etc/init.d/dnsmasq`（开机 S50 自启链）直接拉起 DHCP，手机连 `kzs` 可自动拿 192.168.1.x IP。② 2.4G WiFi 稳定性修复：已关闭 netifd 对无线的接管（清空无线配置、移除 ieee80211 hotplug、禁用 wpad 自启），WiFi 由固件自带的 `wifi-kzs` 独立托管，不会再在开机约 100 秒时被重配而掉线。③ **必须刷 r0（k0/r0），不能刷 r1！** 真机确认内核分区表里 r1(mtd7) 只有 6M，装不下 `root.bin`，刷 r1 会 `VFS: Unable to mount root fs on 31:7` panic 反复重启；r0(mtd5) 是完整 15M。本指南与一键脚本均已固定为 r0 方案。最新 MD5：`kernel.bin`=`0c8421664bc863d5fc5480e9c8220f48`，`root.bin`=`9105fd83b5c21bb74aff4a722300ad85`。
 ---
 
 ## 零、一键脚本刷入（免 TTL，最省事 — 2026-12-13 新增）

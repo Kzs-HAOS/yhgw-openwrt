@@ -46,7 +46,7 @@
 | 文件 | 写入分区 | 物理地址 | MD5 |
 | --- | --- | --- | --- |
 | `kernel.bin` | k0 | `0x400000` | `0c8421664bc863d5fc5480e9c8220f48` |
-| `root.bin` | r0 | `0x800000` | `827c10d1e9708b08d9066ab965193925` |
+| `root.bin` | r0 | `0x800000` | `9105fd83b5c21bb74aff4a722300ad85` |
 | `overlay_ext4_clean.img` | rootfs_data (mtd8) | `0x2100000` | `89a05b6fc198ce735470a350b44dcc8e` |
 
 下载后先校验 MD5（Linux/macOS 用 `md5sum`，Windows 用 `certutil -hashfile <文件> MD5`）。

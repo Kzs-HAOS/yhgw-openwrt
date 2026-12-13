@@ -97,7 +97,7 @@ FILES = {
 }
 MD5 = {  # 发布包 MD5（2026-12-13 更新：root.bin 固化 rc.local DHCP 自启）
     "kernel.bin":            "0c8421664bc863d5fc5480e9c8220f48",
-    "root.bin":              "827c10d1e9708b08d9066ab965193925",
+    "root.bin":              "9105fd83b5c21bb74aff4a722300ad85",
     "overlay_ext4_clean.img":"89a05b6fc198ce735470a350b44dcc8e",
 }
 
