@@ -1,3 +1,0 @@
-apk update -v 2>&1 | tail -60
-
-[CAPTURE_DONE 31 bytes]

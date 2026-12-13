@@ -1,7 +1,0 @@
-setenv ipaddr 10.0.0.222
-9607C/9603C# setenv serverip 0.0.23
-9607C/9603C# tftpboot0x820000ek-tl960x-yohua_yhgw-nitramfskernel-ftix.bin
-Unknown command 'tftpboot0x820000ek-tl960x-yohua_yhgw-nitramfskernel-ftix.bin' - try 'help'
-9607C/9603C# 
-9607C/9603C# 
-[CAPTURE_DONE 259 bytes]

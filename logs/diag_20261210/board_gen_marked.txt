@@ -1,4 +1,0 @@
-cat /tmp/rd_bj.txt
-
-
-[CAPTURE_DONE 22 bytes]

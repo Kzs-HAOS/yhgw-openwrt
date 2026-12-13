@@ -1,15 +1,0 @@
-for f in /var/run/hostapd-kzs*.conf; do echo ===$f; cat "$f"; do
-ne
-===/var/run/hostapd-kzs-2g.conf
-interface=wlan1
-driver=nl80211
-ssid=kzs
-hw_mode=g
-channel=6
-wpa=2
-wpa_passphrase=12345678
-wpa_key_mgmt=WPA-PSK
-rsn_pairwise=CCMP
-root@OpenWrt:/# 
-root@OpenWrt:/# 
-[CAPTURE_DONE 276 bytes]

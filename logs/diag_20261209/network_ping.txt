@@ -1,16 +1,0 @@
-
->>> ifconfig switch 10.0.0.222 netmask 255.255.255.0 up; sleep 1; ping -c 2 -W 2 10.0.0.231; echo PING_RC=$?
-ifconfig switch 10.0.0.222 netmask 255.255.255.0 up; sleep 1; pi
-ng -c 2 -W 2 10.0.0.231; echo PING_RC=$?
-
-=== CAPTURE PHASE ===
-PING 10.0.0.231 (10.0.0.231): 56 data bytes
-64 bytes from 10.0.0.231: seq=0 ttl=128 time=1.661 ms
-64 bytes from 10.0.0.231: seq=1 ttl=128 time=1.132 ms
-
---- 10.0.0.231 ping statistics ---
-2 packets transmitted, 2 packets received, 0% packet loss
-round-trip min/avg/max = 1.132/1.396/1.661 ms
-PING_RC=0
-root@OpenWrt:~# 
-[CAPTURE_DONE 326 bytes]

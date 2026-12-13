@@ -1,7 +1,0 @@
-
->>> echo R_SIZE=$(wc -c </tmp/board_new.json); echo R_HEAD=$(head -c 300 /tmp/board_new.json); echo R_TAIL=$(tail -c 100 /tmp/board_new.json); echo R_DONE
-echo R_SIZE=$(wc -c </tmp/board_new.json); echo R_HEAD=$(head -c 300 /tmp/board_new.json); echo R_TAIL=$(tail -c 100 /tmp/board_new.json); echo R_DONE
-
-=== CAPTURE PHASE ===
-
-[CAPTURE_DONE 0 bytes]

@@ -1,7 +1,0 @@
-
->>> echo PING_DAILY
-echo PING_DAILY
-> 
-=== CAPTURE PHASE ===
-
-[CAPTURE_DONE 0 bytes]

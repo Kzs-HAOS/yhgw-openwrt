@@ -89,7 +89,7 @@ HTTP_PORT   = 8000
 
 HERE = Path(__file__).resolve().parent
 CONFIG_FILE = HERE / "flash_config.json"
-PKG_DIR = HERE.parent / "build" / "out" / "full-flash"
+PKG_DIR = HERE.parent / "firmware"   # 正式刷机包目录（kernel/root/overlay + FLASH_GUIDE）
 FILES = {
     "kernel": "kernel.bin",
     "root":   "root.bin",

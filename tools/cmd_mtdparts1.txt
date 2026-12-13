@@ -1,1 +1,0 @@
-setenv mtdparts1 'mtdparts=spinand:768K(boot),128K(env),128K(env2),3M(config),4M(k0),15M(r0),4M(k1)ro,6M(r1)ro,9M(rootfs_data),8M(framework1),8M(framework2),65M(apps),4K@0ro,4M@23M(linux),15M@27M(rootfs) root=31:7'

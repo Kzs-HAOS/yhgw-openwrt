@@ -76,7 +76,7 @@ reset
 
 前提：原厂系统能进 telnet root shell。隐藏页 `http://192.168.1.1/bd/modify_hide.asp` 勾选"启用 telnet"（重启失效），擦除重建 cfgfs 恢复出厂默认后，`admin` / `TeleCom_1234` 即为 uid=0 完整 root shell。若被错密锁定，先 `rm -f /var/telnetd.lock.*`，**只用正确账号登录，不要试错密码**。
 
-原厂系统里有 `/bin/nv`（读写 U-Boot env）、`/bin/flash_erase`、独立 `wget`，但**没有 dd、没有 nandwrite，且 `/bin/mtd` 只有 show/writeOn（没有 write）**。正确做法是用 `flash_erase` + `cat 镜像 > /dev/mtdblockN` 写备用槽，再用 `nv` 切槽（详见 `docs/no_ttl_flash_research.md` 第七节）。
+原厂系统里有 `/bin/nv`（读写 U-Boot env）、`/bin/flash_erase`、独立 `wget`，但**没有 dd、没有 nandwrite，且 `/bin/mtd` 只有 show/writeOn（没有 write）**。正确做法是用 `flash_erase` + `cat 镜像 > /dev/mtdblockN` 写备用槽，再用 `nv` 切槽（详见 `source/docs/no_ttl_flash_research.md` 第七节）。
 
 原厂跑在 k1/r1（`sw_active=1 sw_commit=1`）时，**OpenWrt 写进备用槽 k0/r0（mtd4/mtd5）**：
 

@@ -1,6 +1,0 @@
-uname -a; cat /proc/version
-Linux OpenWrt 6.18.55 #0 SMP Sun Oct  4 16:44:51 2026 mips GNU/Linux
-Linux version 6.18.55 (root@kzs) (mips-openwrt-linux-musl-gcc (OpenWrt GCC 14.4.0 r0-32fa5e4) 14.4.0, GNU ld (GNU Binutils) 2.46.1) #0 SMP Sun Oct  4 16:44:51 2026
-root@OpenWrt:/# 
-root@OpenWrt:/# 
-[CAPTURE_DONE 298 bytes]

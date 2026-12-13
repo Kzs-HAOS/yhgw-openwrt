@@ -1,6 +1,0 @@
-
->>> echo UART_ALIVE_MARK
-
-=== CAPTURE PHASE ===
-
-[CAPTURE_DONE 0 bytes]

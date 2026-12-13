@@ -1,1 +1,0 @@
-for n in 4 5 6 7 8 9 10; do sz=$(cat /sys/class/mtd/mtd$n/size); (echo "mtd$n.bin $sz"; cat /dev/mtd$n) | nc 10.0.0.231 9100; echo "D$n"; done

@@ -1,1 +1,0 @@
-cat /proc/mtd | tail -n 6; echo ---MOUNT; mount | grep -E 'overlay|jffs|f2fs'; echo ---LS; ls -la /overlay 2>/dev/null | head; echo ---TOOLS; which mkfs.jffs2 mkfs.f2fs apk opkg; echo ---DF; df -h | grep -E 'overlay|root|mtd'

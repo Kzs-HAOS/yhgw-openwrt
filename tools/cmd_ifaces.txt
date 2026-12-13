@@ -1,1 +1,0 @@
-ip -o link | cut -d: -f2; echo ---IP; ip -4 addr

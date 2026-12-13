@@ -41,7 +41,7 @@
 
 ## 下载镜像
 
-正式镜像位于 `build/out/full-flash/`，**三个文件都要写入**：
+正式镜像位于仓库根目录的 `firmware/`，**三个文件都要写入**：
 
 | 文件 | 写入分区 | 物理地址 | MD5 |
 | --- | --- | --- | --- |
@@ -53,7 +53,7 @@
 
 > ⚠️ **必须刷 r0（k0/r0），不要刷 r1（k1/r1）。** 本机型的 r1 分区在内核里只有 6 MB，装不下 6.3 MB 的 `root.bin`，刷进 r1 会无法挂载根文件系统、反复重启。一键脚本已固定写 r0。
 
-> ⚠️ 目录下 `root.bin.pre-*`、`root_authfix.bin`、`rtl8192cd_*.ko` 等是构建过程的中间文件，普通用户忽略；`build/out/yhgw-openwrt-clean.img` 只是 overlay 分区，**不能单独刷**，刷了设备起不来。
+> `firmware/` 目录下只有上面三个镜像和 `FLASH_GUIDE.md`，都是刷机所需，没有其他文件。
 
 ---
 
@@ -99,7 +99,7 @@ python3 tools/one_click_flash.py --pc-ip 192.168.1.231 --ip 192.168.1.1
 
 ### 方法二：手动刷入（U-Boot + TFTP，或原厂 telnet）
 
-需要更细致的控制、或一键脚本不适用时，按 **`build/out/full-flash/FLASH_GUIDE.md`** 操作，里面有两条完整路径和每一步命令：
+需要更细致的控制、或一键脚本不适用时，按 **`firmware/FLASH_GUIDE.md`** 操作，里面有两条完整路径和每一步命令：
 
 - **U-Boot + TFTP 直刷**（接串口，最可靠）：`run upk` / `run upr` 写 k0/r0，切槽 `sw_active=0`；
 - **从原厂系统 telnet 免 TTL 刷入**：`admin` / `TeleCom_1234` 登录拿 shell，`wget` 传镜像，`flash_erase` + `cat > /dev/mtdblockN` 写入，切槽重启。
@@ -156,17 +156,19 @@ reset
 
 构建环境为 WSL/Ubuntu，OpenWrt 源码置于 `~/openwrt`，内核 6.18.55。简要流程：
 
+构建脚本、驱动源码、原厂研究文档全部归档在 `source/`，普通使用者无需关心。简要流程（在 `source/scripts/` 下）：
+
 ```bash
-bash tools/apply_dsa_patch.sh        # 打 rtl960x 子目标补丁
-bash tools/wsl_setup_board.sh        # 加入本机型设备树与镜像定义
-bash tools/fix_cmdline.sh            # 保留原厂 cmdline 的 mtdparts
-bash tools/wsl_dl_8192cd.sh          # 拉取 Realtek 驱动源码
-bash tools/wsl_copy_core.sh && bash tools/wsl_patch_src.sh
-bash tools/wsl_make_wifikzs.sh       # 生成 WiFi 启动包
-bash tools/wsl_build_image.sh && bash tools/build_wifi.sh
+bash apply_dsa_patch.sh        # 打 rtl960x 子目标补丁
+bash wsl_setup_board.sh        # 加入本机型设备树与镜像定义
+bash fix_cmdline.sh            # 保留原厂 cmdline 的 mtdparts
+bash wsl_dl_8192cd.sh          # 拉取 Realtek 驱动源码
+bash wsl_copy_core.sh && bash wsl_patch_src.sh
+bash wsl_make_wifikzs.sh       # 生成 WiFi 启动包
+bash wsl_build_image.sh && bash build_wifi.sh
 ```
 
-产出在 OpenWrt 的 `bin/targets/realtek/rtl960x/`，正式完整刷机包整理在 `build/out/full-flash/`。驱动移植到 6.18 所需的补丁与兼容层在 `tools/wsl_patch_*.sh`、`vendor/src/compat_618.h`。
+产出在 OpenWrt 的 `bin/targets/realtek/rtl960x/`，整理后即为 `firmware/`。驱动移植到 6.18 所需的补丁与兼容层在 `source/scripts/wsl_patch_*.sh`、`source/vendor/src/compat_618.h`。
 
 ---
 
@@ -174,22 +176,15 @@ bash tools/wsl_build_image.sh && bash tools/build_wifi.sh
 
 | 路径 | 内容 |
 | --- | --- |
-| `build/out/full-flash/` | **正式完整刷机包**（kernel.bin + root.bin + overlay + FLASH_GUIDE.md） |
-| `build/bsp/` | 本机型设备树与镜像定义 |
-| `build/pr20064.diff` | rtl960x 子目标补丁（PR #20064） |
-| `docs/` | 原厂研究、免 TTL 刷入实证、刷机实战记录 |
-| `vendor/` | RTL8192CD 驱动核心源码（已适配 6.18） |
-| `tools/` | 刷机、串口、TFTP、镜像构建等脚本 |
-| `dumps/` | 原厂分区备份与设备侧数据（含本机隐私，发布前需剔除） |
-| `logs/` | 串口与 U-Boot 日志 |
-
-开发与排错的过程记录见 `docs/` 和 `logs/`，普通使用者无需阅读。
+| `firmware/` | **正式完整刷机包**（kernel.bin + root.bin + overlay + FLASH_GUIDE.md）——普通用户只需这里 |
+| `tools/` | 刷机工具：一键脚本 `one_click_flash.py`、TFTP 脚本 `tftp_min.py` |
+| `source/` | 源码构建链（开发用，普通用户无需阅读）：<br>`source/scripts/` 构建与排错脚本<br>`source/build/` 设备树与子目标补丁<br>`source/vendor/` RTL8192CD 驱动源码（已适配 6.18）<br>`source/docs/` 原厂研究、免 TTL 刷入实证、刷机实战记录 |
 
 ---
 
 ## 已知限制与风险
 
-1. 刷机前确认分区布局并做好备份；`dumps/`、`logs/` 含 MAC、校准数据等本机信息，公开发布前请剔除。
+1. 刷机前确认分区布局并做好备份；仓库已剔除含 MAC、校准数据等本机信息的调试日志与备份。
 2. 切换 OpenWrt 后 PON / VoIP / TR069 等运营商业务需由原厂系统承担。
 3. apk 访问官方源需 `--allow-untrusted`（镜像内只有构建时的公钥）。
 4. 本项目仅用于个人设备的学习与研究，请遵守当地法规和运营商协议，不要用于绕过认证或盗用业务。

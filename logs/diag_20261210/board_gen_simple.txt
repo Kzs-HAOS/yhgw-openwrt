@@ -1,6 +1,0 @@
-wc -c /tmp/board_new.json
-head -c 400 /tmp/board_new.json
-tail -c 120 /tmp/board_new.json
-
-
-[CAPTURE_DONE 95 bytes]

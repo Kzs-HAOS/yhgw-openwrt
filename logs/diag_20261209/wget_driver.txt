@@ -1,12 +1,0 @@
-
->>> wget -q -O /tmp/rtl8192cd_ftfix.ko http://10.0.0.231:8080/rtl8192cd_ftfix.ko && echo WGET_OK; ls -l /tmp/rtl8192cd_ftfix.ko; md5sum /tmp/rtl8192cd_ftfix.ko
-wget -q -O /tmp/rtl8192cd_ftfix.ko http://10.0.0.231:8080/rtl819
-2cd_ftfix.ko && echo WGET_OK; ls -l /tmp/rtl8192cd_ftfix.ko; md5sum /tmp/rtl8192
-cd_ftfix.ko
-WGET_OK
--rw-r--r--    1 root     root       3760596 Dec  9 12:48 [0;0m/tmp/rtl8192cd_ftfix.ko[m
-904fbc3dbbf1fe22ccdefb20fedde893  /tmp/rtl8192cd_ftfix.ko
-root@OpenWrt:~# 
-=== CAPTURE PHASE ===
-
-[CAPTURE_DONE 0 bytes]

@@ -1,41 +1,46 @@
 # ===== 项目元数据 =====
 .workbuddy/
 
-# ===== 原厂固件备份 / 抓取数据（含运营商信息 + 体积大，不公开）=====
+# ===== 调试日志 / 原厂备份（含 MAC、校准、运营商信息，不公开）=====
+logs/
 dumps/
-build/rootfs_r1/
-build/unpacked/
 
-# ===== 含登录密码的脚本 / 日志 =====
-tools/ubus_login.json
-tools/serial_login.py
-logs/console_*.log
-logs/login*.txt
-logs/kernel_boot.txt
-logs/boot_after_powercycle.txt
-logs/uboot_*.log
-logs/tftp.log
+# ===== 编译工作目录与中间产物 =====
+build/
+_build_work/
+_rootfs_work/
+**/_rootfs_work/
+source/build/out/mtd8_*.img
+*.ko
+*.img.bak
+*.bin.bak
 
-# ===== 含原始密码的中间镜像 / 未修复驱动 / 无效占位文件 =====
-build/out/mtd8_orig_for_verify.img
-build/out/mtd8_fixed_ftfix.img
-rtl8192cd_new.ko
-rtl8192cd_new_stripped.ko
-rtl8192cd_dl.err
-rtl8192cd_device_original.ko
+# ===== 根目录 tools/ 只保留两个刷机工具，其余本地脚本一律不发布 =====
+tools/*
+!tools/one_click_flash.py
+!tools/tftp_min.py
 
-# ===== 一次性诊断/构建脚本(过程性,按需本地保留) =====
-tools/inspect_sysupgrade.sh
-tools/inspect_clean_upper.sh
-tools/verify_full_sysupgrade.sh
-tools/build_full_sysupgrade.sh
-tools/build_verified_kernel_root.sh
+# ===== 本地调试临时文件（cmd/uart 记录、索引、错误输出等）=====
+cmd_*.txt
+uart_*.txt
+uart_*.log
+base_index.*
+*.adb
+*.err
+*uart_watch*
+
+# ===== 含登录密码的本地文件 =====
+flash_config.json
 
 # ===== 备份 / 临时文件 =====
 *.bak
 *.bak_*
+*.orig
+*.rej
 cookies.txt
 *.lock
 *.tmp
 Thumbs.db
 .DS_Store
+__pycache__/
+*.pyc

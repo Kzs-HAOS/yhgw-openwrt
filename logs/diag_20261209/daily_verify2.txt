@@ -1,4 +1,0 @@
-cat /tmp/v_daily.txt
-> 
-> 
-[CAPTURE_DONE 28 bytes]

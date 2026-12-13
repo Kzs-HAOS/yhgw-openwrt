@@ -1,8 +1,0 @@
-
->>> nc 10.0.0.231 9001 < /tmp/bak/mtd8_full.img; echo NC_MTD8_RC=$?
-nc 10.0.0.231 9001 < /tmp/bak/mtd8_full.img; echo NC_MTD8_RC=$?
-
-=== CAPTURE PHASE ===
-NC_MTD8_RC=0
-root@OpenWrt:~# 
-[CAPTURE_DONE 30 bytes]

@@ -1,23 +1,0 @@
-echo ===OVERLAY_TOP===; du -sh /overlay/upper/* 2>/dev/null | so
-rt -rh | head -30; echo ===MODULES===; du -sh /overlay/upper/lib/modules/* 2>/de
-v/null; ls -la /overlay/upper/lib/modules/6.18.55/ 2>/dev/null | grep -iE "rtl81
-92|total"; echo ===WRITE_TEST===; touch /tmp/.wtest_ok 2>&1 && echo TMP_WRITABLE
-; echo ===OVERLAY_WRITE_TEST===; touch /overlay/.wtest_ro 2>&1 && echo OVERLAY_W
-RITABLE && rm -f /overlay/.wtest_ro || echo OVERLAY_WRITE_FAILED;[  919.663198] EXT4-fs error (device mtdblock8): htree_dirblock_to_tree:1077: inode #194: block 344: comm du: bad entry in directory: rec_len % 4 != 0 - offset=0, inode=762015841, rec_len=25197, size=4096 fake=0
- echo ===DONE==
-=
-===OVERLAY_TOP===
-sort: unknown sort type
-===MODULES===
-[  919.982584] EXT4-fs error (device mtdblock8): htree_dirblock_to_tree:1077: inode #194: block 344: comm du: bad entry in directory: rec_len % 4 != 0 - offset=0, inode=762015841, rec_len=25197, size=4096 fake=0
-8.0K	/overlay/upper/lib/modules/6.18.55
-0	/overlay/upper/lib/modules/rtl8192cd_fix.ko
-[  920.106535] EXT4-fs error (device mtdblock8): htree_dirblock_to_tree:1077: inode #194: block 344: comm ls: bad entry in directory: rec_len % 4 != 0 - offset=0, inode=762015841, rec_len=25197, size=4096 fake=0
-===WRITE_TEST===
-TMP_WRITABLE
-===OVERLAY_WRITE_TEST===
-OVERLAY_WRITABLE
-===DONE===
-root@OpenWrt:~# 
-root@OpenWrt:~# 
-[CAPTURE_DONE 1393 bytes]

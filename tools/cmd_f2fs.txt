@@ -1,1 +1,0 @@
-mount | grep -E 'f2fs|on / type'; echo ---DF; df -h /overlay; echo ---DMESG; dmesg | grep -iE 'f2fs|rootfs_data|overlay|mount_root|tmpfs' | tail -n 10; echo ---APK; apk --version 2>&1 | head -n 1

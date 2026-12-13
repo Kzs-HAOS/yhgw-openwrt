@@ -1,5 +1,0 @@
-ps | grep -E 'hostapd|wpa_supplicant' | grep -v grep
- 2220 root      3712 S    /usr/sbin/hostapd -B /var/run/hostapd-kzs-2g.conf
-root@OpenWrt:/# 
-root@OpenWrt:/# 
-[CAPTURE_DONE 165 bytes]
