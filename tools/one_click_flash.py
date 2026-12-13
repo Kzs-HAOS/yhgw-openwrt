@@ -1,0 +1,299 @@
+#!/usr/bin/env python3
+# -*- coding: utf-8 -*-
+"""
+友华 YHGW (RTL9607C) 免 TTL 一键刷入 OpenWrt
+================================================
+从纯原厂系统、telnet 已开启的状态开始，全自动完成：
+  1) 把 PC 网卡设成与原厂同网段 (10.0.0.x)
+  2) 起本地 HTTP 服务供设备 wget
+  3) telnet 登录原厂 root shell (admin/TeleCom_1234)
+  4) 自动探测当前活动槽，把 kernel/root/overlay 写进备用槽
+  5) 校验 -> 切槽 -> 重启 -> 进入 OpenWrt
+  6) 原厂槽保留作回滚
+
+前置条件（脚本无法自动完成，需人工先做）：
+  - 设备已恢复纯原厂，且 telnet 已开启：
+      浏览器开 http://10.0.0.29/bd/modify_hide.asp 勾选"启用telnet"
+      （或从串口执行 iptables -F telnet_account）
+  - telnet 账号必须是 admin / TeleCom_1234，且一次登录成功
+    （连续错密码会锁 IP，脚本不会试错，锁定需串口 rm -f /var/telnetd.lock.*）
+  - PC 用网线直连设备 LAN 口
+
+用法：
+  python one_click_flash.py                 # 全自动（会尝试改 PC 网卡 IP）
+  python one_click_flash.py --no-setip      # 不改 PC IP（你自己已设好 10.0.0.x）
+  python one_click_flash.py --ip 10.0.0.29  # 指定设备 IP
+  python one_click_flash.py --nic "以太网"   # 指定 PC 网卡名（用于设 IP）
+  python one_click_flash.py --rollback      # 只切回原厂槽（不刷镜像）
+
+作者: Kzs-HAOS/yhgw-openwrt 项目
+"""
+import argparse, hashlib, http.server, os, socket, socketserver, subprocess, sys, threading, time
+from pathlib import Path
+
+sys.stdout.reconfigure(encoding="utf-8", errors="replace")
+
+# ---------- 可配置区 ----------
+PC_IP       = "10.0.0.231"     # 给 PC 网卡设的同段地址（不能与设备 IP 冲突）
+DEVICE_IPS  = ["10.0.0.29", "10.0.0.250", "192.168.1.1", "10.0.0.1"]  # 原厂常见 IP，逐个探测
+TELNET_USER = "admin"
+TELNET_PASS = "TeleCom_1234"
+HTTP_PORT   = 8000
+
+# 备用槽映射：当前原厂跑 active=1(k1/r1) -> 写 k0/r0(mtd4/mtd5)；反之写 k1/r1
+SLOTS = {
+    1: {"kernel": "/dev/mtd4", "root": "/dev/mtd5", "name": "k0/r0"},
+    0: {"kernel": "/dev/mtd6", "root": "/dev/mtd7", "name": "k1/r1"},
+}
+# overlay (rootfs_data) 固定 mtd8，与活动槽无关
+OVERLAY_MTD = "/dev/mtd8"
+
+HERE = Path(__file__).resolve().parent
+PKG_DIR = HERE.parent / "build" / "out" / "full-flash"
+FILES = {
+    "kernel": "kernel.bin",
+    "root":   "root.bin",
+    "overlay":"overlay_ext4_clean.img",
+}
+MD5 = {  # 发布包 MD5（root.bin 更新后会同步）
+    "kernel.bin":            "4130a788d5b056556e26b54e0764c08b",
+    "root.bin":              "526befea9d458043c75cefefb397b1ba",
+    "overlay_ext4_clean.img":"89a05b6fc198ce735470a350b44dcc8e",
+}
+
+def log(msg): print(f"[*] {msg}", flush=True)
+def ok(msg):  print(f"[+] {msg}", flush=True)
+def err(msg): print(f"[!] {msg}", flush=True)
+def die(msg): err(msg); sys.exit(1)
+
+def md5(path):
+    h = hashlib.md5()
+    with open(path, "rb") as f:
+        for chunk in iter(lambda: f.read(1 << 20), b""): h.update(chunk)
+    return h.hexdigest()
+
+# ---------------- PC 网卡设置 ----------------
+def set_pc_ip(nic):
+    """Windows: netsh interface ip set address；失败不致命，提示手动。"""
+    if os.name != "nt":
+        log("非 Windows，跳过自动设 IP；请手动把网卡设成 " + PC_IP + "/24")
+        return
+    cmd = ["netsh", "interface", "ip", "set", "address",
+           f"name={nic}", "static", PC_IP, "255.255.255.0", "none", "none"]
+    try:
+        r = subprocess.run(cmd, capture_output=True, text=True, timeout=20)
+        if r.returncode == 0:
+            ok(f"PC 网卡 {nic} 已设为 {PC_IP}/24")
+        else:
+            err(f"自动设 IP 失败: {r.stdout.strip()} {r.stderr.strip()}")
+            err(f"请手动把网卡 {nic} 设为 {PC_IP}/24 后重试")
+    except Exception as e:
+        err(f"自动设 IP 异常: {e}")
+
+# ---------------- HTTP 服务 ----------------
+class QuietHandler(http.server.SimpleHTTPRequestHandler):
+    def log_message(self, *a): pass
+
+def start_http():
+    handler = lambda *a, **k: QuietHandler(*a, directory=str(PKG_DIR), **k)
+    srv = socketserver.TCPServer(("0.0.0.0", HTTP_PORT), handler)
+    srv.allow_reuse_address = True
+    th = threading.Thread(target=srv.serve_forever, daemon=True); th.start()
+    ok(f"HTTP 服务已启动 :{HTTP_PORT} -> {PKG_DIR}")
+    return srv
+
+# ---------------- Telnet 客户端 ----------------
+class Tel:
+    def __init__(self, host, port=23, timeout=3):
+        self.s = socket.socket(); self.s.settimeout(timeout)
+        self.s.connect((host, port))
+    def rd(self, sec, marker=None):
+        self.s.settimeout(0.25); out = b""; end = time.time() + sec
+        while time.time() < end:
+            try:
+                d = self.s.recv(65536)
+                if not d: break
+                out += d
+            except socket.timeout: pass
+            except Exception: break
+            if marker and marker.encode() in out: break
+        return out.decode("utf-8", "replace")
+    def cmd(self, c, sec=1.5, marker=None):
+        self.s.sendall((c + "\r\n").encode()); time.sleep(0.15)
+        return self.rd(sec, marker)
+    def close(self): self.s.close()
+
+def telnet_login(host):
+    log(f"telnet 连接 {host}:23 ...")
+    t = Tel(host)
+    b = t.rd(1.0)
+    if "error three" in b.lower():
+        die("telnet 被锁定：串口执行 rm -f /var/telnetd.lock.* 后重试（脚本不试错密码）")
+    t.s.sendall((TELNET_USER + "\r\n").encode()); time.sleep(0.4); t.rd(0.6)
+    t.s.sendall((TELNET_PASS + "\r\n").encode()); time.sleep(1.0)
+    r = t.rd(1.0)
+    if "error" in r.lower():
+        t.close(); die(f"telnet 登录失败: {r[-200:]!r}（admin/TeleCom_1234，勿试错）")
+    sync = t.cmd("echo _READY_", 1.2, marker="_READY_")
+    if "_READY_" not in sync:
+        t.close(); die(f"拿不到 shell 提示符: {sync[-200:]!r}")
+    ok("telnet root shell 已就绪")
+    return t
+
+def detect_device():
+    for ip in DEVICE_IPS:
+        try:
+            t = Tel(ip, timeout=1)
+            t.rd(0.5); t.close()
+            log(f"探测到开放 23 端口: {ip}")
+            return ip
+        except Exception:
+            continue
+    return None
+
+# ---------------- 刷机主流程 ----------------
+def run_cmd_expect(t, cmd, expect=None, sec=8):
+    out = t.cmd(cmd, sec=sec, marker=expect)
+    return out
+
+def flash(t, device_ip):
+    # 1. 环境确认
+    out = t.cmd("id", 1.2)
+    if "uid=0" not in out:
+        die(f"没有 root 权限: {out[-200:]!r}")
+    ok("确认 uid=0 root shell")
+
+    mtd = t.cmd("cat /proc/mtd", 2.0)
+    for need in ["mtd4", "mtd5", "mtd8"]:
+        if need not in mtd:
+            err(f"/proc/mtd 里没看到 {need}，分区布局可能不同，请人工确认！")
+    log("当前 MTD 表:\n" + "\n".join(l for l in mtd.splitlines() if "mtd" in l)[:800])
+
+    # 2. 探测活动槽
+    active_out = t.cmd("nv getenv sw_active", 2.0)
+    active = None
+    for line in active_out.splitlines():
+        s = line.strip()
+        if s.isdigit() and s in ("0", "1"):
+            active = int(s)
+    if active is None:
+        die(f"无法读取 sw_active: {active_out[-300:]!r}；请人工确认当前槽")
+    target = 1 - active  # 写备用槽
+    slot = SLOTS[target]
+    ok(f"当前活动槽 sw_active={active}（{SLOTS[active]['name']}），将写入备用槽 {slot['name']} "
+       f"(kernel={slot['kernel']}, root={slot['root']})")
+
+    # 3. 解锁 telnet 锁文件 + 清 /tmp
+    t.cmd("rm -f /var/telnetd.lock.*", 1.0)
+    t.cmd("rm -f /tmp/ow-*.bin /tmp/ow-*.img", 1.0)
+
+    # 4. 传镜像
+    for key, fname in FILES.items():
+        url = f"http://{PC_IP}:{HTTP_PORT}/{fname}"
+        log(f"设备 wget {url} ...")
+        out = t.cmd(f"wget {url} -O /tmp/ow-{key}", sec=40)
+        # 校验靠设备 md5sum（原厂 busybox 有 md5sum）
+        chk = t.cmd(f"md5sum /tmp/ow-{key}", sec=6)
+        got = ""
+        for token in chk.split():
+            if len(token) == 32 and all(c in "0123456789abcdef" for c in token):
+                got = token; break
+        expect = MD5[fname]
+        if got and got == expect:
+            ok(f"{fname} MD5 校验通过 ({got})")
+        else:
+            err(f"{fname} MD5 不符: 期望 {expect}, 得到 {got or chk[-120:]!r}")
+            die("镜像传输出错，已中止，未写 Flash。请检查 HTTP 服务与网线。")
+
+    # 5. 写 Flash（k/root 写备用槽，overlay 固定 mtd8）
+    log("写 kernel -> " + slot["kernel"])
+    t.cmd(f"flash_erase {slot['kernel']} 0 0", sec=25)
+    t.cmd(f"cat /tmp/ow-kernel > {'/dev/mtdblock' + slot['kernel'][-1]}", sec=30)
+    log("写 root -> " + slot["root"])
+    t.cmd(f"flash_erase {slot['root']} 0 0", sec=25)
+    t.cmd(f"cat /tmp/ow-root > {'/dev/mtdblock' + slot['root'][-1]}", sec=30)
+    log("写 overlay -> " + OVERLAY_MTD)
+    t.cmd(f"flash_erase {OVERLAY_MTD} 0 0", sec=25)
+    t.cmd(f"cat /tmp/ow-overlay > {'/dev/mtdblock' + OVERLAY_MTD[-1]}", sec=30)
+    ok("三个镜像已写入（kernel/root/overlay）")
+
+    # 6. 校验（cmp：报 EOF on /tmp/ow-* 即前 N 字节一致）
+    for key, blk in [("kernel", slot["kernel"]), ("root", slot["root"])]:
+        cmp = t.cmd(f"cmp /tmp/ow-{key} /dev/mtdblock{blk[-1]}", sec=12)
+        if "EOF" in cmp:
+            ok(f"{key} 写入校验通过 (cmp 报 EOF = 镜像全长一致)")
+        else:
+            err(f"{key} cmp 结果异常: {cmp[-160:]!r}")
+
+    # 7. 切槽 + 重启
+    log(f"切槽到备用槽 {target} 并重启 ...")
+    t.cmd(f"nv setenv sw_active {target}", sec=3)
+    t.cmd(f"nv setenv sw_commit {target}", sec=3)
+    act2 = t.cmd("nv getenv sw_active", 2.0)
+    ok(f"确认 sw_active={act2.strip()[-8:]}")
+    t.cmd("sync", 2.0)
+    t.cmd("reboot -f", sec=3)
+    ok("已下发 reboot。设备将引导进 OpenWrt（约 1-2 分钟）")
+
+def rollback(t):
+    log("回滚：切回原厂槽 k1/r1 (sw_active=1 sw_commit=1) 并重启")
+    t.cmd("nv setenv sw_active 1", sec=3)
+    t.cmd("nv setenv sw_commit 1", sec=3)
+    t.cmd("sync", 2.0)
+    t.cmd("reboot -f", sec=3)
+    ok("已下发 reboot，将切回原厂系统")
+
+def main():
+    ap = argparse.ArgumentParser(description="友华 YHGW 免 TTL 一键刷入 OpenWrt")
+    ap.add_argument("--ip", help="设备 IP（默认自动探测）")
+    ap.add_argument("--nic", default="以太网", help="PC 网卡名（用于设 IP，Windows）")
+    ap.add_argument("--no-setip", action="store_true", help="不自动设 PC 网卡 IP")
+    ap.add_argument("--rollback", action="store_true", help="只切回原厂槽")
+    args = ap.parse_args()
+
+    print("=" * 60)
+    print(" 友华 YHGW (RTL9607C) 免 TTL 一键刷入 OpenWrt")
+    print("=" * 60)
+    if not args.rollback:
+        # 检查发布包
+        for key, fname in FILES.items():
+            p = PKG_DIR / fname
+            if not p.exists():
+                die(f"缺少镜像文件: {p}")
+            h = md5(p)
+            if h != MD5[fname]:
+                die(f"{fname} MD5 不符（本地 {h} / 预期 {MD5[fname]}），请重新下载发布包")
+            ok(f"发布包 {fname} 完整 ({p.stat().st_size} B)")
+
+    if not args.no_setip:
+        set_pc_ip(args.nic)
+        time.sleep(1)
+
+    device_ip = args.ip or detect_device()
+    if not device_ip:
+        die("没找到开放 telnet 的原厂设备。请确认：网线连接、设备 IP 在 "
+            + ", ".join(DEVICE_IPS) + " 中、telnet 已开启。或用 --ip 指定。")
+    ok(f"目标设备: {device_ip}")
+
+    if not args.rollback:
+        start_http()
+
+    t = telnet_login(device_ip)
+    try:
+        if args.rollback:
+            rollback(t)
+        else:
+            flash(t, device_ip)
+    finally:
+        t.close()
+
+    print("=" * 60)
+    if not args.rollback:
+        print(" 刷入完成。验证：")
+        print("  - PC 网卡改回 192.168.1.x/24，浏览器开 http://192.168.1.1")
+        print("  - 手机连 WiFi 'kzs' 应能自动拿 IP 上网（已内置 DHCP）")
+        print("  - 回滚：python one_click_flash.py --rollback")
+    print("=" * 60)
+
+if __name__ == "__main__":
+    main()

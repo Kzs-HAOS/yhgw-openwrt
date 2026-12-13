@@ -2,6 +2,31 @@
 
 镜像下载：https://github.com/Kzs-HAOS/yhgw-openwrt
 新手上路，请多指教
+
+> **2026-12-13 更新：`root.bin` 已内置 dnsmasq（DHCP/DNS 服务）。** 之前刷完 WiFi 能扫到但手机连不上（拿不到 IP），是因为精简固件没有 DHCP 服务端；现已修复，手机连 `kzs` 可自动拿 IP 上网。`root.bin` MD5 更新为 `526befea9d458043c75cefefb397b1ba`。
+---
+
+## 零、一键脚本刷入（免 TTL，最省事 — 2026-12-13 新增）
+
+`tools/one_click_flash.py` 把「设网段 → telnet → 传镜像 → 写三分区 → 切槽 → 重启」全自动完成，并内置 DHCP（无需再做下方第三步）：
+
+**前置条件**（脚本无法代劳，需人工先做）：
+1. 设备恢复纯原厂，LAN 口网线接 PC。
+2. 开启原厂 telnet：浏览器开 `http://10.0.0.29/bd/modify_hide.asp` 勾选"启用 telnet"（此开关重启失效）。
+3. telnet 账号固定 `admin` / `TeleCom_1234`，**一次登录成功**（连续错密码会锁 IP，需串口 `rm -f /var/telnetd.lock.*` 解锁）。
+
+```sh
+# 在 PC 上（需 Python 3），发布包与本脚本放在项目目录
+python tools/one_click_flash.py                 # 全自动：自动设 PC 网卡 10.0.0.231/24、探测设备、刷入
+python tools/one_click_flash.py --ip 10.0.0.29 --nic "以太网"   # 指定设备 IP / 网卡名
+python tools/one_click_flash.py --no-setip      # 已手动设好同段 IP 时用
+python tools/one_click_flash.py --rollback      # 一键切回原厂槽
+```
+
+脚本会**自动探测当前活动槽**，把镜像写进备用槽（原厂跑 k1/r1 → 写 k0/r0；反之写 k1/r1），原厂槽完整保留作回滚。刷完 PC 网卡改回 `192.168.1.x/24`，开 `http://192.168.1.1`，手机连 `kzs` 即可上网。
+
+> 下方方法一是有串口时的 U-Boot 直刷，方法二是手动 telnet（理解原理/脚本失败时排障用）。三条路径都能刷入同一套镜像。
+
 ---
 
 ## 方法一：U-Boot + TFTP 刷入（推荐，最可靠）
@@ -68,10 +93,11 @@ reboot
 
 ## 首次启动后
 
-1. 等约 1-2 分钟，浏览器开 `http://192.168.1.1`（PC 网线接 LAN 口）。
+1. 等约 1-2 分钟，浏览器开 `http://192.168.1.1`（PC 网卡需设 `192.168.1.x/24`）。
 2. root 无密码登录 → **第一件事执行 `passwd` 设密码**。
-3. WiFi：默认由 `wifi-kzs` 开机自启 2.4G（`wifi-kzs` 脚本内的 MIB 决定 SSID/PSK）；5G 按原设计不启 AP。
+3. WiFi：默认由 `wifi-kzs` 开机自启 2.4G（SSID `kzs`，PSK `12345678`）；**`root.bin` 已内置 dnsmasq，手机连上自动拿 192.168.1.x IP 即可上网**；5G 按原设计不启 AP。
 4. 验证无 panic：`dmesg | grep -iE 'panic|BadVA|Oops'` 应为空。
+5. 若手机连上 WiFi 仍拿不到 IP：`ps | grep dnsmasq` 看服务是否在、`netstat -lunp | grep :67` 看 DHCP 端口。正常情况下二者都应存在（开机自启）。
 
 ## 第三步：启用配置持久化（必做，否则配置重启丢失）
 

@@ -11,17 +11,22 @@
 
 ## 📦 完整可刷镜像（想直接刷机看这里）
 
-`build/out/full-flash/` 提供**完整可刷**的镜像——基于真机验证过的 kernel + rootfs，已内置 FT panic 修复驱动、2.4G WiFi 自启、干净配置（root 无密码、LAN 192.168.1.1、合法 board.json、LuCI 正常）：
+`build/out/full-flash/` 提供**完整可刷**的镜像——基于真机验证过的 kernel + rootfs，已内置 FT panic 修复驱动、2.4G WiFi 自启、**dnsmasq（DHCP/DNS，2026-12-13 新增）**、干净配置（root 无密码、LAN 192.168.1.1、合法 board.json、LuCI 正常）：
 
 | 文件 | 写入分区 | 物理地址 | MD5 |
 |---|---|---|---|
 | `kernel.bin` | k1 | `0x1700000` | `4130a788d5b056556e26b54e0764c08b` |
-| `root.bin` | r1 | `0x1b00000` | `b4c5b92c950da357b6ca6788b8e8244d` |
+| `root.bin` | r1 | `0x1b00000` | `526befea9d458043c75cefefb397b1ba` |
 | `overlay_ext4_clean.img` | rootfs_data (mtd8) | `0x2100000` | `89a05b6fc198ce735470a350b44dcc8e` |
 
-> **三个文件都要写**才能同时得到"能启动 + 可持久化配置"。`overlay_ext4_clean.img` 是 9MB 的 ext4 overlay（只含空 `upper/`、`work/`，系统文件全部来自 `/rom` squashfs），解决配置重启丢失问题，详见下方"overlay 持久化"。
+> **三个文件都要写**才能同时得到"能启动 + 可持久化配置"。`overlay_ext4_clean.img` 是 9MB 的 ext4 overlay（只含空 `upper/`、`work/`，系统文件全部来自 `/rom` squashfs），解决配置重启丢失问题，详见下方"overlay 持久化"。`root.bin` 内置 dnsmasq，手机连 WiFi `kzs` 可自动拿到 192.168.1.x 地址上网（旧包缺 DHCP 导致"信号满格但连不上"，已修复）。
 
-完整刷机步骤（U-Boot / 原厂 telnet 两条路）见 **`build/out/full-flash/FLASH_GUIDE.md`**。目录内另附 `rtl8192cd_ftfix.ko`（MD5 `904fbc3dbbf1fe22ccdefb20fedde893`，仅供需要单独替换驱动时备用；正式 root.bin 已含修复，无需手动加载）。
+完整刷机步骤见 **`build/out/full-flash/FLASH_GUIDE.md`**，提供三条路径：
+1. **一键脚本**（`tools/one_click_flash.py`，免 TTL，自动设网段+探测槽位+写三分区+切槽+重启，含回滚开关）——最省事；
+2. U-Boot + TFTP 直刷（有串口）；
+3. 手动 telnet 免 TTL（理解原理/排障用）。
+
+目录内另附 `rtl8192cd_ftfix.ko`（MD5 `904fbc3dbbf1fe22ccdefb20fedde893`，仅供需要单独替换驱动时备用；正式 root.bin 已含修复，无需手动加载）。
 
 > **免 TTL 已实证成功（2026-12-12）：** 刷回纯原厂后，靠 telnet（`admin` / `TeleCom_1234`）拿 root shell，`wget` 传镜像，`flash_erase` + `cat 镜像 > /dev/mtdblockN` 写入备用槽 k0/r0，`nv` 切槽重启即进 OpenWrt，全程未接串口。证据与踩坑见 `docs/no_ttl_flash_research.md` 第七节。原厂系统**没有 dd、没有 nandwrite，mtd 也没有 write 子命令**，旧教程里的写法都是错的。
 
@@ -37,7 +42,7 @@
 | --------------------- | -------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | Linux 6.18.55 启动      | 已验证                              | `logs/openwrt_ramboot2.txt` 中可见 `MIPS OpenWrt Linux-6.18.55` 与 `machine is Youhua YHGW (RTL9607C)`                                                                                      |
 | 4 个 LAN 口             | 已适配                              | 设备树中 `mag0..mag3` 对应 LAN1..LAN4；上游 rtl960x 补丁提供 switch/DSA 支持                                                                                                                           |
-| Wi-Fi（2.4G / 5G）      | 2.4G 已启用可用；FT panic 已修复并永久固化 | FT fix 驱动已写入 Flash 开机自动加载（MD5 904fbc3d…）；`wifi-kzs` 已补上 `ip link set wlan0 up`，跨射频切信道不再 panic。2.4G 自扫实测 beacon 正常（SSID kzs，-52 dBm，WPA2-CCMP），开机自启已配，长时间静置 0 panic。5G（wlan0）实测可在 channel 36 起 AP、与 2.4G 并存且 0 panic，但原厂 5G 功率表无法可靠提取、beacon 辐射未获证实，故正式包仍按原设计只启 2.4G。详见下方"5G WiFi 尝试结论"专节与 docs/no_ttl_flash_research.md 第八节 |
+| Wi-Fi（2.4G / 5G）      | 2.4G 已启用可用；FT panic 与 DHCP 均已修复并永久固化 | FT fix 驱动已写入 Flash 开机自动加载（MD5 904fbc3d…）；`wifi-kzs` 已补上 `ip link set wlan0 up`，跨射频切信道不再 panic。2.4G 自扫实测 beacon 正常（SSID kzs，-52 dBm，WPA2-CCMP），开机自启已配，长时间静置 0 panic。**2026-12-13：修复"信号满格但连不上"——根因是精简固件无 DHCP 服务端，已在 root.bin 内置 dnsmasq 并开机自启，手机连上自动拿 192.168.1.x IP。** 5G（wlan0）实测可在 channel 36 起 AP、与 2.4G 并存且 0 panic，但原厂 5G 功率表无法可靠提取、beacon 辐射未获证实，故正式包仍按原设计只启 2.4G。详见下方专节与 docs/no_ttl_flash_research.md 第八节 |
 | LuCI Web 管理           | 已验证                              | 设备上已运行 LuCI，见 `dumps/luci-index.json`、`luci_login.html`                                                                                                                                 |
 | apk 包管理               | 曾不可用，已修复                         | 原因为 `world` 中存在损坏的版本钉住，且源列表含不存在的 target feed；修复后可用，但需 `--allow-untrusted`                                                                                                               |
 | firewall4 / nftables  | 已验证                              | `dumps/ap_nft.json` 为设备上实际 nftables 规则                                                                                                                                                  |
@@ -189,6 +194,26 @@ overlayfs:/overlay on / type overlay (upperdir=/overlay/upper, workdir=/overlay/
 写入 `/etc/overlay-persist.mark` 和 `uci set system.@system[0].hostname=YHGW-OWRT` 后重启，标记文件仍在、提示符变为 `root@YHGW-OWRT:~#`，**持久化确认生效**。官方包已把 `overlay_ext4_clean.img` 列为必写文件，刷机步骤见 `FLASH_GUIDE.md`。
 
 > 备注：`rootfs_data` 这段物理空间本就复用自原厂 r1 镜像的后 9MB（早期方案即如此），回滚靠 k1 内核 + r1 前 6MB rootfs；回滚材料 `dumps/flash_backup/mtd7.bin`（原厂 r1 全片）已保留。
+
+---
+
+## 2.4G WiFi「信号满格但连不上」已解决 — 2026-12-13
+
+**现象：** 手机能扫到 `kzs`、信号满格，但连上后拿不到 IP、无法上网。
+
+**根因：** 精简固件的 rootfs 里**根本没有 DHCP/DNS 服务端**——无 `dnsmasq`/`odhcpd`/`udhcpd` 二进制、无 `/etc/config/dhcp`、无 53/67 端口监听。WiFi 关联（hostapd）正常，但客户端拿不到 IP，所以表现为"连不上"。这不是射频/功率问题。
+
+**修复：** 在构建树 `~/openwrt` 里启用并编译了与固件库完全匹配的 `dnsmasq 2.93`（`tools/rebuild_root_dhcp.sh` 把二进制 + init + `/etc/config/dhcp` + 开机链接固化进 `root.bin`）。因固件无 `dnsmasq` 系统用户，init 脚本已改为以 root 运行（chown/user/group 三处补丁）。
+
+DHCP 池 `192.168.1.100–249/24`，租期 12h，DNS 53 端口同开。
+
+**真机验证（当前设备 k0/r0）：**
+- `dnsmasq` 编译产物依赖 `libubus.so.20260925` / `libubox.so.20260721` —— 与设备固件自带库版本一致，`--version` 正常；
+- 修正 init 的 user/group 为 root 后，`/etc/init.d/dnsmasq restart` 成功：67 端口监听、`DHCP, IP range 192.168.1.100 -- 192.168.1.249`；
+- **重启后 dnsmasq 自动运行**（overlay 持久化 + rc.d/S50dnsmasq 软链），0 panic；
+- 发布 `root.bin` 已重打包固化（MD5 `526befea…`），刷入用户开箱即有 DHCP。
+
+> 排障：`ps | grep dnsmasq` 应在；`netstat -lunp | grep :67` 应见监听；`logread | grep dnsmasq` 应见 `DHCP, IP range`。若手机仍拿不到 IP，先确认手机 DHCP 未设静态。
 
 ---
 
