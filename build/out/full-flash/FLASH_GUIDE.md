@@ -73,6 +73,34 @@ reboot
 3. WiFi：默认由 `wifi-kzs` 开机自启 2.4G（`wifi-kzs` 脚本内的 MIB 决定 SSID/PSK）；5G 按原设计不启 AP。
 4. 验证无 panic：`dmesg | grep -iE 'panic|BadVA|Oops'` 应为空。
 
+## 第三步：启用配置持久化（必做，否则配置重启丢失）
+
+> 只写 kernel+rootfs 后，overlay 会落在内存 tmpfs，root 密码/hostname/网络/WiFi 等配置**重启即丢**。必须再写一次 `overlay_ext4_clean.img`（9MB ext4，MD5 `89a05b6fc198ce735470a350b44dcc8e`）。
+
+串口登录 OpenWrt（root 空密码）或 SSH 进去后：
+
+```sh
+cd /tmp
+wget http://<PC_IP>:8000/overlay_ext4_clean.img -O /tmp/overlay.img
+md5sum /tmp/overlay.img          # 应为 89a05b6fc198ce735470a350b44dcc8e
+# 可选：备份现有 rootfs_data（原厂 r1 后 9MB）
+dd if=/dev/mtdblock8 of=/tmp/mtd8.bak bs=64k
+
+mtd erase rootfs_data
+mtd -f write /tmp/overlay.img rootfs_data
+mtd verify /tmp/overlay.img rootfs_data   # 两次 MD5 一致即成功
+reboot
+```
+
+重启后验证（决定性证据）：
+
+```sh
+mount | grep overlay     # 应见 /dev/mtdblock8 on /overlay type ext4 (rw)
+dmesg | grep -i 'switching to'   # 应见 mount_root: switching to ext4 overlay
+```
+
+此后 `passwd` 设置的密码、`uci` 配置等都会写入 Flash，重启保留。制作该镜像的方法见项目 README "配置持久化（overlay）已解决"一节。
+
 ## 已知限制
 
 - kernel 与 rootfs 必须配套写入（k1/r1 同一槽），不要只更新其中一个。

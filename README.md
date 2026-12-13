@@ -17,6 +17,9 @@
 |---|---|---|---|
 | `kernel.bin` | k1 | `0x1700000` | `4130a788d5b056556e26b54e0764c08b` |
 | `root.bin` | r1 | `0x1b00000` | `b4c5b92c950da357b6ca6788b8e8244d` |
+| `overlay_ext4_clean.img` | rootfs_data (mtd8) | `0x2100000` | `89a05b6fc198ce735470a350b44dcc8e` |
+
+> **三个文件都要写**才能同时得到"能启动 + 可持久化配置"。`overlay_ext4_clean.img` 是 9MB 的 ext4 overlay（只含空 `upper/`、`work/`，系统文件全部来自 `/rom` squashfs），解决配置重启丢失问题，详见下方"overlay 持久化"。
 
 完整刷机步骤（U-Boot / 原厂 telnet 两条路）见 **`build/out/full-flash/FLASH_GUIDE.md`**。目录内另附 `rtl8192cd_ftfix.ko`（MD5 `904fbc3dbbf1fe22ccdefb20fedde893`，仅供需要单独替换驱动时备用；正式 root.bin 已含修复，无需手动加载）。
 
@@ -34,10 +37,11 @@
 | --------------------- | -------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | Linux 6.18.55 启动      | 已验证                              | `logs/openwrt_ramboot2.txt` 中可见 `MIPS OpenWrt Linux-6.18.55` 与 `machine is Youhua YHGW (RTL9607C)`                                                                                      |
 | 4 个 LAN 口             | 已适配                              | 设备树中 `mag0..mag3` 对应 LAN1..LAN4；上游 rtl960x 补丁提供 switch/DSA 支持                                                                                                                           |
-| Wi-Fi（2.4G / 5G）      | 2.4G 已启用可用；FT panic 已修复并永久固化 | FT fix 驱动已写入 Flash 开机自动加载（MD5 904fbc3d…）；`wifi-kzs` 已补上 `ip link set wlan0 up`，跨射频切信道不再 panic。2.4G 自扫实测 beacon 正常（SSID kzs，-52 dBm，WPA2-CCMP），开机自启已配，长时间静置 0 panic。5G 按原设计不启 AP。详见 docs/no_ttl_flash_research.md 第八节 |
+| Wi-Fi（2.4G / 5G）      | 2.4G 已启用可用；FT panic 已修复并永久固化 | FT fix 驱动已写入 Flash 开机自动加载（MD5 904fbc3d…）；`wifi-kzs` 已补上 `ip link set wlan0 up`，跨射频切信道不再 panic。2.4G 自扫实测 beacon 正常（SSID kzs，-52 dBm，WPA2-CCMP），开机自启已配，长时间静置 0 panic。5G（wlan0）实测可在 channel 36 起 AP、与 2.4G 并存且 0 panic，但原厂 5G 功率表无法可靠提取、beacon 辐射未获证实，故正式包仍按原设计只启 2.4G。详见下方"5G WiFi 尝试结论"专节与 docs/no_ttl_flash_research.md 第八节 |
 | LuCI Web 管理           | 已验证                              | 设备上已运行 LuCI，见 `dumps/luci-index.json`、`luci_login.html`                                                                                                                                 |
 | apk 包管理               | 曾不可用，已修复                         | 原因为 `world` 中存在损坏的版本钉住，且源列表含不存在的 target feed；修复后可用，但需 `--allow-untrusted`                                                                                                               |
 | firewall4 / nftables  | 已验证                              | `dumps/ap_nft.json` 为设备上实际 nftables 规则                                                                                                                                                  |
+| 配置持久化（overlay）        | 已解决（2026-12-13，真机验证）           | 根因是 mtd8(rootfs_data) 未格式化，OpenWrt 报 `no usable overlay filesystem, using tmpfs overlay`；写入 ext4 overlay 后 `switching to ext4 overlay`，重启后 hostname/标记文件均保留。详见下方专节                              |
 | 持久化运行                 | 设备已使用                            | 已有设备直接以 OpenWrt 作为日常系统；分区布局仍建议自行确认并做好备份                                                                                                                                                 |
 | 免 TTL 刷入                | 真机实证成功（2026-12-12）             | 纯原厂系统下 telnet + wget + flash_erase + cat + nv 完成，全程未接串口；详见 docs/no_ttl_flash_research.md 第七节                                                                                                   |
 | PON 注册 / VoIP / TR069 | 未移植                              | 原厂 Luna 专有组件不在本工程范围内                                                                                                                                                                    |
@@ -146,6 +150,69 @@ apk update --allow-untrusted
 ```
 
 验证结果：`OK: 9616 distinct packages available`，`apk add --no-cache --allow-untrusted --simulate htop` 可正常解析依赖。由于镜像内只有构建时的 `public-key.pem`，访问官方源仍需 `--allow-untrusted`，这是当前已知限制，不影响实际安装。
+
+---
+
+## 配置持久化（overlay）已解决 — 2026-12-13
+
+**症状：** 免 TTL 刷入后系统能跑，但所有配置（root 密码、hostname、网络、WiFi 设置）重启即丢失。
+
+**根因（串口 dmesg 实证）：**
+
+```
+[12.656] mount_root: no usable overlay filesystem found, using tmpfs overlay
+[28.963] jffs2: cannot read OOB for EB at 00000000, requested 8 bytes, read 8 bytes, error -77
+```
+
+`rootfs_data`（mtd8，物理 `0x2100000–0x2a00000`，9MB）从未格式化——免 TTL 刷入只写了 k0/r0，mtd8 里还是原厂残留数据（头 `d4 dc d0 bc…`），jffs2 读 OOB 报 `-77` 挂载失败，于是 overlay 退到内存 tmpfs。注意 **FT fix 驱动与 wlan0 修复都在 `/rom` squashfs 里，不依赖 overlay**，所以之前即使配置不持久，WiFi/panic 修复也一直在。
+
+**修复：** 在 mtd8 上建立一个标准 ext4 overlay（卷标 `rootfs_data`，仅含空 `upper/`、`work/`，系统文件全部从 `/rom` 读），复刻了早期设备 `mount_root: switching to ext4 overlay` 的成功路径。
+
+```sh
+# PC 侧用 mkfs.ext4 制作 9MB 镜像（见 build/out/overlay_ext4_clean.img）
+# 设备侧写入 mtd8：
+mtd erase rootfs_data
+mtd -f write /tmp/overlay.img rootfs_data
+mtd verify /tmp/overlay.img rootfs_data   # MD5 一致
+reboot
+```
+
+**验证（真机，重启两次）：**
+
+```
+EXT4-fs (mtdblock8): mounted filesystem ... r/w
+mount_root: switching to ext4 overlay
+/dev/mtdblock8 on /overlay type ext4 (rw,noatime)
+overlayfs:/overlay on / type overlay (upperdir=/overlay/upper, workdir=/overlay/work)
+```
+
+写入 `/etc/overlay-persist.mark` 和 `uci set system.@system[0].hostname=YHGW-OWRT` 后重启，标记文件仍在、提示符变为 `root@YHGW-OWRT:~#`，**持久化确认生效**。官方包已把 `overlay_ext4_clean.img` 列为必写文件，刷机步骤见 `FLASH_GUIDE.md`。
+
+> 备注：`rootfs_data` 这段物理空间本就复用自原厂 r1 镜像的后 9MB（早期方案即如此），回滚靠 k1 内核 + r1 前 6MB rootfs；回滚材料 `dumps/flash_backup/mtd7.bin`（原厂 r1 全片）已保留。
+
+---
+
+## 5G WiFi 尝试结论 — 2026-12-13
+
+对 5G（wlan0，RTL8822B 的 Band 2 / 5GHz 射频）做了实机尝试，结论如实记录：
+
+**可以起 AP，且不与 2.4G 冲突、0 panic。** 用一份独立的 nl80211 hostapd 配置（`hw_mode=a`、`channel=36`、SSID `kzs-5g`）在 wlan0 上启动后：
+
+```
+wlan0: type AP, channel 36 (5180 MHz), width 20 MHz, center1 5180 MHz
+wlan1: type AP, channel 6 (2437 MHz)     # 2.4G 不受影响
+hostapd -B rc=0，两个 hostapd 进程并存
+dmesg | grep -icE 'panic|Oops|BadVA' = 0，uptime 持续增长
+```
+
+驱动编译配置里 `CONFIG_BAND_5G_ON_WLAN0` 一路会把 `phyBandSelect` 按 `hw_mode=a` 自动设为 `PHY_BAND_5G`（`vendor/src/8192cd_cfg80211.c`），所以**无需手动 mibset 切频段**。这推翻了早前"5G 必然触发跨射频 panic"的判断——那个 panic 的真正根因其实是 wlan0 未初始化（已修复）。
+
+**但默认不启用 5G，原因有二：**
+
+1. **beacon 辐射未获证实。** 2.4G 之所以可用，靠 `wifi-kzs` 用 `mibset` 写入整套原厂 `TXPWR_LMT`/功率表（缺表则发射功率为 0）。原厂 5G 功率表存在于 cfgfs（`mtd3`）的 `HW_WLAN0_TX_POWER_5G_HT40_1S_A/B` XML 字段里，但这些表在 yaffs2 镜像中分散存储，直接提取不可靠；`mibset` 对 `pwrlevel5GHT40_1S_A` 虽返回 rc=0，但完整的 196 字节表精确值/字节序未核实，**写错有误烧功放的风险**，故没有盲目写入。设备端 `iw survey` 的 `transmit time` 在 2.4G（已证实可辐射）上也恒为 0，说明该统计对本驱动不可靠，不能用来判定 5G 是否有 beacon。本机无第二台 WiFi 设备可交叉扫测，PC 也没有物理 WiFi 网卡。
+2. **反复重建 hostapd 会触发系统重启。** 在多次 `killall hostapd` + 重建 AP 的过程中出现过一次 `Reboot failed -- System halted` 并自动重启。为守住"最稳定"底线，不再反复折腾 5G。
+
+**当前交付状态：** 官方 root.bin 仍按原设计**只启 2.4G**；5G AP 的启动配置仅作为实验保留在设备上（`/var/run/hostapd-kzs-5g.conf`，在 tmpfs 中、重启即失效，不会进正式包）。如需进一步推进 5G，正确方向是：从**原厂运行中的系统**（而非离线镜像）用 `iwpriv wlan0 get_mib` 导出完整 5G 功率表真值，再固化进启动脚本。那需要把设备切回原厂槽操作，属于独立于本次交付的工作。
 
 ---
 
