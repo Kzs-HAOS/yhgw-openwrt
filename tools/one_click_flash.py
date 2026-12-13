@@ -16,13 +16,19 @@
   - 设备已恢复纯原厂，且 telnet 已开启：
       浏览器开 http://10.0.0.29/bd/modify_hide.asp 勾选"启用telnet"
       （或从串口执行 iptables -F telnet_account）
+  - 设备与 PC 必须在同一网段。默认设备 10.0.0.29、PC 自动设 10.0.0.231。
+      若设备是出厂默认 192.168.1.1：先把 PC 手动设成 192.168.1.x，再用
+      --no-setip --server-ip <PC实际IP> --ip 192.168.1.1
+      （出厂默认需先想办法给 br0 加同段地址，真机是靠串口加 10.0.0.250；
+       本脚本不含该步骤，因此仅适用于设备已在 10.0.0.x 段的场景。）
   - telnet 账号必须是 admin / TeleCom_1234，且一次登录成功
     （连续错密码会锁 IP，脚本不会试错，锁定需串口 rm -f /var/telnetd.lock.*）
   - PC 用网线直连设备 LAN 口
 
 用法：
-  python one_click_flash.py                 # 全自动（会尝试改 PC 网卡 IP）
-  python one_click_flash.py --no-setip      # 不改 PC IP（你自己已设好 10.0.0.x）
+  python one_click_flash.py                 # 全自动（PC 网卡设 10.0.0.231，设备须在 10 段）
+  python one_click_flash.py --no-setip --server-ip 192.168.1.5 --ip 192.168.1.1
+                                            # 已自设 PC IP：设备 wget 用 --server-ip 指定的地址
   python one_click_flash.py --ip 10.0.0.29  # 指定设备 IP
   python one_click_flash.py --nic "以太网"   # 指定 PC 网卡名（用于设 IP）
   python one_click_flash.py --rollback      # 只切回原厂槽（不刷镜像）
@@ -144,7 +150,8 @@ def telnet_login(host):
     t.s.sendall((TELNET_USER + "\r\n").encode()); time.sleep(0.4); t.rd(0.6)
     t.s.sendall((TELNET_PASS + "\r\n").encode()); time.sleep(1.0)
     r = t.rd(1.0)
-    if "error" in r.lower():
+    # 只认明确的失败标志，避免 shell banner 里含 "error" 字样时误判
+    if any(k in r.lower() for k in ("login incorrect", "error three", "login failed")):
         t.close(); die(f"telnet 登录失败: {r[-200:]!r}（admin/TeleCom_1234，勿试错）")
     sync = t.cmd("echo _READY_", 1.2, marker="_READY_")
     if "_READY_" not in sync:
@@ -168,7 +175,7 @@ def run_cmd_expect(t, cmd, expect=None, sec=8):
     out = t.cmd(cmd, sec=sec, marker=expect)
     return out
 
-def flash(t, device_ip):
+def flash(t, device_ip, server_ip):
     # 1. 环境确认
     out = t.cmd("id", 1.2)
     if "uid=0" not in out:
@@ -194,13 +201,13 @@ def flash(t, device_ip):
        f"r1 分区只有 6M 装不下 6.3M 的 root.bin，刷 r1 会变砖。"
        f" kernel={slot['kernel']}, root={slot['root']}")
 
-    # 3. 解锁 telnet 锁文件 + 清 /tmp
+    # 3. 解锁 telnet 锁文件 + 清 /tmp（下载文件无扩展名，清理规则须匹配 /tmp/ow-*）
     t.cmd("rm -f /var/telnetd.lock.*", 1.0)
-    t.cmd("rm -f /tmp/ow-*.bin /tmp/ow-*.img", 1.0)
+    t.cmd("rm -f /tmp/ow-kernel /tmp/ow-root /tmp/ow-overlay", 1.0)
 
-    # 4. 传镜像
+    # 4. 传镜像（下载源 IP 可独立指定，默认 = PC_IP）
     for key, fname in FILES.items():
-        url = f"http://{PC_IP}:{HTTP_PORT}/{fname}"
+        url = f"http://{server_ip}:{HTTP_PORT}/{fname}"
         log(f"设备 wget {url} ...")
         out = t.cmd(f"wget {url} -O /tmp/ow-{key}", sec=40)
         # 校验靠设备 md5sum（原厂 busybox 有 md5sum）
@@ -247,7 +254,7 @@ def flash(t, device_ip):
     cmt2 = t.cmd("nv getenv sw_commit", 2.0)
     ok(f"确认 sw_active={_lastnum(act2)} sw_commit={_lastnum(cmt2)}")
     t.cmd("sync", 2.0)
-    t.cmd("reboot -f", sec=3)
+    t.cmd("reboot", sec=3)   # 真机验证用 reboot；原厂 busybox 未验证 -f 参数，不用
     ok("已下发 reboot。设备将引导进 OpenWrt（约 1-2 分钟）")
 
 def rollback(t):
@@ -255,16 +262,19 @@ def rollback(t):
     t.cmd("nv setenv sw_active 1", sec=3)
     t.cmd("nv setenv sw_commit 1", sec=3)
     t.cmd("sync", 2.0)
-    t.cmd("reboot -f", sec=3)
+    t.cmd("reboot", sec=3)
     ok("已下发 reboot，将切回原厂系统")
 
 def main():
     ap = argparse.ArgumentParser(description="友华 YHGW 免 TTL 一键刷入 OpenWrt")
     ap.add_argument("--ip", help="设备 IP（默认自动探测）")
+    ap.add_argument("--server-ip", help="设备 wget 镜像时访问的 PC IP（默认=PC_IP；"
+                                       "--no-setip 且 PC 非 10.0.0.231 时必须指定）")
     ap.add_argument("--nic", default="以太网", help="PC 网卡名（用于设 IP，Windows）")
     ap.add_argument("--no-setip", action="store_true", help="不自动设 PC 网卡 IP")
     ap.add_argument("--rollback", action="store_true", help="只切回原厂槽")
     args = ap.parse_args()
+    server_ip = args.server_ip or PC_IP  # 默认行为不变；显式 --no-setip 场景可解耦
 
     print("=" * 60)
     print(" 友华 YHGW (RTL9607C) 免 TTL 一键刷入 OpenWrt")
@@ -292,13 +302,14 @@ def main():
 
     if not args.rollback:
         start_http()
+        ok(f"设备将从 http://{server_ip}:{HTTP_PORT}/ 下载镜像（确认设备能访问该地址）")
 
     t = telnet_login(device_ip)
     try:
         if args.rollback:
             rollback(t)
         else:
-            flash(t, device_ip)
+            flash(t, device_ip, server_ip)
     finally:
         t.close()
 
