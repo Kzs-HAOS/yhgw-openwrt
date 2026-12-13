@@ -14,7 +14,7 @@
 | --- | --- |
 | 系统 | Linux 6.18.55，squashfs 根文件系统 + ext4 overlay，配置持久化 |
 | 有线网络 | 4 个 LAN 口（DSA 交换机），LAN 地址 `192.168.1.1` |
-| 无线 | 2.4G AP：SSID `kzs`，密码 `12345678`，WPA2-CCMP，信道 6，开机自启 |
+| 无线 | 2.4G AP：SSID `kzs`，默认密码 `12345678`（可自行修改，见下方），WPA2-CCMP，信道 6，开机自启 |
 | DHCP / DNS | 内置 dnsmasq，地址池 `192.168.1.100–240/24`，租期 12h，开机自启 |
 | 管理界面 | LuCI（Web），浏览器打开 `http://192.168.1.1` |
 | 包管理 | apk（访问官方源需加 `--allow-untrusted`） |
@@ -85,6 +85,17 @@ python3 tools/one_click_flash.py
 1. 手机搜索 WiFi **`kzs`**，密码 **`12345678`**，应自动获取 `192.168.1.x` 地址并上网。
 2. 浏览器打开 **`http://192.168.1.1`** 进入 LuCI 管理界面；串口/SSH 登录用户 `root`，无密码。
 3. 配置（改密码、hostname、WiFi 设置等）重启后保留；根目录的 overlay 为 ext4，挂在 mtd8。
+
+### 修改 WiFi 密码 / SSID
+
+SSID 和默认密码由启动脚本 `/etc/init.d/wifi-kzs` 写入，可自行修改。串口或 SSH 登录后编辑该脚本，把 `wpa_passphrase=12345678`（以及 `ssid=kzs`）改成想要的值，然后重启生效：
+
+```sh
+vi /etc/init.d/wifi-kzs          # 改 wpa_passphrase / ssid（有两处：5G 与 2.4G，2.4G 是 kzs 那段）
+/etc/init.d/wifi-kzs restart     # 或直接 reboot
+```
+
+密码至少 8 位。改动写入 overlay，重启后保留；如需恢复默认，把值改回 `12345678` 即可。
 
 自检命令（串口或 SSH）：
 
