@@ -3,7 +3,7 @@
 镜像下载：https://github.com/Kzs-HAOS/yhgw-openwrt
 新手上路，请多指教
 
-> **2026-12-13 更新：`root.bin` 已内置 dnsmasq（DHCP/DNS 服务）。** 之前刷完 WiFi 能扫到但手机连不上（拿不到 IP），是因为精简固件没有 DHCP 服务端；现已修复，手机连 `kzs` 可自动拿 IP 上网。`root.bin` MD5 更新为 `526befea9d458043c75cefefb397b1ba`。
+> **2026-12-13 更新（重要）：** ①`root.bin` 已内置 dnsmasq 并在 `/etc/rc.local` 开机自启（DHCP），手机连 `kzs` 可自动拿 192.168.1.x IP。② **必须刷 r0（k0/r0），不能刷 r1！** 真机确认内核分区表里 r1(mtd7) 只有 6M，装不下 6.3M 的 `root.bin`，刷 r1 会 `VFS: Unable to mount root fs on 31:7` panic 反复重启；r0(mtd5) 是完整 15M。本指南与一键脚本均已固定为 r0 方案。最新 MD5：`kernel.bin`=`0c8421664bc863d5fc5480e9c8220f48`，`root.bin`=`827c10d1e9708b08d9066ab965193925`。
 ---
 
 ## 零、一键脚本刷入（免 TTL，最省事 — 2026-12-13 新增）
@@ -23,7 +23,7 @@ python tools/one_click_flash.py --no-setip      # 已手动设好同段 IP 时�
 python tools/one_click_flash.py --rollback      # 一键切回原厂槽
 ```
 
-脚本会**自动探测当前活动槽**，把镜像写进备用槽（原厂跑 k1/r1 → 写 k0/r0；反之写 k1/r1），原厂槽完整保留作回滚。刷完 PC 网卡改回 `192.168.1.x/24`，开 `http://192.168.1.1`，手机连 `kzs` 即可上网。
+脚本**固定把 kernel/root 写进 r0（k0/r0 = mtd4/mtd5）并从 r0 启动**（因为 r1 分区只有 6M 装不下镜像，见顶部说明），原厂 k1/r1 槽完整保留作回滚。刷完 PC 网卡改回 `192.168.1.x/24`，开 `http://192.168.1.1`，手机连 `kzs` 即可上网。
 
 > 下方方法一是有串口时的 U-Boot 直刷，方法二是手动 telnet（理解原理/脚本失败时排障用）。三条路径都能刷入同一套镜像。
 
@@ -34,25 +34,27 @@ python tools/one_click_flash.py --rollback      # 一键切回原厂槽
 需要 TTL 串口进 U-Boot。PC 起 TFTP 服务，把本目录两个文件重命名后放到 TFTP 根目录：
 
 ```sh
-cp kernel.bin uImage      # upk1 命令找文件名 uImage
-cp root.bin   rootfs      # upr1 命令找文件名 rootfs
+cp kernel.bin uImage      # upk 命令找文件名 uImage
+cp root.bin   rootfs      # upr 命令找文件名 rootfs
 python3 tools/tftp_min.py --root <本目录> --ip 192.168.1.7
 ```
 
-U-Boot 里（按顺序）：
+U-Boot 里（按顺序）——用 `upk`/`upr`（无数字后缀）写 **k0/r0**：
 
 ```
 setenv ipaddr 192.168.1.3
 setenv serverip 192.168.1.7
-run upk1              # TFTP 传 uImage → 校验 CRC → 擦写 k1 (0x1700000)
-run upr1              # TFTP 传 rootfs → 校验 CRC → 擦写 r1 (0x1b00000)
-setenv sw_active 1
-setenv sw_commit 1
+run upk               # TFTP 传 uImage → 校验 CRC → 擦写 k0 (0x400000)
+run upr               # TFTP 传 rootfs → 校验 CRC → 擦写 r0 (0x800000)
+setenv sw_active 0
+setenv sw_commit 0
 saveenv
 reset
 ```
 
-刷完从 k1/r1 启动 OpenWrt。若起不来，改回 `setenv sw_active 0; saveenv; reset` 回到原厂 k0/r0。
+> ⚠️ 不要用 `run upk1`/`run upr1`——那是写 k1/r1，而内核里 r1 只有 6M，`root.bin` 6.3M 会挂载失败变砖。
+
+刷完从 k0/r0 启动 OpenWrt。若起不来，改回 `setenv sw_active 1; saveenv; reset` 回到原厂 k1/r1。
 
 ---
 
@@ -129,6 +131,6 @@ dmesg | grep -i 'switching to'   # 应见 mount_root: switching to ext4 overlay
 
 ## 已知限制
 
-- kernel 与 rootfs 必须配套写入（k1/r1 同一槽），不要只更新其中一个。
+- kernel 与 rootfs 必须配套写入同一个槽（本方案为 k0/r0），不要只更新其中一个；且只能写 r0，不能写 r1（见顶部说明）。
 - 这是 MIPS `mips_24kc` 平台镜像，仅适用友华 YHGW / RTL9607C 同硬件。
 - 刷机有风险，务必先备份原厂 `mtd0`~`mtd11`（教程见项目 README）。

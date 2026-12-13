@@ -15,9 +15,11 @@
 
 | 文件 | 写入分区 | 物理地址 | MD5 |
 |---|---|---|---|
-| `kernel.bin` | k1 | `0x1700000` | `4130a788d5b056556e26b54e0764c08b` |
-| `root.bin` | r1 | `0x1b00000` | `526befea9d458043c75cefefb397b1ba` |
+| `kernel.bin` | k0 | `0x400000` | `0c8421664bc863d5fc5480e9c8220f48` |
+| `root.bin` | r0 | `0x800000` | `827c10d1e9708b08d9066ab965193925` |
 | `overlay_ext4_clean.img` | rootfs_data (mtd8) | `0x2100000` | `89a05b6fc198ce735470a350b44dcc8e` |
+
+> ⚠️ **务必刷 r0（k0/r0），不要刷 r1（k1/r1）！** 2026-12-13 真机确认：内核 DTS 里 **r1=mtd7 只有 6M**(`0x1b00000`–`0x2100000`)，而 `root.bin` 是 6.3M(`0x64e000`)，刷进 r1 会导致 `VFS: Unable to mount root fs on 31:7` panic 反复重启（U-Boot 环境变量声称 r1=15M，但与内核实际分区表不符，不可信）。r0=mtd5 才是完整 15M，能装下镜像。一键脚本已固定写 r0。
 
 > **三个文件都要写**才能同时得到"能启动 + 可持久化配置"。`overlay_ext4_clean.img` 是 9MB 的 ext4 overlay（只含空 `upper/`、`work/`，系统文件全部来自 `/rom` squashfs），解决配置重启丢失问题，详见下方"overlay 持久化"。`root.bin` 内置 dnsmasq，手机连 WiFi `kzs` 可自动拿到 192.168.1.x 地址上网（旧包缺 DHCP 导致"信号满格但连不上"，已修复）。
 
@@ -205,13 +207,13 @@ overlayfs:/overlay on / type overlay (upperdir=/overlay/upper, workdir=/overlay/
 
 **修复：** 在构建树 `~/openwrt` 里启用并编译了与固件库完全匹配的 `dnsmasq 2.93`（`tools/rebuild_root_dhcp.sh` 把二进制 + init + `/etc/config/dhcp` + 开机链接固化进 `root.bin`）。因固件无 `dnsmasq` 系统用户，init 脚本已改为以 root 运行（chown/user/group 三处补丁）。
 
-DHCP 池 `192.168.1.100–249/24`，租期 12h，DNS 53 端口同开。
+DHCP 池 `192.168.1.100–240/24`，租期 12h，DNS 53 端口同开。
 
 **真机验证（当前设备 k0/r0）：**
 - `dnsmasq` 编译产物依赖 `libubus.so.20260925` / `libubox.so.20260721` —— 与设备固件自带库版本一致，`--version` 正常；
 - 修正 init 的 user/group 为 root 后，`/etc/init.d/dnsmasq restart` 成功：67 端口监听、`DHCP, IP range 192.168.1.100 -- 192.168.1.249`；
-- **重启后 dnsmasq 自动运行**（overlay 持久化 + rc.d/S50dnsmasq 软链），0 panic；
-- 发布 `root.bin` 已重打包固化（MD5 `526befea…`），刷入用户开箱即有 DHCP。
+- **重启后 dnsmasq 自动运行**：注意经 procd/ubus 的 init 方式在本精简固件上 `start` 返回 0 但拉不起进程，故最终在 `/etc/rc.local` 用命令行 daemon 模式固化启动（已验证开机自启、UDP 67 监听），0 panic；
+- 发布 `root.bin` 已重打包固化（MD5 `827c10d1…`，池调整为 `.100–.240`），刷入用户开箱即有 DHCP。
 
 > 排障：`ps | grep dnsmasq` 应在；`netstat -lunp | grep :67` 应见监听；`logread | grep dnsmasq` 应见 `DHCP, IP range`。若手机仍拿不到 IP，先确认手机 DHCP 未设静态。
 

@@ -7,7 +7,8 @@
   1) 把 PC 网卡设成与原厂同网段 (10.0.0.x)
   2) 起本地 HTTP 服务供设备 wget
   3) telnet 登录原厂 root shell (admin/TeleCom_1234)
-  4) 自动探测当前活动槽，把 kernel/root/overlay 写进备用槽
+  4) 把 kernel/root 固定写进 r0(k0/r0)，overlay 写 mtd8，切到 r0 启动
+     （r1 分区在内核里只有 6M，装不下 6.3M 的 root.bin，不可写 r1）
   5) 校验 -> 切槽 -> 重启 -> 进入 OpenWrt
   6) 原厂槽保留作回滚
 
@@ -40,11 +41,15 @@ TELNET_USER = "admin"
 TELNET_PASS = "TeleCom_1234"
 HTTP_PORT   = 8000
 
-# 备用槽映射：当前原厂跑 active=1(k1/r1) -> 写 k0/r0(mtd4/mtd5)；反之写 k1/r1
+# 固定写 r0(k0/r0 = mtd4/mtd5)！
+# 原因(2026-12-13 真机确认)：内核 DTS 里 r1=mtd7 只有 6M(@0x1b00000)，
+# 而 root.bin 是 6.3M(0x64e000)，刷 r1 会导致 squashfs 越界挂载失败
+# (`VFS: Unable to mount root fs on 31:7` panic 循环)。r0=mtd5 才是完整 15M。
+# U-Boot 环境变量 mtdparts1 虽声称 r1=15M，但与内核 DTS 不一致，不可信。
 SLOTS = {
-    1: {"kernel": "/dev/mtd4", "root": "/dev/mtd5", "name": "k0/r0"},
-    0: {"kernel": "/dev/mtd6", "root": "/dev/mtd7", "name": "k1/r1"},
+    0: {"kernel": "/dev/mtd4", "root": "/dev/mtd5", "name": "k0/r0"},
 }
+TARGET_SLOT = 0  # 始终写 r0 并从 r0 启动
 # overlay (rootfs_data) 固定 mtd8，与活动槽无关
 OVERLAY_MTD = "/dev/mtd8"
 
@@ -55,9 +60,9 @@ FILES = {
     "root":   "root.bin",
     "overlay":"overlay_ext4_clean.img",
 }
-MD5 = {  # 发布包 MD5（root.bin 更新后会同步）
-    "kernel.bin":            "4130a788d5b056556e26b54e0764c08b",
-    "root.bin":              "526befea9d458043c75cefefb397b1ba",
+MD5 = {  # 发布包 MD5（2026-12-13 更新：root.bin 固化 rc.local DHCP 自启）
+    "kernel.bin":            "0c8421664bc863d5fc5480e9c8220f48",
+    "root.bin":              "827c10d1e9708b08d9066ab965193925",
     "overlay_ext4_clean.img":"89a05b6fc198ce735470a350b44dcc8e",
 }
 
@@ -169,19 +174,18 @@ def flash(t, device_ip):
             err(f"/proc/mtd 里没看到 {need}，分区布局可能不同，请人工确认！")
     log("当前 MTD 表:\n" + "\n".join(l for l in mtd.splitlines() if "mtd" in l)[:800])
 
-    # 2. 探测活动槽
+    # 2. 读取当前槽(仅作信息展示) —— 始终写 r0，不写 r1
     active_out = t.cmd("nv getenv sw_active", 2.0)
     active = None
     for line in active_out.splitlines():
         s = line.strip()
         if s.isdigit() and s in ("0", "1"):
             active = int(s)
-    if active is None:
-        die(f"无法读取 sw_active: {active_out[-300:]!r}；请人工确认当前槽")
-    target = 1 - active  # 写备用槽
+    target = TARGET_SLOT  # 0：固定写 r0 并从 r0 启动
     slot = SLOTS[target]
-    ok(f"当前活动槽 sw_active={active}（{SLOTS[active]['name']}），将写入备用槽 {slot['name']} "
-       f"(kernel={slot['kernel']}, root={slot['root']})")
+    ok(f"(信息) 当前 sw_active={active}。本脚本固定写入 r0(k0/r0) 并从 r0 启动："
+       f"r1 分区只有 6M 装不下 6.3M 的 root.bin，刷 r1 会变砖。"
+       f" kernel={slot['kernel']}, root={slot['root']}")
 
     # 3. 解锁 telnet 锁文件 + 清 /tmp
     t.cmd("rm -f /var/telnetd.lock.*", 1.0)
@@ -205,7 +209,7 @@ def flash(t, device_ip):
             err(f"{fname} MD5 不符: 期望 {expect}, 得到 {got or chk[-120:]!r}")
             die("镜像传输出错，已中止，未写 Flash。请检查 HTTP 服务与网线。")
 
-    # 5. 写 Flash（k/root 写备用槽，overlay 固定 mtd8）
+    # 5. 写 Flash（k/root 固定写 r0，overlay 固定 mtd8）
     log("写 kernel -> " + slot["kernel"])
     t.cmd(f"flash_erase {slot['kernel']} 0 0", sec=25)
     t.cmd(f"cat /tmp/ow-kernel > {'/dev/mtdblock' + slot['kernel'][-1]}", sec=30)
@@ -226,7 +230,7 @@ def flash(t, device_ip):
             err(f"{key} cmp 结果异常: {cmp[-160:]!r}")
 
     # 7. 切槽 + 重启
-    log(f"切槽到备用槽 {target} 并重启 ...")
+    log(f"切槽到 r0 (sw_active=0/sw_commit=0) 并重启 ...")
     t.cmd(f"nv setenv sw_active {target}", sec=3)
     t.cmd(f"nv setenv sw_commit {target}", sec=3)
     act2 = t.cmd("nv getenv sw_active", 2.0)
