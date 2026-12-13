@@ -69,6 +69,34 @@ python3 tools/one_click_flash.py
 
 脚本会自动完成：设置 PC 网卡网段 → 传入镜像 → 写入 k0/r0 与 overlay → 切换启动槽到 r0 → 重启。全程无需拆机、无需串口，并保留回滚开关。
 
+**网段可自行调整**（默认按原厂 `10.0.0.x` 段：PC `10.0.0.231`、设备 `10.0.0.29`）。先打印当前配置确认：
+
+```bash
+python3 tools/one_click_flash.py --show-config
+```
+
+若设备不在默认段，用命令行指定即可（下载源 IP 会自动跟随 PC IP）：
+
+```bash
+python3 tools/one_click_flash.py --pc-ip 192.168.1.231 --ip 192.168.1.1
+```
+
+也可在 `tools/flash_config.json` 里集中配置（可选，存在即生效；命令行参数优先级更高）：
+
+```json
+{
+  "pc_ip": "192.168.1.231",
+  "netmask": "255.255.255.0",
+  "device_ip": "192.168.1.1",
+  "server_ip": "",
+  "device_ips": ["192.168.1.1", "192.168.1.29"]
+}
+```
+
+`pc_ip` = PC 要设的地址；`device_ip` = 设备 telnet 地址（留空自动探测）；`server_ip` = 设备下载镜像时访问的 PC 地址（留空自动等于 `pc_ip`）；`device_ips` = 探测候选。脚本要求设备与 PC 在同一网段且地址不冲突。
+
+> 注意：出厂默认固件的 br0 是 `192.168.1.1`，真机是靠串口加 `10.0.0.x` 别名才打通的；本脚本不包含"给设备加别名"这一步，因此只适用于设备已有一个与 PC 同网段地址的场景。
+
 ### 方法二：手动刷入（U-Boot + TFTP，或原厂 telnet）
 
 需要更细致的控制、或一键脚本不适用时，按 **`build/out/full-flash/FLASH_GUIDE.md`** 操作，里面有两条完整路径和每一步命令：

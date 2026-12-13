@@ -17,11 +17,25 @@
 
 ```sh
 # 在 PC 上（需 Python 3），发布包与本脚本放在项目目录
+python tools/one_click_flash.py --show-config   # 先打印当前网段配置确认
 python tools/one_click_flash.py                 # 全自动：自动设 PC 网卡 10.0.0.231/24、探测设备、刷入
 python tools/one_click_flash.py --ip 10.0.0.29 --nic "以太网"   # 指定设备 IP / 网卡名
-python tools/one_click_flash.py --no-setip      # 已手动设好同段 IP 时用
 python tools/one_click_flash.py --rollback      # 一键切回原厂槽
 ```
+
+**网段可自行调整**（默认原厂 `10.0.0.x` 段）。优先级：命令行参数 > `tools/flash_config.json` > 脚本默认值：
+
+```sh
+# 方式一：命令行指定（下载源 IP 自动跟随 pc_ip）
+python tools/one_click_flash.py --pc-ip 192.168.1.231 --ip 192.168.1.1
+python tools/one_click_flash.py --no-setip --pc-ip 192.168.1.5 --ip 192.168.1.1  # PC IP 已手动设好
+
+# 方式二：在 tools/flash_config.json 集中配置（可选，存在即生效）
+# {"pc_ip":"192.168.1.231","netmask":"255.255.255.0","device_ip":"192.168.1.1",
+#  "server_ip":"","device_ips":["192.168.1.1","192.168.1.29"]}
+```
+
+`pc_ip`=PC 要设的地址；`device_ip`=设备 telnet 地址（留空自动探测）；`server_ip`=设备下载镜像时访问的 PC 地址（留空自动等于 `pc_ip`）；`device_ips`=探测候选。设备与 PC 须同网段且地址不冲突。注意：出厂默认固件 br0=`192.168.1.1`，真机是靠串口加 `10.0.0.x` 别名才打通的，本脚本不含给设备加别名步骤，仅适用于设备已有一个与 PC 同网段地址的场景。
 
 脚本**固定把 kernel/root 写进 r0（k0/r0 = mtd4/mtd5）并从 r0 启动**（因为 r1 分区只有 6M 装不下镜像，见顶部说明），原厂 k1/r1 槽完整保留作回滚。刷完 PC 网卡改回 `192.168.1.x/24`，开 `http://192.168.1.1`，手机连 `kzs` 即可上网。
 

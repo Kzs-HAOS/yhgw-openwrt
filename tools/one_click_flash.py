@@ -4,7 +4,7 @@
 友华 YHGW (RTL9607C) 免 TTL 一键刷入 OpenWrt
 ================================================
 从纯原厂系统、telnet 已开启的状态开始，全自动完成：
-  1) 把 PC 网卡设成与原厂同网段 (10.0.0.x)
+  1) 把 PC 网卡设成与原厂同网段（IP/掩码可自行配置）
   2) 起本地 HTTP 服务供设备 wget
   3) telnet 登录原厂 root shell (admin/TeleCom_1234)
   4) 把 kernel/root 固定写进 r0(k0/r0)，overlay 写 mtd8，切到 r0 启动
@@ -12,40 +12,64 @@
   5) 校验 -> 切槽 -> 重启 -> 进入 OpenWrt
   6) 原厂槽保留作回滚
 
+【网段怎么自己调】三种方式，优先级：命令行参数 > flash_config.json > 脚本默认值
+  方式1（改脚本）：编辑下方 DEFAULT_NET 字典里的值。
+  方式2（配置文件，推荐）：在 tools/ 目录放 flash_config.json，内容例如：
+        {
+          "pc_ip": "192.168.1.231",
+          "netmask": "255.255.255.0",
+          "device_ip": "192.168.1.1",
+          "server_ip": "192.168.1.231",
+          "device_ips": ["192.168.1.1", "192.168.1.29"]
+        }
+      pc_ip=PC 要设的地址；device_ip=设备 telnet 地址（留空自动探测）；
+      server_ip=设备 wget 时访问的 PC 地址（留空自动等于 pc_ip）；
+      device_ips=自动探测候选列表。
+  方式3（命令行）：见下方"用法"。
+  不确定当前用哪套配置时：python one_click_flash.py --show-config （打印后退出）。
+
 前置条件（脚本无法自动完成，需人工先做）：
   - 设备已恢复纯原厂，且 telnet 已开启：
-      浏览器开 http://10.0.0.29/bd/modify_hide.asp 勾选"启用telnet"
+      浏览器开 http://<设备IP>/bd/modify_hide.asp 勾选"启用telnet"
       （或从串口执行 iptables -F telnet_account）
-  - 设备与 PC 必须在同一网段。默认设备 10.0.0.29、PC 自动设 10.0.0.231。
-      若设备是出厂默认 192.168.1.1：先把 PC 手动设成 192.168.1.x，再用
-      --no-setip --server-ip <PC实际IP> --ip 192.168.1.1
-      （出厂默认需先想办法给 br0 加同段地址，真机是靠串口加 10.0.0.250；
-       本脚本不含该步骤，因此仅适用于设备已在 10.0.0.x 段的场景。）
+  - 设备与 PC 必须在同一网段。默认设备 10.0.0.29、PC 10.0.0.231。
+      若设备是出厂默认 192.168.1.1：先把 PC 设成 192.168.1.x，再配置
+      device_ip=192.168.1.1、server_ip=192.168.1.x（即 PC 自己的地址）。
+      注意：出厂默认 br0=192.168.1.1 时，真机是靠串口给 br0 加同段别名
+      10.0.0.250 才打通的；本脚本不含"给设备加别名"步骤，因此仅适用于
+      设备已有一个与 PC 同网段地址的场景。
   - telnet 账号必须是 admin / TeleCom_1234，且一次登录成功
     （连续错密码会锁 IP，脚本不会试错，锁定需串口 rm -f /var/telnetd.lock.*）
   - PC 用网线直连设备 LAN 口
 
 用法：
-  python one_click_flash.py                 # 全自动（PC 网卡设 10.0.0.231，设备须在 10 段）
-  python one_click_flash.py --no-setip --server-ip 192.168.1.5 --ip 192.168.1.1
-                                            # 已自设 PC IP：设备 wget 用 --server-ip 指定的地址
-  python one_click_flash.py --ip 10.0.0.29  # 指定设备 IP
-  python one_click_flash.py --nic "以太网"   # 指定 PC 网卡名（用于设 IP）
-  python one_click_flash.py --rollback      # 只切回原厂槽（不刷镜像）
+  python one_click_flash.py --show-config              # 打印当前网段配置后退出
+  python one_click_flash.py                            # 全自动（默认 10.0.0.x 段）
+  python one_click_flash.py --pc-ip 192.168.1.231 --ip 192.168.1.1
+                                                       # 自定义网段：PC IP + 设备 IP
+                                                       # （server_ip 自动跟随 pc_ip）
+  python one_click_flash.py --no-setip --pc-ip 192.168.1.5 --ip 192.168.1.1
+                                                       # PC IP 已手动设好，不改网卡
+  python one_click_flash.py --server-ip 10.0.0.5        # 单独指定设备下载镜像的源 IP
+  python one_click_flash.py --netmask 255.255.0.0       # 自定义掩码
+  python one_click_flash.py --nic "以太网"               # 指定 PC 网卡名（用于设 IP）
+  python one_click_flash.py --rollback                  # 只切回原厂槽（不刷镜像）
 
 作者: Kzs-HAOS/yhgw-openwrt 项目
 """
-import argparse, hashlib, http.server, os, socket, socketserver, subprocess, sys, threading, time
+import argparse, hashlib, http.server, ipaddress, json, os, socket, socketserver, subprocess, sys, threading, time
 from pathlib import Path
 
 sys.stdout.reconfigure(encoding="utf-8", errors="replace")
 
-# ---------- 可配置区 ----------
-PC_IP       = "10.0.0.231"     # 给 PC 网卡设的同段地址（不能与设备 IP 冲突）
-DEVICE_IPS  = ["10.0.0.29", "10.0.0.250", "192.168.1.1", "10.0.0.1"]  # 原厂常见 IP，逐个探测
-TELNET_USER = "admin"
-TELNET_PASS = "TeleCom_1234"
-HTTP_PORT   = 8000
+# ---------- 网段配置（默认值；可被 flash_config.json / 命令行覆盖）----------
+DEFAULT_NET = {
+    "pc_ip":      "10.0.0.231",   # PC 网卡 IP（自动设 IP 时用）
+    "netmask":    "255.255.255.0",
+    "device_ip":  "",             # 设备 telnet IP；留空 = 自动探测
+    "server_ip":  "",             # 设备 wget 镜像的源 IP；留空 = 自动等于 pc_ip
+    "device_ips": ["10.0.0.29", "10.0.0.250", "192.168.1.1", "10.0.0.1"],  # 探测候选
+}
 
 # 固定写 r0(k0/r0 = mtd4/mtd5)！
 # 原因(2026-12-13 真机确认)：内核 DTS 里 r1=mtd7 只有 6M(@0x1b00000)，
@@ -59,7 +83,12 @@ TARGET_SLOT = 0  # 始终写 r0 并从 r0 启动
 # overlay (rootfs_data) 固定 mtd8，与活动槽无关
 OVERLAY_MTD = "/dev/mtd8"
 
+TELNET_USER = "admin"
+TELNET_PASS = "TeleCom_1234"
+HTTP_PORT   = 8000
+
 HERE = Path(__file__).resolve().parent
+CONFIG_FILE = HERE / "flash_config.json"
 PKG_DIR = HERE.parent / "build" / "out" / "full-flash"
 FILES = {
     "kernel": "kernel.bin",
@@ -82,6 +111,28 @@ def _lastnum(text):
     nums = [c for c in text if c in "01"]
     return nums[-1] if nums else "?"
 
+def valid_ip(s):
+    try:
+        ipaddress.IPv4Address(s)
+        return True
+    except Exception:
+        return False
+
+def load_net_config():
+    """默认值 <- flash_config.json <- 命令行（命令行在 main 里覆盖）。"""
+    net = dict(DEFAULT_NET)
+    net["device_ips"] = list(DEFAULT_NET["device_ips"])
+    if CONFIG_FILE.exists():
+        try:
+            data = json.loads(CONFIG_FILE.read_text(encoding="utf-8"))
+            for k in ("pc_ip", "netmask", "device_ip", "server_ip", "device_ips"):
+                if k in data:
+                    net[k] = data[k]
+            ok(f"已加载网段配置文件: {CONFIG_FILE}")
+        except Exception as e:
+            die(f"网段配置文件解析失败 {CONFIG_FILE}: {e}")
+    return net
+
 def md5(path):
     h = hashlib.md5()
     with open(path, "rb") as f:
@@ -89,20 +140,20 @@ def md5(path):
     return h.hexdigest()
 
 # ---------------- PC 网卡设置 ----------------
-def set_pc_ip(nic):
+def set_pc_ip(nic, ip, mask):
     """Windows: netsh interface ip set address；失败不致命，提示手动。"""
     if os.name != "nt":
-        log("非 Windows，跳过自动设 IP；请手动把网卡设成 " + PC_IP + "/24")
+        log(f"非 Windows，跳过自动设 IP；请手动把网卡设成 {ip} {mask}")
         return
     cmd = ["netsh", "interface", "ip", "set", "address",
-           f"name={nic}", "static", PC_IP, "255.255.255.0", "none", "none"]
+           f"name={nic}", "static", ip, mask, "none", "none"]
     try:
         r = subprocess.run(cmd, capture_output=True, text=True, timeout=20)
         if r.returncode == 0:
-            ok(f"PC 网卡 {nic} 已设为 {PC_IP}/24")
+            ok(f"PC 网卡 {nic} 已设为 {ip} {mask}")
         else:
             err(f"自动设 IP 失败: {r.stdout.strip()} {r.stderr.strip()}")
-            err(f"请手动把网卡 {nic} 设为 {PC_IP}/24 后重试")
+            err(f"请手动把网卡 {nic} 设为 {ip} {mask} 后重试")
     except Exception as e:
         err(f"自动设 IP 异常: {e}")
 
@@ -159,8 +210,8 @@ def telnet_login(host):
     ok("telnet root shell 已就绪")
     return t
 
-def detect_device():
-    for ip in DEVICE_IPS:
+def detect_device(candidates):
+    for ip in candidates:
         try:
             t = Tel(ip, timeout=1)
             t.rd(0.5); t.close()
@@ -221,7 +272,7 @@ def flash(t, device_ip, server_ip):
             ok(f"{fname} MD5 校验通过 ({got})")
         else:
             err(f"{fname} MD5 不符: 期望 {expect}, 得到 {got or chk[-120:]!r}")
-            die("镜像传输出错，已中止，未写 Flash。请检查 HTTP 服务与网线。")
+            die("镜像传输出错，已中止，未写 Flash。请检查 HTTP 服务、网线、server_ip 是否与 PC 实际 IP 一致。")
 
     # 5. 写 Flash（k/root 固定写 r0，overlay 固定 mtd8）
     log("写 kernel -> " + slot["kernel"])
@@ -267,18 +318,55 @@ def rollback(t):
 
 def main():
     ap = argparse.ArgumentParser(description="友华 YHGW 免 TTL 一键刷入 OpenWrt")
-    ap.add_argument("--ip", help="设备 IP（默认自动探测）")
-    ap.add_argument("--server-ip", help="设备 wget 镜像时访问的 PC IP（默认=PC_IP；"
-                                       "--no-setip 且 PC 非 10.0.0.231 时必须指定）")
+    ap.add_argument("--pc-ip", help="PC 网卡 IP（自动设 IP 时用；默认见 DEFAULT_NET）")
+    ap.add_argument("--netmask", help="子网掩码（默认 255.255.255.0）")
+    ap.add_argument("--ip", help="设备 telnet IP（默认自动探测）")
+    ap.add_argument("--server-ip", help="设备 wget 镜像的源 IP（默认自动 = pc_ip）")
+    ap.add_argument("--device-ips", help="自动探测候选，逗号分隔，覆盖默认列表")
     ap.add_argument("--nic", default="以太网", help="PC 网卡名（用于设 IP，Windows）")
     ap.add_argument("--no-setip", action="store_true", help="不自动设 PC 网卡 IP")
     ap.add_argument("--rollback", action="store_true", help="只切回原厂槽")
+    ap.add_argument("--show-config", action="store_true", help="打印当前网段配置后退出")
     args = ap.parse_args()
-    server_ip = args.server_ip or PC_IP  # 默认行为不变；显式 --no-setip 场景可解耦
 
+    # 合并配置：默认 <- flash_config.json <- 命令行
+    net = load_net_config()
+    if args.pc_ip:      net["pc_ip"] = args.pc_ip
+    if args.netmask:    net["netmask"] = args.netmask
+    if args.ip:         net["device_ip"] = args.ip
+    if args.server_ip:  net["server_ip"] = args.server_ip
+    if args.device_ips: net["device_ips"] = [s.strip() for s in args.device_ips.split(",") if s.strip()]
+
+    pc_ip     = net["pc_ip"]
+    netmask   = net["netmask"]
+    server_ip = net["server_ip"] or pc_ip        # 关键：默认跟随 pc_ip，不再写死 10.0.0.231
+    device_ip = net["device_ip"].strip() if isinstance(net["device_ip"], str) else net["device_ip"]
+    candidates = net["device_ips"]
+
+    # 配置自检
+    for label, val in (("pc_ip", pc_ip), ("netmask", netmask), ("server_ip", server_ip)):
+        if not valid_ip(val):
+            die(f"网段配置 {label}={val!r} 不是合法 IPv4 地址，请检查/修改 tools/flash_config.json 或用命令行参数覆盖")
+    if device_ip and not valid_ip(device_ip):
+        die(f"设备 IP device_ip={device_ip!r} 不合法")
+    if pc_ip == device_ip:
+        die(f"PC IP 与设备 IP 相同（{pc_ip}），无法通信，请改成同段不同地址")
+
+    # 打印最终网段配置（让用户确认）
     print("=" * 60)
-    print(" 友华 YHGW (RTL9607C) 免 TTL 一键刷入 OpenWrt")
+    print(" 当前网段配置（命令行 > flash_config.json > 脚本默认）")
     print("=" * 60)
+    print(f"  PC 网卡 IP   : {pc_ip}")
+    print(f"  子网掩码     : {netmask}")
+    print(f"  设备 IP      : {device_ip or '自动探测'}")
+    print(f"  下载源 IP    : {server_ip}  (设备 wget 访问这个地址)")
+    print(f"  探测候选     : {', '.join(candidates)}")
+    print(f"  HTTP 端口    : {HTTP_PORT}")
+    print("=" * 60)
+    if args.show_config:
+        ok("以上为当前生效配置；可编辑 tools/flash_config.json 或用命令行参数调整。")
+        return
+
     if not args.rollback:
         # 检查发布包
         for key, fname in FILES.items():
@@ -291,25 +379,25 @@ def main():
             ok(f"发布包 {fname} 完整 ({p.stat().st_size} B)")
 
     if not args.no_setip:
-        set_pc_ip(args.nic)
+        set_pc_ip(args.nic, pc_ip, netmask)
         time.sleep(1)
 
-    device_ip = args.ip or detect_device()
-    if not device_ip:
+    target_ip = device_ip or detect_device(candidates)
+    if not target_ip:
         die("没找到开放 telnet 的原厂设备。请确认：网线连接、设备 IP 在 "
-            + ", ".join(DEVICE_IPS) + " 中、telnet 已开启。或用 --ip 指定。")
-    ok(f"目标设备: {device_ip}")
+            + ", ".join(candidates) + " 中、telnet 已开启；或用 --ip / flash_config.json 指定。")
+    ok(f"目标设备: {target_ip}")
 
     if not args.rollback:
         start_http()
         ok(f"设备将从 http://{server_ip}:{HTTP_PORT}/ 下载镜像（确认设备能访问该地址）")
 
-    t = telnet_login(device_ip)
+    t = telnet_login(target_ip)
     try:
         if args.rollback:
             rollback(t)
         else:
-            flash(t, device_ip, server_ip)
+            flash(t, target_ip, server_ip)
     finally:
         t.close()
 
