@@ -1,0 +1,86 @@
+--- a/drivers/usb/host/ohci.h	2026-12-13 19:06:05.570288807 +0800
++++ b/drivers/usb/host/ohci.h	2026-12-13 19:06:08.039941598 +0800
+@@ -558,15 +558,24 @@
+  * Other arches can be added if/when they're needed.
+  *
+  */
++#ifdef CONFIG_CPU_BIG_ENDIAN
++/* RTL9607C MMIO is little-endian; this kernel has no SWAP_IO_SPACE. */
++#define ohci_mmio_readl(r)	(__swab32(__raw_readl(r)))
++#define ohci_mmio_writel(v, r)	(__raw_writel(__swab32(v), (r)))
++#else
++#define ohci_mmio_readl(r)	readl(r)
++#define ohci_mmio_writel(v, r)	writel(v, r)
++#endif
++
+ static inline unsigned int _ohci_readl (const struct ohci_hcd *ohci,
+ 					__hc32 __iomem * regs)
+ {
+ #ifdef CONFIG_USB_OHCI_BIG_ENDIAN_MMIO
+ 	return big_endian_mmio(ohci) ?
+ 		readl_be (regs) :
+-		readl (regs);
++		ohci_mmio_readl (regs);
+ #else
+-	return readl (regs);
++	return ohci_mmio_readl (regs);
+ #endif
+ }
+ 
+@@ -576,9 +585,9 @@
+ #ifdef CONFIG_USB_OHCI_BIG_ENDIAN_MMIO
+ 	big_endian_mmio(ohci) ?
+ 		writel_be (val, regs) :
+-		writel (val, regs);
++		ohci_mmio_writel (val, regs);
+ #else
+-		writel (val, regs);
++		ohci_mmio_writel (val, regs);
+ #endif
+ }
+ 
+--- a/drivers/usb/host/ehci.h	2026-12-13 19:06:07.648357399 +0800
++++ b/drivers/usb/host/ehci.h	2026-12-13 19:06:08.041364298 +0800
+@@ -749,6 +749,15 @@
+  * Big-endian read/write functions are arch-specific.
+  * Other arches can be added if/when they're needed.
+  */
++#ifdef CONFIG_CPU_BIG_ENDIAN
++/* RTL9607C MMIO is little-endian; this kernel has no SWAP_IO_SPACE. */
++#define ehci_mmio_readl(r)	(__swab32(__raw_readl(r)))
++#define ehci_mmio_writel(v, r)	(__raw_writel(__swab32(v), (r)))
++#else
++#define ehci_mmio_readl(r)	readl(r)
++#define ehci_mmio_writel(v, r)	writel(v, r)
++#endif
++
+ #if defined(CONFIG_ARM) && defined(CONFIG_ARCH_IXP4XX)
+ #define readl_be(addr)		__raw_readl((__force unsigned *)addr)
+ #define writel_be(val, addr)	__raw_writel(val, (__force unsigned *)addr)
+@@ -760,9 +769,9 @@
+ #ifdef CONFIG_USB_EHCI_BIG_ENDIAN_MMIO
+ 	return ehci_big_endian_mmio(ehci) ?
+ 		readl_be(regs) :
+-		readl(regs);
++		ehci_mmio_readl(regs);
+ #else
+-	return readl(regs);
++	return ehci_mmio_readl(regs);
+ #endif
+ }
+ 
+@@ -784,12 +793,12 @@
+ #ifdef CONFIG_USB_EHCI_BIG_ENDIAN_MMIO
+ 	ehci_big_endian_mmio(ehci) ?
+ 		writel_be(val, regs) :
+-		writel(val, regs);
++		ehci_mmio_writel(val, regs);
+ #else
+ 	if (ehci->imx28_write_fix)
+ 		imx28_ehci_writel(val, regs);
+ 	else
+-		writel(val, regs);
++		ehci_mmio_writel(val, regs);
+ #endif
+ }
+ 

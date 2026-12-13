@@ -17,6 +17,7 @@
 | 无线 | 2.4G AP：SSID `kzs`，默认密码 `12345678`（可自行修改，见下方），WPA2-CCMP，信道 6，开机自启 |
 | DHCP / DNS | 内置 dnsmasq，地址池 `192.168.1.100–240/24`，租期 12h，开机自启 |
 | 管理界面 | LuCI（Web），浏览器打开 `http://192.168.1.1` |
+| USB 存储 | 内置 USB2 host + mass storage，插 U 盘自动挂载到 `/mnt/usb`，可读写，支持 FAT32/exFAT/NTFS |
 | 包管理 | apk（访问官方源需加 `--allow-untrusted`） |
 | 防火墙 | firewall4 / nftables |
 | 串口 | TTL 115200 8N1，U-Boot 提示符 `9607C/9603C#` |
@@ -45,11 +46,13 @@
 
 | 文件 | 写入分区 | 物理地址 | MD5 |
 | --- | --- | --- | --- |
-| `kernel.bin` | k0 | `0x400000` | `0c8421664bc863d5fc5480e9c8220f48` |
-| `root.bin` | r0 | `0x800000` | `9105fd83b5c21bb74aff4a722300ad85` |
-| `overlay_ext4_clean.img` | rootfs_data (mtd8) | `0x2100000` | `89a05b6fc198ce735470a350b44dcc8e` |
+| `kernel.bin` | k0 | `0x400000` | `c2eebafc9dd9431b9cfbf55ba9739a85` |
+| `root.bin` | r0 | `0x800000` | `3f44b85bd7d8a420c39eed73f76c85c2` |
+| `overlay_ext4_clean.img` | rootfs_data (mtd8) | `0x2100000` | `7948da6dbc74b5449277c33ed655c17e` |
 
 下载后先校验 MD5（Linux/macOS 用 `md5sum`，Windows 用 `certutil -hashfile <文件> MD5`）。
+
+> `overlay_ext4_clean.img` 为 **88 MB**（写入 mtd8 后可用约 76 MB），这是配置持久化和后续装软件的存储空间；mtd8 分区物理大小为 90 MB。
 
 > ⚠️ **必须刷 r0（k0/r0），不要刷 r1（k1/r1）。** 本机型的 r1 分区在内核里只有 6 MB，装不下 6.3 MB 的 `root.bin`，刷进 r1 会无法挂载根文件系统、反复重启。一键脚本已固定写 r0。
 
@@ -113,6 +116,16 @@ python3 tools/one_click_flash.py --pc-ip 192.168.1.231 --ip 192.168.1.1
 1. 手机搜索 WiFi **`kzs`**，密码 **`12345678`**，应自动获取 `192.168.1.x` 地址并上网。
 2. 浏览器打开 **`http://192.168.1.1`** 进入 LuCI 管理界面；串口/SSH 登录用户 `root`，无密码。
 3. 配置（改密码、hostname、WiFi 设置等）重启后保留；根目录的 overlay 为 ext4，挂在 mtd8。
+
+### 使用 U 盘
+
+把 U 盘插到设备 USB 口，等约 3 秒，系统会自动把它挂到 `/mnt/usb/` 下（例如 `/mnt/usb/sda1`）。FAT32、exFAT、NTFS 分区都支持，可直接读写。
+
+```sh
+df -h | grep /mnt/usb          # 查看挂载点
+ls /mnt/usb/*                  # 查看 U 盘文件
+touch /mnt/usb/sda1/test.txt   # 写入测试（路径按实际挂载点替换）
+```
 
 ### 修改 WiFi 密码 / SSID
 

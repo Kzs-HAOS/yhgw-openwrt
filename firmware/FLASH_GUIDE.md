@@ -3,7 +3,7 @@
 镜像下载：https://github.com/Kzs-HAOS/yhgw-openwrt
 新手上路，请多指教
 
-> **2026-12-13 更新（重要）：** ①`root.bin` 已内置 dnsmasq，并在 `/etc/init.d/dnsmasq`（开机 S50 自启链）直接拉起 DHCP，手机连 `kzs` 可自动拿 192.168.1.x IP。② 2.4G WiFi 稳定性修复：已关闭 netifd 对无线的接管（清空无线配置、移除 ieee80211 hotplug、禁用 wpad 自启），WiFi 由固件自带的 `wifi-kzs` 独立托管，不会再在开机约 100 秒时被重配而掉线。③ **必须刷 r0（k0/r0），不能刷 r1！** 真机确认内核分区表里 r1(mtd7) 只有 6M，装不下 `root.bin`，刷 r1 会 `VFS: Unable to mount root fs on 31:7` panic 反复重启；r0(mtd5) 是完整 15M。本指南与一键脚本均已固定为 r0 方案。最新 MD5：`kernel.bin`=`0c8421664bc863d5fc5480e9c8220f48`，`root.bin`=`9105fd83b5c21bb74aff4a722300ad85`。
+> **2026-12-13 更新（重要）：** ①`root.bin` 已内置 dnsmasq，并在 `/etc/init.d/dnsmasq`（开机 S50 自启链）直接拉起 DHCP，手机连 `kzs` 可自动拿 192.168.1.x IP。② 2.4G WiFi 稳定性修复：已关闭 netifd 对无线的接管（清空无线配置、移除 ieee80211 hotplug、禁用 wpad 自启），WiFi 由固件自带的 `wifi-kzs` 独立托管，不会再在开机约 100 秒时被重配而掉线。③ 内置完整 USB2 host + USB mass storage，插 U 盘自动挂载到 `/mnt/usb`，支持 FAT32/exFAT/NTFS 读写。④ **必须刷 r0（k0/r0），不能刷 r1！** 真机确认内核分区表里 r1(mtd7) 只有 6M，装不下 `root.bin`，刷 r1 会 `VFS: Unable to mount root fs on 31:7` panic 反复重启；r0(mtd5) 是完整 15M。本指南与一键脚本均已固定为 r0 方案。最新 MD5：`kernel.bin`=`c2eebafc9dd9431b9cfbf55ba9739a85`，`root.bin`=`3f44b85bd7d8a420c39eed73f76c85c2`。
 ---
 
 ## 零、一键脚本刷入（免 TTL，最省事 — 2026-12-13 新增）
@@ -112,21 +112,22 @@ reboot
 1. 等约 1-2 分钟，浏览器开 `http://192.168.1.1`（PC 网卡需设 `192.168.1.x/24`）。
 2. root 无密码登录 → **第一件事执行 `passwd` 设密码**。
 3. WiFi：默认由 `wifi-kzs` 开机自启 2.4G（SSID `kzs`，PSK `12345678`）；**`root.bin` 已内置 dnsmasq，手机连上自动拿 192.168.1.x IP 即可上网**；5G 按原设计不启 AP。
-4. 验证无 panic：`dmesg | grep -iE 'panic|BadVA|Oops'` 应为空。
-5. 若手机连上 WiFi 仍拿不到 IP：`ps | grep dnsmasq` 看服务是否在、`netstat -lunp | grep :67` 看 DHCP 端口。正常情况下二者都应存在（开机自启）。
+4. USB：插上 U 盘后约 3 秒会自动挂载到 `/mnt/usb/` 下（如 `/mnt/usb/sda1`），FAT32/exFAT/NTFS 均可读写。
+5. 验证无 panic：`dmesg | grep -iE 'panic|BadVA|Oops'` 应为空。
+6. 若手机连上 WiFi 仍拿不到 IP：`ps | grep dnsmasq` 看服务是否在、`netstat -lunp | grep :67` 看 DHCP 端口。正常情况下二者都应存在（开机自启）。
 
 ## 第三步：启用配置持久化（必做，否则配置重启丢失）
 
-> 只写 kernel+rootfs 后，overlay 会落在内存 tmpfs，root 密码/hostname/网络/WiFi 等配置**重启即丢**。必须再写一次 `overlay_ext4_clean.img`（9MB ext4，MD5 `89a05b6fc198ce735470a350b44dcc8e`）。
+> 只写 kernel+rootfs 后，overlay 会落在内存 tmpfs，root 密码/hostname/网络/WiFi 等配置**重启即丢**。必须再写一次 `overlay_ext4_clean.img`（**88MB ext4，格式化后约 78MB 可用**，MD5 `7948da6dbc74b5449277c33ed655c17e`）。mtd8 `rootfs_data` 分区实际为 90MB（起始 `0x2100000`），此镜像充分利用该空间，装软件/存配置都有余量。
 
 串口登录 OpenWrt（root 空密码）或 SSH 进去后：
 
 ```sh
 cd /tmp
 wget http://<PC_IP>:8000/overlay_ext4_clean.img -O /tmp/overlay.img
-md5sum /tmp/overlay.img          # 应为 89a05b6fc198ce735470a350b44dcc8e
-# 可选：备份现有 rootfs_data（原厂 r1 后 9MB）
-dd if=/dev/mtdblock8 of=/tmp/mtd8.bak bs=64k
+md5sum /tmp/overlay.img          # 应为 7948da6dbc74b5449277c33ed655c17e（92274688 字节）
+# 可选：备份现有 rootfs_data（90MB，需 /tmp 或 U 盘有足够空间）
+# dd if=/dev/mtdblock8 of=/tmp/mtd8.bak bs=64k
 
 mtd erase rootfs_data
 mtd -f write /tmp/overlay.img rootfs_data
@@ -137,7 +138,8 @@ reboot
 重启后验证（决定性证据）：
 
 ```sh
-mount | grep overlay     # 应见 /dev/mtdblock8 on /overlay type ext4 (rw)
+mount | grep overlay     # 应见 overlayfs:/overlay ... upperdir=/overlay/upper
+df -h /overlay           # 应见 /dev/mtdblock8 约 78M、可用 76M+
 dmesg | grep -i 'switching to'   # 应见 mount_root: switching to ext4 overlay
 ```
 

@@ -28,6 +28,8 @@ base_index.*
 *.adb
 *.err
 *uart_watch*
+source/*.mbox
+source/*.mbox.gz
 
 # ===== 含登录密码的本地文件 =====
 flash_config.json
