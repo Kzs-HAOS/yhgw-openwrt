@@ -97,7 +97,7 @@ FILES = {
 }
 MD5 = {  # 发布包 MD5（2026-12-14 更新：root.bin 注入 usbmountd 修复 + 5G WiFi 启用）
     "kernel.bin":            "c2eebafc9dd9431b9cfbf55ba9739a85",
-    "root.bin":              "60977b101a9e8d59c246b0b15f58e64b",
+    "root.bin":              "3ebba4b121e0fe04bf1bd0cff70c2be3",
     "overlay_ext4_clean.img":"7948da6dbc74b5449277c33ed655c17e",
 }
 

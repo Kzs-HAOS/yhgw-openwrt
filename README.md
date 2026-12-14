@@ -14,7 +14,7 @@
 | --- | --- |
 | 系统 | Linux 6.18.55，squashfs 根文件系统 + ext4 overlay，配置持久化 |
 | 有线网络 | 4 个 LAN 口（DSA 交换机），LAN 地址 `192.168.1.1` |
-| 无线 | 双频同时工作：2.4G `kzs`（信道 6）+ 5G `kzs-5g`（信道 36 / 802.11ac），默认密码均 `12345678`（可自行修改，见下方），WPA2-CCMP，开机自启 |
+| 无线 | 双频同时工作：2.4G `kzs`（信道 6）+ 5G `kzs-5g`（信道 36 / 802.11ac），默认密码均 `Km070919`（可自行修改，见下方），WPA2-CCMP，开机自启 |
 | DHCP / DNS | 内置 dnsmasq，地址池 `192.168.1.100–240/24`，租期 12h，开机自启 |
 | 管理界面 | LuCI（Web），浏览器打开 `http://192.168.1.1` |
 | USB 存储 | 内置 USB2.0 Host + USB Mass Storage，插 U 盘约 3 秒自动挂载到 `/mnt/usb/<分区名>`，可读写；支持 FAT32 / exFAT / NTFS 文件系统（详见[使用 U 盘](#使用-u-盘)） |
@@ -47,7 +47,7 @@
 | 文件 | 写入分区 | 物理地址 | MD5 |
 | --- | --- | --- | --- |
 | `kernel.bin` | k0 | `0x400000` | `c2eebafc9dd9431b9cfbf55ba9739a85` |
-| `root.bin` | r0 | `0x800000` | `60977b101a9e8d59c246b0b15f58e64b` |
+| `root.bin` | r0 | `0x800000` | `3ebba4b121e0fe04bf1bd0cff70c2be3` |
 | `overlay_ext4_clean.img` | rootfs_data (mtd8) | `0x2100000` | `7948da6dbc74b5449277c33ed655c17e` |
 
 下载后先校验 MD5（Linux/macOS 用 `md5sum`，Windows 用 `certutil -hashfile <文件> MD5`）。
@@ -113,7 +113,7 @@ python3 tools/one_click_flash.py --pc-ip 192.168.1.231 --ip 192.168.1.1
 
 ## 刷完之后
 
-1. 手机搜索 WiFi：2.4G 是 **`kzs`**、5G 是 **`kzs-5g`**，密码均 **`12345678`**，应自动获取 `192.168.1.x` 地址并上网。
+1. 手机搜索 WiFi：2.4G 是 **`kzs`**、5G 是 **`kzs-5g`**，密码均 **`Km070919`**，应自动获取 `192.168.1.x` 地址并上网。
 2. 浏览器打开 **`http://192.168.1.1`** 进入 LuCI 管理界面；串口/SSH 登录用户 `root`，无密码。
 3. 配置（改密码、hostname、WiFi 设置等）重启后保留；根目录的 overlay 为 ext4，挂在 mtd8。
 
@@ -148,7 +148,7 @@ sync                           # 拔出前同步数据，避免掉数据
 
 ### 修改 WiFi 密码 / SSID
 
-SSID 和默认密码由启动脚本 `/etc/init.d/wifi-kzs` 写入，可自行修改。串口或 SSH 登录后编辑该脚本，把 `wpa_passphrase=12345678` 改成想要的值，然后重启生效：
+SSID 和默认密码由启动脚本 `/etc/init.d/wifi-kzs` 写入，可自行修改。串口或 SSH 登录后编辑该脚本，把 `wpa_passphrase=Km070919` 改成想要的值，然后重启生效：
 
 ```sh
 vi /etc/init.d/wifi-kzs    # 密码有两处：hw_mode=g 段是 2.4G(kzs)，hw_mode=a 段是 5G(kzs-5g)
@@ -157,7 +157,7 @@ reboot                     # 重启后自动按新配置起 WiFi
 
 两个频段的 SSID（`ssid=kzs` / `ssid=kzs-5g`）和密码都可以分别修改，密码至少 8 位。
 
-密码至少 8 位。改动写入 overlay，重启后保留；如需恢复默认，把值改回 `12345678` 即可。
+密码至少 8 位。改动写入 overlay，重启后保留；如需恢复默认，把值改回 `Km070919` 即可。
 
 自检命令（串口或 SSH）：
 

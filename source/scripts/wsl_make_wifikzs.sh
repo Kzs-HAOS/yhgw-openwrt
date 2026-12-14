@@ -48,7 +48,7 @@ ssid=kzs-5g
 hw_mode=a
 channel=36
 wpa=2
-wpa_passphrase=12345678
+wpa_passphrase=Km070919
 wpa_key_mgmt=WPA-PSK
 rsn_pairwise=CCMP
 EOC
@@ -60,7 +60,7 @@ ssid=kzs
 hw_mode=g
 channel=6
 wpa=2
-wpa_passphrase=12345678
+wpa_passphrase=Km070919
 wpa_key_mgmt=WPA-PSK
 rsn_pairwise=CCMP
 EOC

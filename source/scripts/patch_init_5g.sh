@@ -14,7 +14,7 @@ block = '''\t# 5G（本机 wlan0，8822B）同样需要 opmode=16 才允许 cfg8
 \t\t fragthres=2346 expired_time=30000 preamble=0 hiddenAP=0 \\
 \t\t dtimperiod=1 aclnum=0 aclmode=0 autoch_timeout=0 \\
 \t\t stactrl_enable=0 wsc_enable=0 authtype=2 \\
-\t\t wpa_cipher=2 wpa2_cipher=8 psk_enable=3 passphrase=12345678 \\
+\t\t wpa_cipher=2 wpa2_cipher=8 psk_enable=3 passphrase=Km070919 \\
 \t\t gk_rekey=86400 dot11IEEE80211W=0 enableSHA256=0 encmode=2 \\
 \t\t rm_activated=0 BssTransEnable=0 802_1x=1 deny_legacy=0 \\
 \t\t lgyEncRstrct=15 shortGI20M=1 shortGI40M=1 shortGI80M=1 \\
