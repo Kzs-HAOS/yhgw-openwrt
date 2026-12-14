@@ -213,6 +213,9 @@ bash wsl_build_image.sh && bash build_wifi.sh
 | `firmware/` | **正式完整刷机包**（kernel.bin + root.bin + overlay + FLASH_GUIDE.md）——普通用户只需这里 |
 | `tools/` | 刷机工具：一键脚本 `one_click_flash.py`、TFTP 脚本 `tftp_min.py` |
 | `source/` | 源码构建链（开发用，普通用户无需阅读）：<br>`source/scripts/` 构建与排错脚本<br>`source/build/` 设备树与子目标补丁<br>`source/vendor/` RTL8192CD 驱动源码（已适配 6.18）<br>`source/docs/` 原厂研究、免 TTL 刷入实证、刷机实战记录 |
+| `docs/FINAL_ACCEPTANCE.md` | 最终验收说明：镜像 MD5、功能验收、双频 WiFi 已知限制、本机现场收尾配置（旁路由 / AdGuard Home）与回滚 |
+
+更完整的验收与排障记录见 [`docs/FINAL_ACCEPTANCE.md`](docs/FINAL_ACCEPTANCE.md) 与 [`docs/WIFI_5G_DIAGNOSIS.md`](docs/WIFI_5G_DIAGNOSIS.md)。
 
 ---
 
