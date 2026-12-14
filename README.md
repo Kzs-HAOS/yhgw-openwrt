@@ -17,7 +17,7 @@
 | 无线 | 2.4G AP：SSID `kzs`，默认密码 `12345678`（可自行修改，见下方），WPA2-CCMP，信道 6，开机自启 |
 | DHCP / DNS | 内置 dnsmasq，地址池 `192.168.1.100–240/24`，租期 12h，开机自启 |
 | 管理界面 | LuCI（Web），浏览器打开 `http://192.168.1.1` |
-| USB 存储 | 内置 USB2 host + mass storage，插 U 盘自动挂载到 `/mnt/usb`，可读写，支持 FAT32/exFAT/NTFS |
+| USB 存储 | 内置 USB2.0 Host + USB Mass Storage，插 U 盘约 3 秒自动挂载到 `/mnt/usb/<分区名>`，可读写；支持 FAT32 / exFAT / NTFS 文件系统（详见[使用 U 盘](#使用-u-盘)） |
 | 包管理 | apk（访问官方源需加 `--allow-untrusted`） |
 | 防火墙 | firewall4 / nftables |
 | 串口 | TTL 115200 8N1，U-Boot 提示符 `9607C/9603C#` |
@@ -47,7 +47,7 @@
 | 文件 | 写入分区 | 物理地址 | MD5 |
 | --- | --- | --- | --- |
 | `kernel.bin` | k0 | `0x400000` | `c2eebafc9dd9431b9cfbf55ba9739a85` |
-| `root.bin` | r0 | `0x800000` | `3f44b85bd7d8a420c39eed73f76c85c2` |
+| `root.bin` | r0 | `0x800000` | `95a0e3b8e637548ccb45e73a57989222` |
 | `overlay_ext4_clean.img` | rootfs_data (mtd8) | `0x2100000` | `7948da6dbc74b5449277c33ed655c17e` |
 
 下载后先校验 MD5（Linux/macOS 用 `md5sum`，Windows 用 `certutil -hashfile <文件> MD5`）。
@@ -119,13 +119,32 @@ python3 tools/one_click_flash.py --pc-ip 192.168.1.231 --ip 192.168.1.1
 
 ### 使用 U 盘
 
-把 U 盘插到设备 USB 口，等约 3 秒，系统会自动把它挂到 `/mnt/usb/` 下（例如 `/mnt/usb/sda1`）。FAT32、exFAT、NTFS 分区都支持，可直接读写。
+固件已内置完整 USB2.0 Host 控制器驱动与 USB Mass Storage（U 盘）支持，并由开机自启的 `usbmountd` 守护进程轮询挂载。把 U 盘插到设备 USB 口，约 3 秒内会自动把每个分区挂到 `/mnt/usb/<分区名>` 下（例如 `/mnt/usb/sda1`、`/mnt/usb/sda2`），**无需手动 mount，也不需要重启**。
+
+**已验证正常支持的能力：**
+
+| 项目 | 状态 |
+| --- | --- |
+| USB2.0 Host + U 盘识别 | 正常，插入后内核识别为 `/dev/sdX` 块设备 |
+| 自动挂载 | 正常，约 3 秒轮询，按分区挂到 `/mnt/usb/<分区名>` |
+| 读写 | 正常，挂载参数为 `rw,noatime`，可直接创建/修改/删除文件 |
+| FAT32（vfat） | 支持，已实测读写通过 |
+| exFAT | 支持，已实测读写通过 |
+| NTFS（NTFS3 驱动） | 支持 |
+| 热插拔 | 支持，拔出后再插入会重新自动挂载 |
+| 多分区 U 盘 | 支持，每个分区单独挂一个目录 |
+
+> 说明：文件系统识别为内核原生驱动（FAT32/exFAT/NTFS3），无需在设备上额外安装软件包。若 U 盘是 NTFS 且未能写入，可先把它格式化为 exFAT 或 FAT32，兼容性最好。
 
 ```sh
-df -h | grep /mnt/usb          # 查看挂载点
+df -h | grep /mnt/usb          # 查看挂载点与容量
 ls /mnt/usb/*                  # 查看 U 盘文件
 touch /mnt/usb/sda1/test.txt   # 写入测试（路径按实际挂载点替换）
+cat /mnt/usb/sda1/test.txt     # 读回确认
+sync                           # 拔出前同步数据，避免掉数据
 ```
+
+挂载由 `/etc/init.d/usb-mount`（开机 `S94`）启动的 `/usr/sbin/usbmountd` 完成；如需临时停止自动挂载，可执行 `/etc/init.d/usb-mount stop`。
 
 ### 修改 WiFi 密码 / SSID
 

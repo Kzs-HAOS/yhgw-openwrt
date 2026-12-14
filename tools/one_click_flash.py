@@ -95,9 +95,9 @@ FILES = {
     "root":   "root.bin",
     "overlay":"overlay_ext4_clean.img",
 }
-MD5 = {  # 发布包 MD5（2026-12-13 更新：root.bin 固化 rc.local DHCP 自启）
+MD5 = {  # 发布包 MD5（2026-12-14 更新：root.bin 注入 usbmountd 挂载状态修复）
     "kernel.bin":            "c2eebafc9dd9431b9cfbf55ba9739a85",
-    "root.bin":              "3f44b85bd7d8a420c39eed73f76c85c2",
+    "root.bin":              "95a0e3b8e637548ccb45e73a57989222",
     "overlay_ext4_clean.img":"7948da6dbc74b5449277c33ed655c17e",
 }
 
