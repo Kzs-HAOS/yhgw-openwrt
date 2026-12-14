@@ -3,7 +3,7 @@
 镜像下载：https://github.com/Kzs-HAOS/yhgw-openwrt
 新手上路，请多指教
 
-> **2026-12-14 更新（重要）：** ①`root.bin` 已内置 dnsmasq，并在 `/etc/init.d/dnsmasq`（开机 S50 自启链）直接拉起 DHCP，手机连 `kzs` 可自动拿 192.168.1.x IP。② 2.4G WiFi 稳定性修复：已关闭 netifd 对无线的接管（清空无线配置、移除 ieee80211 hotplug、禁用 wpad 自启），WiFi 由固件自带的 `wifi-kzs` 独立托管，不会再在开机约 100 秒时被重配而掉线。③ 内置完整 USB2.0 Host + USB mass storage，插 U 盘约 3 秒自动挂载到 `/mnt/usb/<分区名>`，支持 FAT32 / exFAT / NTFS 读写（已实测 exFAT/FAT32 读写正常）。④ **必须刷 r0（k0/r0），不能刷 r1！** 真机确认内核分区表里 r1(mtd7) 只有 6M，装不下 `root.bin`，刷 r1 会 `VFS: Unable to mount root fs on 31:7` panic 反复重启；r0(mtd5) 是完整 15M。本指南与一键脚本均已固定为 r0 方案。最新 MD5：`kernel.bin`=`c2eebafc9dd9431b9cfbf55ba9739a85`，`root.bin`=`95a0e3b8e637548ccb45e73a57989222`。
+> **2026-12-14 更新（重要）：** ①`root.bin` 已内置 dnsmasq，并在 `/etc/init.d/dnsmasq`（开机 S50 自启链）直接拉起 DHCP，手机连 `kzs` 可自动拿 192.168.1.x IP。② 2.4G WiFi 稳定性修复：已关闭 netifd 对无线的接管（清空无线配置、移除 ieee80211 hotplug、禁用 wpad 自启），WiFi 由固件自带的 `wifi-kzs` 独立托管，不会再在开机约 100 秒时被重配而掉线。③ 内置完整 USB2.0 Host + USB mass storage，插 U 盘约 3 秒自动挂载到 `/mnt/usb/<分区名>`，支持 FAT32 / exFAT / NTFS 读写（已实测 exFAT/FAT32 读写正常）。④ 双频 WiFi 同时启用：2.4G `kzs`（信道 6）+ 5G `kzs-5g`（信道 36 / 802.11ac），密码均 `12345678`。⑤ **必须刷 r0（k0/r0），不能刷 r1！** 真机确认内核分区表里 r1(mtd7) 只有 6M，装不下 `root.bin`，刷 r1 会 `VFS: Unable to mount root fs on 31:7` panic 反复重启；r0(mtd5) 是完整 15M。本指南与一键脚本均已固定为 r0 方案。最新 MD5：`kernel.bin`=`c2eebafc9dd9431b9cfbf55ba9739a85`，`root.bin`=`60977b101a9e8d59c246b0b15f58e64b`。
 ---
 
 ## 零、一键脚本刷入（免 TTL，最省事 — 2026-12-13 新增）

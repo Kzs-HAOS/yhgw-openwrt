@@ -95,9 +95,9 @@ FILES = {
     "root":   "root.bin",
     "overlay":"overlay_ext4_clean.img",
 }
-MD5 = {  # 发布包 MD5（2026-12-14 更新：root.bin 注入 usbmountd 挂载状态修复）
+MD5 = {  # 发布包 MD5（2026-12-14 更新：root.bin 注入 usbmountd 修复 + 5G WiFi 启用）
     "kernel.bin":            "c2eebafc9dd9431b9cfbf55ba9739a85",
-    "root.bin":              "95a0e3b8e637548ccb45e73a57989222",
+    "root.bin":              "60977b101a9e8d59c246b0b15f58e64b",
     "overlay_ext4_clean.img":"7948da6dbc74b5449277c33ed655c17e",
 }
 

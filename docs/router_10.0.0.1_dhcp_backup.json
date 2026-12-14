@@ -1,0 +1,85 @@
+{
+  "cfg01411c": {
+    ".anonymous": true,
+    ".type": "dnsmasq",
+    ".name": "cfg01411c",
+    ".index": 0,
+    "domainneeded": "1",
+    "boguspriv": "1",
+    "filterwin2k": "0",
+    "localise_queries": "1",
+    "rebind_protection": "1",
+    "rebind_localhost": "1",
+    "local": "/lan/",
+    "domain": "lan",
+    "expandhosts": "1",
+    "nonegcache": "0",
+    "cachesize": "1000",
+    "authoritative": "1",
+    "readethers": "1",
+    "leasefile": "/tmp/dhcp.leases",
+    "resolvfile": "/tmp/resolv.conf.d/resolv.conf.auto",
+    "nonwildcard": "1",
+    "localservice": "1",
+    "ednspacket_max": "1232",
+    "filter_aaaa": "0",
+    "filter_a": "0",
+    "logqueries": "0"
+  },
+  "lan": {
+    ".anonymous": false,
+    ".type": "dhcp",
+    ".name": "lan",
+    ".index": 1,
+    "interface": "lan",
+    "start": "100",
+    "limit": "100",
+    "leasetime": "12h",
+    "ra": "server",
+    "dhcpv4": "server",
+    "dhcpv6": "server",
+    "ra_slaac": "1",
+    "ra_flags": [
+      "managed-config",
+      "other-config"
+    ]
+  },
+  "wan": {
+    ".anonymous": false,
+    ".type": "dhcp",
+    ".name": "wan",
+    ".index": 2,
+    "interface": "wan",
+    "ignore": "1"
+  },
+  "odhcpd": {
+    ".anonymous": false,
+    ".type": "odhcpd",
+    ".name": "odhcpd",
+    ".index": 3,
+    "maindhcp": "0",
+    "leasefile": "/tmp/odhcpd.leases",
+    "leasetrigger": "/usr/sbin/odhcpd-update",
+    "loglevel": "4",
+    "piodir": "/tmp/odhcpd-piodir",
+    "hostsdir": "/tmp/hosts"
+  },
+  "cfg05fe63": {
+    ".anonymous": true,
+    ".type": "host",
+    ".name": "cfg05fe63",
+    ".index": 4,
+    "name": "kzs-pc",
+    "mac": "04:d9:f5:cc:07:a8",
+    "ip": "10.0.0.231"
+  },
+  "cfg06fe63": {
+    ".anonymous": true,
+    ".type": "host",
+    ".name": "cfg06fe63",
+    ".index": 5,
+    "name": "dev208",
+    "mac": "42:1c:20:be:e5:69",
+    "ip": "10.0.0.208"
+  }
+}
