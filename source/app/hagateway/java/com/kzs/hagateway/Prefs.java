@@ -10,6 +10,14 @@ public final class Prefs {
     public static final String KEY_HA_HOST = "ha_host";     // HomeAssistant 地址, 如 http://10.0.0.254:8123
     public static final String KEY_HA_TOKEN = "ha_token";   // HA 长期访问令牌
     public static final String KEY_SCAN_PERIOD = "scan_ms"; // 扫描上报周期(ms)
+    // AFU 体脂秤(沃莱/蚂蚁阿福 AFU-WL-TZ-A1)配置
+    public static final String KEY_SCALE_MAC = "scale_mac";
+    public static final String KEY_SCALE_HEIGHT = "scale_height";
+    public static final String KEY_SCALE_AGE = "scale_age";
+    public static final String KEY_SCALE_MALE = "scale_male";
+
+    // 抓包确认的体脂秤地址(BLE public MAC); 若未来变化, 会由广播名称(AFU*)自动刷新
+    private static final String DEFAULT_SCALE_MAC = "B0:82:AB:1B:9C:98";
 
     public static SharedPreferences get(Context c) {
         return c.getSharedPreferences(P, Context.MODE_PRIVATE);
@@ -40,5 +48,21 @@ public final class Prefs {
 
     public static long scanPeriod(Context c) {
         return get(c).getLong(KEY_SCAN_PERIOD, 30000L);
+    }
+
+    public static String scaleMac(Context c) {
+        return get(c).getString(KEY_SCALE_MAC, DEFAULT_SCALE_MAC);
+    }
+
+    public static int scaleHeight(Context c) {
+        return get(c).getInt(KEY_SCALE_HEIGHT, 170);
+    }
+
+    public static int scaleAge(Context c) {
+        return get(c).getInt(KEY_SCALE_AGE, 30);
+    }
+
+    public static boolean scaleMale(Context c) {
+        return get(c).getBoolean(KEY_SCALE_MALE, true);
     }
 }

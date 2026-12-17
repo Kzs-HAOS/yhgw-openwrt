@@ -55,3 +55,6 @@ staging/*.bak*
 staging/*.ko
 staging/wpa_*.conf
 staging/wpa_*.txt
+
+# ===== 现场抓包 / 逆向参考仓库（含私有令牌与 APK，不公开）=====
+captures/

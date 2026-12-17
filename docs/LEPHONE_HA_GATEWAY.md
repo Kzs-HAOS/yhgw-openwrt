@@ -92,3 +92,56 @@ lephone App --POST http://127.0.0.1:18123--> (adb reverse) --> fnOS 127.0.0.1:18
 - 全程手机 `wifi_on=0`（WiFi 关闭），光猫双频 AP 配置零改动。
 
 > 免 sudo 的 adb：宿主机需以 root 身份运行 adb（`adb key` 放在 `/root/.android/`），并已将本机 adb 公钥授权到手机。手机重启后 adb 会重新授权一次（同一密钥，无需再点确认）。
+
+## 扩展：AFU 体脂秤（沃莱 / 蚂蚁阿福 AFU-WL-TZ-A1）接入
+
+lephone 网关 App 现在同时作为 **AFU 体脂秤的主动 GATT 客户端**，把体重、阻抗和 BIA 估算接入 HA，全程仍**不触碰 WiFi**（手机 `wifi_on=0`）。
+
+### 为什么必须主动连接
+
+该秤在测量时**只广播身份信息，不广播体重数据**（参考 `carl-chang/afu_scale`、`Mzdyl/ant-afu-welland-scale-android`）。要拿读数必须 BLE 连接后订阅 GATT 通知：
+
+| 项 | 值 |
+| --- | --- |
+| 体脂秤地址（实测） | `B0:82:AB:1B:9C:98`（public MAC，也会按广播名 `AFU*` 自动识别） |
+| 服务 UUID | `0000ffb0-0000-1000-8000-00805f9b34fb` |
+| 写特征 FFB1 | `0000ffb1-0000-1000-8000-00805f9b34fb`（写 20 字节用户信息帧） |
+| 通知特征 FFB2 | `0000ffb2-0000-1000-8000-00805f9b34fb`（订阅 0xAC 测量报文） |
+
+### 抓包（mi6，Android 15 rooted）
+
+```bash
+# 1) 开启完整 HCI snoop，并开关一次蓝牙使配置生效
+adb shell "su -c 'setprop persist.bluetooth.btsnooplogmode full; svc bluetooth disable'"
+adb shell "su -c 'svc bluetooth enable'"
+# 2) 让蚂蚁阿福 App 连接体脂秤并上秤，然后取回日志
+#    必须用 exec-out：普通 adb shell 的 PTY 会把二进制里的 0x0A 扩成 0D 0A 损坏文件
+adb exec-out "su -c 'cat /data/misc/bluetooth/logs/btsnoop_hci.log'" > mi6_scale.btsnoop
+```
+
+- 解析 HCI ACL（handle=2）→ L2CAP CID=4 → ATT：`0x52` 写命令发往 handle `0x001f`（FFB1），`0x1b` 通知来自 handle `0x0021`（FFB2）。
+- 用户信息帧（20 字节，`AC 27` 开头，校验=byte[2..18] 求和 & 0xFF）触发秤推送测量数据，实测：
+  `ac 27 6b 23 e8 37 20 00 01 a0 00 00 0b 01 13 88 03 00 d0 e8`
+- 测量通知（20 字节，`AC 29` 开头），实测稳定读数：
+  `ac 29 80 68 bd 74 02 00 05 40 00 64 00 00 00 00 00 29 d5 02`
+  - `[3..5]` 体重：`(byte[3]-0x68)*65536 + byte[4]*256 + byte[5]`，单位克（示例 `0x68,0xbd,0x74` → 48.50 kg）
+  - `[6]==0x02` 稳定标志；`[8..9]` 阻抗大端（示例 `0x0540` = 1344 Ω）
+  - 电量：`mode==2` 时在 `[11]`（`0x64`=100%，bit7=充电中），`mode==1` 时在 `[7]`
+  - `[3]-0x68 < 0` 或体重≤0、阻抗<500Ω 的握手/无效包直接丢弃
+
+### App 实现（GatewayService）
+
+- 服务启动后每 10s 尝试连接体脂秤（默认 `B0:82:AB:1B:9C:98`，蓝牙扫描同时按名称 `AFU*` 刷新地址）；连接超时 15s 自动释放重试。
+- 连接后自动发现服务 → 打开 FFB2 通知 → 写 CCCD → 写 20 字节用户信息帧（身高/年龄/性别可在 App「HomeAssistant 设置」里改，默认 170cm / 30 岁 / 男；格式与开源安卓版一致、时间戳动态生成）。
+- 收到 0xAC 测量报文后更新读数；变化后 1.5s 防抖上报，并随 30s 周期一起刷新。
+- 上报实体（HA REST API）：
+  - `sensor.afu_scale_weight`：体重 kg（属性含 impedance / stable / battery / charging / last_measurement / raw）
+  - `sensor.afu_scale_impedance`：阻抗 Ω
+  - `sensor.afu_scale_bmi`、`sensor.afu_scale_body_fat`、`sensor.afu_scale_water`、`sensor.afu_scale_muscle`、`sensor.afu_scale_protein`、`sensor.afu_scale_bone`：BIA 估算（经验公式同 `afu_scale`，非医疗用途）
+  - `binary_sensor.afu_scale_measuring`：称重变化后 15s 内为 on（`device_class=running`）
+
+### 注意事项
+
+- 该秤同一时间只接受一个 BLE 连接。**mi6 上的蚂蚁阿福必须先退出/关闭蓝牙**，否则 lephone 会一直连不上（实测已对 mi6 执行 `am force-stop com.antgroup.aijk.android` + `svc bluetooth disable`，并已恢复 `persist.bluetooth.btsnooplogmode=disabled`）。若以后在 mi6 重新打开蚂蚁阿福并连上秤，lephone 会断连并每 10s 重试，待 mi6 释放后自动恢复。
+- 体脂秤闲置会休眠，需要踩一下唤醒；lephone 连接成功后，秤会持续推送当前读数（约 100~300ms 一包）。
+- 实测：`HAGateway: scale conn state=2 status=0` → `services status=0` → `notify enable=true` → 用户信息写入成功 → 收到 `weight=48.50 impedance=1344 battery=100`，HA 返回 `201`/`200`；`wifi_on` 保持 `0`。

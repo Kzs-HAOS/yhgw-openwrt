@@ -174,15 +174,41 @@ public class MainActivity extends Activity {
         token.setText(Prefs.haToken(this));
         box.addView(token);
 
+        TextView scaleTitle = new TextView(this);
+        scaleTitle.setText("AFU 体脂秤(身高/年龄/性别, 用于 BIA 估算)");
+        box.addView(scaleTitle);
+
+        final EditText height = new EditText(this);
+        height.setHint("身高 cm");
+        height.setText(String.valueOf(Prefs.scaleHeight(this)));
+        box.addView(height);
+
+        final EditText age = new EditText(this);
+        age.setHint("年龄");
+        age.setText(String.valueOf(Prefs.scaleAge(this)));
+        box.addView(age);
+
+        final EditText sex = new EditText(this);
+        sex.setHint("性别: 男填 1, 女填 0");
+        sex.setText(Prefs.scaleMale(this) ? "1" : "0");
+        box.addView(sex);
+
         new AlertDialog.Builder(this)
                 .setTitle("HomeAssistant 设置")
                 .setView(box)
                 .setPositiveButton("保存", new DialogInterface.OnClickListener() {
                     @Override
                     public void onClick(DialogInterface d, int w) {
+                        int h = 170, a = 30;
+                        try { h = Integer.parseInt(height.getText().toString().trim()); } catch (Exception ignored) {}
+                        try { a = Integer.parseInt(age.getText().toString().trim()); } catch (Exception ignored) {}
+                        boolean male = !"0".equals(sex.getText().toString().trim());
                         Prefs.get(MainActivity.this).edit()
                                 .putString(Prefs.KEY_HA_HOST, host.getText().toString().trim())
                                 .putString(Prefs.KEY_HA_TOKEN, token.getText().toString().trim())
+                                .putInt(Prefs.KEY_SCALE_HEIGHT, h)
+                                .putInt(Prefs.KEY_SCALE_AGE, a)
+                                .putBoolean(Prefs.KEY_SCALE_MALE, male)
                                 .commit();
                         Toast.makeText(MainActivity.this, "已保存", Toast.LENGTH_SHORT).show();
                     }
