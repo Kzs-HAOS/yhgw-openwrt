@@ -115,3 +115,33 @@ hostapd: wlan0: STA 00:46:35:2e:3b:15 WPA: pairwise key handshake completed (RSN
 - 运行时 `killall hostapd` / 重启 hostapd → 内核 panic。
 - 运行时 `iw station del` / 踢客户端 / 反复触发关联（在旧驱动下）→ `per_sta_cal` panic。
   修复后此路径已加守卫，但仍不建议在运行中做这类操作。
+
+## 2026-12-17 复现：mi6（LineageOS sagit）连不上 kzs / kzs-5g
+
+现象同上：`ASSOCIATION_REJECTION statusCode:1 timedOut:true`，`Auth:0`（密码没走到认证），
+扫描 RSSI -13~-14（信号强），真实 MAC / 随机 MAC 都曾失败。
+
+### 根因定位
+
+1. 反复 forget/add 网络后，Android framework 进入
+   `NETWORK_SELECTION_DISABLED_CONSECUTIVE_FAILURES` 退避（每 10s 打印一次），
+   不再主动发 Assoc Request；重启手机也只能在干净状态下再失败一次。
+2. 决定性差异在 **MAC 随机化**：mi6 默认给网络用随机 MAC（`16:09:43:xx`，本地管理位=1），
+   光猫 RTL8192CD 驱动对这类 MAC 的 assoc 处理不稳（与历史"缺陷1"一致）；
+   用**固定全局 MAC**则一次成功。
+
+### 手机侧修复（不碰光猫）
+
+```sh
+# 关键：-r none 关闭 MAC 随机化，用设备固定全局 MAC ec:d0:9f:c3:27:5d
+adb shell "su -c 'cmd wifi connect-network kzs-5g wpa2 Km070919 -r none'"
+# 结果：COMPLETED, IP 10.0.0.114, 5180MHz, RSSI -13, ping 10.0.0.1 0% 丢包，30s 不掉线
+```
+
+该网络配置会被保存，重启后仍用固定 MAC 自动重连。
+
+### 2.4G kzs 的结论
+
+同一台设备上 2.4G 与 5G 互斥：尝试连 `kzs`（即使 `-r none`）后 framework 仍回落到
+`kzs-5g`。这是 RTL 驱动双频并发的历史限制（见"当前取舍"），非配置错误。
+**保留 kzs-5g 稳定连接即可**，不要在同一台设备上强切 2.4G。
