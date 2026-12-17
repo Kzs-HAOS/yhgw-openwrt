@@ -1,6 +1,6 @@
-# 最终验收说明（YHGW / PT925G OpenWrt）
+# 最终验收说明（中国电信定制版 PT925G OpenWrt）
 
-> 硬件：友华 YHGW / 电信 PT925G，Realtek RTL9607C，128 MB SPI-NAND + 512 MB RAM
+> 硬件：中国电信定制版 PT925G，Realtek RTL9607C，128 MB SPI-NAND + 512 MB RAM
 > 仓库：https://github.com/Kzs-HAOS/yhgw-openwrt
 > 更新日期：2026-12-14
 
@@ -23,7 +23,7 @@
 | 文件 | 写入分区 | 物理地址 | 大小 | MD5 |
 | --- | --- | --- | --- | --- |
 | `kernel.bin` | k0 | `0x400000` | 4,024,157 B | `c2eebafc9dd9431b9cfbf55ba9739a85` |
-| `root.bin` | r0 | `0x800000` | 11,177,984 B | `3ebba4b121e0fe04bf1bd0cff70c2be3` |
+| `root.bin` | r0 | `0x800000` | 11,177,984 B | `4043dc81001e2b23b62823ee7f4be3d2` |
 | `overlay_ext4_clean.img` | rootfs_data (mtd8) | `0x2100000` | 92,274,688 B | `7948da6dbc74b5449277c33ed655c17e` |
 
 校验：Windows `certutil -hashfile <文件> MD5`，Linux/macOS `md5sum <文件>`。
@@ -95,7 +95,7 @@ reset
 
 ## 七、已知边界
 
-- 本镜像仅适用友华 YHGW / 电信 PT925G 同硬件（MIPS `mips_24kc`）。
+- 本镜像仅适用中国电信定制版 PT925G 同硬件（MIPS `mips_24kc`）。
 - PON / OMCI / VoIP / TR069 依赖原厂闭源组件，未移植；运营商业务仍需原厂系统承担。
 - apk 访问官方源需 `--allow-untrusted`。
 - 刷机有风险，务必先备份原厂 `mtd0`~`mtd11`（可按需跳过 mtd0）。

@@ -1,8 +1,8 @@
-# 友华 YHGW（RTL9607C）OpenWrt
+# 中国电信定制版 PT925G（RTL9607C）OpenWrt
 
 > **全网首发** · Linux 6.18.55 · LuCI · apk · firewall4 / nftables · 2.4G WiFi · dnsmasq
 
-本项目把 OpenWrt 移植到国内常见的**友华 YHGW 天翼网关**（Realtek RTL9607C，原厂 Luna SDK）上。提供**完整可刷镜像**：刷入后即是一套正常工作的 OpenWrt 系统——能启动、4 个 LAN 口可用、2.4G WiFi 可连、手机自动获取 IP、LuCI 管理界面可开、配置重启不丢。
+本项目把 OpenWrt 移植到国内常见的**中国电信定制版 PT925G 天翼网关**（Realtek RTL9607C，原厂 Luna SDK）上。提供**完整可刷镜像**：刷入后即是一套正常工作的 OpenWrt 系统——能启动、4 个 LAN 口可用、2.4G WiFi 可连、手机自动获取 IP、LuCI 管理界面可开、配置重启不丢。
 
 刷机只占用设备的 A/B 双系统中的**一个槽**，另一个槽的原厂固件完整保留，随时可以切回。
 
@@ -47,7 +47,7 @@
 | 文件 | 写入分区 | 物理地址 | MD5 |
 | --- | --- | --- | --- |
 | `kernel.bin` | k0 | `0x400000` | `c2eebafc9dd9431b9cfbf55ba9739a85` |
-| `root.bin` | r0 | `0x800000` | `3ebba4b121e0fe04bf1bd0cff70c2be3` |
+| `root.bin` | r0 | `0x800000` | `4043dc81001e2b23b62823ee7f4be3d2` |
 | `overlay_ext4_clean.img` | rootfs_data (mtd8) | `0x2100000` | `7948da6dbc74b5449277c33ed655c17e` |
 
 下载后先校验 MD5（Linux/macOS 用 `md5sum`，Windows 用 `certutil -hashfile <文件> MD5`）。

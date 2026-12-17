@@ -1,0 +1,398 @@
+--- 8192cd_sme.c.bak_rootcause_20261213_124113	2026-12-13 12:41:13.041421389 +0800
++++ 8192cd_sme.c	2026-12-17 14:05:31.202784053 +0800
+@@ -1395,7 +1395,7 @@
+ 		}
+ 
+ 		if (pstat->expire_to == 0) {
+-			list_del(&pstat->auth_list);
++			list_del_init(&pstat->auth_list);
+ 			list_add_tail(&pstat->auth_list, &local_head);
+ 		}
+ #ifdef CONFIG_IEEE80211R
+@@ -1497,7 +1497,7 @@
+ 		pstat->expire_to--;
+ 
+ 		if (pstat->expire_to == 0) {
+-			list_del(&pstat->delsta_list);
++			list_del_init(&pstat->delsta_list);
+ 			list_add_tail(&pstat->delsta_list, &local_head);
+ 		}
+ 	}
+@@ -7239,7 +7239,7 @@
+     SMP_LOCK_ASOC_LIST(flags);
+     
+ 	plist = phead->next;
+-	while (plist != phead)
++	while (plist != phead && plist != NULL)
+ 	{
+ 		pstat = list_entry(plist, struct stat_info, asoc_list);
+         plist = plist->next;
+@@ -28192,6 +28192,7 @@
+ ------------------------------------------------------------------------------*/
+ unsigned int OnAssocReq(struct rtl8192cd_priv *priv, struct rx_frinfo *pfrinfo)
+ {
++	printk("DIAG assoc ENTER");
+ 	struct wifi_mib		*pmib;
+ 	struct stat_info	*pstat;
+ 	unsigned char		*pframe, *p;
+@@ -28257,17 +28258,21 @@
+ 
+ 	if (!(OPMODE & WIFI_AP_STATE))
+ 		return FAIL;
++		printk("DIAG assoc RET_FAIL line=%d status=%d", __LINE__, status);
+ 
+ 	if (!IS_DRV_OPEN(priv))
+ 		return FAIL;
++		printk("DIAG assoc RET_FAIL line=%d status=%d", __LINE__, status);
+ 
+ #ifdef WDS
+ 	if (pmib->dot11WdsInfo.wdsPure)
+ 		return FAIL;
++		printk("DIAG assoc RET_FAIL line=%d status=%d", __LINE__, status);
+ #endif
+ 
+ 	if (pmib->miscEntry.func_off || pmib->miscEntry.raku_only)
+ 		return FAIL;
++		printk("DIAG assoc RET_FAIL line=%d status=%d", __LINE__, status);
+ 
+ 	if(priv->pmib->miscEntry.telco_selected == TELCO_CMCC){
+ #ifdef STA_ROAMING_CHECK
+@@ -28281,6 +28286,7 @@
+ 			add_reject_sta(priv,GetAddr2Ptr(pframe), pfrinfo->rf_info.rssi);
+ #endif		
+ 			return FAIL;
++			printk("DIAG assoc RET_FAIL line=%d status=%d", __LINE__, status);
+ 		}
+ 	}else if(priv->pmib->miscEntry.telco_selected == TELCO_CT){
+ 		if (pfrinfo->rf_info.rssi < priv->pmib->dot11StationConfigEntry.staAssociateRSSIThreshold)
+@@ -28289,6 +28295,7 @@
+ 			add_reject_sta(priv,GetAddr2Ptr(pframe), pfrinfo->rf_info.rssi);	
+ #endif		
+ 			return FAIL;
++			printk("DIAG assoc RET_FAIL line=%d status=%d", __LINE__, status);
+ 		}
+ 	}
+ 
+@@ -28300,6 +28307,7 @@
+ 	if (_band_steering_block_chk(priv, GetAddr2Ptr(pframe))) {
+ 		status = _STATS_ASSOC_REJ_TEMP_;
+ 		goto OnAssocReqFail;
++		printk("DIAG assoc GOTO_FAIL line=%d status=%d disallow=%d", __LINE__, status, assoc_disallowed_status);
+ 	}
+ #endif
+ 
+@@ -28319,6 +28327,7 @@
+ //		||( (OPMODE & WIFI_AP_STATE) && !(GET_MIB(priv)->dot1180211sInfo.mesh_ap_enable))))
+ 	{
+ 		return FAIL;
++		printk("DIAG assoc RET_FAIL line=%d status=%d", __LINE__, status);
+ 	}
+ // KEY_MAP_KEY_PATCH_0223
+ // 2008.05.16
+@@ -28335,6 +28344,7 @@
+ if((pstat) && (pstat->wpa_sta_info->state == PSK_STATE_PTKINITNEGOTIATING)) {
+ 	panic_printk("%s (%d)\n", __FUNCTION__, __LINE__);
+ 	return FAIL;
++	printk("DIAG assoc RET_FAIL line=%d status=%d", __LINE__, status);
+ }
+ 
+ 	frame_type = GetFrameSubType(pframe);
+@@ -28347,6 +28357,7 @@
+ 	{
+ 		status = _RSON_CLS2_;
+ 		goto asoc_class2_error;
++		printk("DIAG assoc CLASS2 line=%d status=%d", __LINE__, status);
+ 	}
+ 
+ 	// check if this sta has been successfully authenticated/assocated and has not sent deauth request
+@@ -28354,6 +28365,7 @@
+ 	{
+ 		status = _RSON_CLS2_;
+ 		goto asoc_class2_error;
++		printk("DIAG assoc CLASS2 line=%d status=%d", __LINE__, status);
+ 	}
+ 
+ #ifdef CTC_WIFI_DIAG
+@@ -28371,6 +28383,7 @@
+ 			DEBUG_ERR("Assoc()Exceed the upper limit of supported clients(%d)...\n",priv->pmib->dot11StationConfigEntry.supportedStaNum);
+ 			status = _STATS_UNABLE_HANDLE_STA_;
+ 			goto OnAssocReqFail;
++			printk("DIAG assoc GOTO_FAIL line=%d status=%d disallow=%d", __LINE__, status, assoc_disallowed_status);
+ 		}
+ 	}
+ #endif
+@@ -28383,6 +28396,7 @@
+ 		ctcwifi_assoc_err(priv, pstat->cmn_info.mac_addr, "Authentication failed [assoc_reject_on=1]\n");
+ #endif
+ 		goto OnAssocReqFail;
++		printk("DIAG assoc GOTO_FAIL line=%d status=%d disallow=%d", __LINE__, status, assoc_disallowed_status);
+ 	}
+ #ifdef CONFIG_IEEE80211W
+ 	if(((pstat->state) & WIFI_ASOC_STATE) &&
+@@ -28421,6 +28435,7 @@
+ 			rtk_mod_timer(&pstat->SA_timer, jiffies + RTL_MILISECONDS_TO_JIFFIES(SA_QUERY_RETRY_TO));
+ 		}
+ 		return FAIL;
++		printk("DIAG assoc RET_FAIL line=%d status=%d", __LINE__, status);
+ 	}
+ 	pstat->sa_query_timed_out = 0;
+ #endif
+@@ -28438,6 +28453,7 @@
+ 				ctcwifi_assoc_err(priv, pstat->cmn_info.mac_addr, "Rejected by blacklist [rejected due to block_mac]\n");
+ #endif
+ 				goto OnAssocReqFail;
++				printk("DIAG assoc GOTO_FAIL line=%d status=%d disallow=%d", __LINE__, status, assoc_disallowed_status);
+ 			}				
+ 		}
+ 	}
+@@ -28485,6 +28501,7 @@
+ 					pfrinfo->pktlen - WLAN_HDR_A3_LEN - ie_offset, &status)) {
+ 					DEBUG_WARN("FT: ft assoc, not valid ie (%d)\n", status);
+ 					goto OnAssocReqFail;
++					printk("DIAG assoc GOTO_FAIL line=%d status=%d disallow=%d", __LINE__, status, assoc_disallowed_status);
+ 				}
+ 			}
+ #else /* RTK_NL80211 */
+@@ -28550,6 +28567,7 @@
+ 		ctcwifi_assoc_err(priv, pstat->cmn_info.mac_addr, "Capability checking failed [NULL SSID]\n");
+ #endif
+ 		goto OnAssocReqFail;
++		printk("DIAG assoc GOTO_FAIL line=%d status=%d disallow=%d", __LINE__, status, assoc_disallowed_status);
+ 	}
+ 
+ 	if (len == 0) { // broadcast ssid, however it is not allowed in assocreq
+@@ -28590,6 +28608,7 @@
+ 				log("can't found pmkid from cache, ask Client to re-do SAE to gen new PMK....\n");
+ 				status = __STATS_INVALID_IE_;
+ 				goto OnAssocReqFail;
++				printk("DIAG assoc GOTO_FAIL line=%d status=%d disallow=%d", __LINE__, status, assoc_disallowed_status);
+ 			}
+ 		}
+ 		if( *(p+_ASOCREQ_RSN_AKM_type_IE_OFFSET_) == DOT11_AuthKeyType_SAE){
+@@ -28656,6 +28675,7 @@
+ 		if (status != _STATS_SUCCESSFUL_) {
+ 			DEBUG_ERR("\rReject association from draytek OS, status=%d!\n", status);
+ 			goto OnAssocReqFail;
++			printk("DIAG assoc GOTO_FAIL line=%d status=%d disallow=%d", __LINE__, status, assoc_disallowed_status);
+ 		}
+ 	}
+ #endif
+@@ -28672,6 +28692,7 @@
+ 		if (priv->pmib->dot11OperationEntry.wifi_specific) {
+ 			status = _STATS_RATE_FAIL_;
+ 			goto OnAssocReqFail;
++			printk("DIAG assoc GOTO_FAIL line=%d status=%d disallow=%d", __LINE__, status, assoc_disallowed_status);
+ 		}
+ 	}
+ 	}
+@@ -28688,6 +28709,7 @@
+ 		ctcwifi_assoc_err(priv, pstat->cmn_info.mac_addr, "Capability checking failed [deny legacy STA for data rate]\n");
+ #endif
+ 		goto OnAssocReqFail;
++		printk("DIAG assoc GOTO_FAIL line=%d status=%d disallow=%d", __LINE__, status, assoc_disallowed_status);
+ 	}
+ 
+ 	val16 = cpu_to_le16(*(unsigned short*)((unsigned long)pframe + WLAN_HDR_A3_LEN));
+@@ -28701,6 +28723,7 @@
+ 	if (status != _STATS_SUCCESSFUL_) {
+ 		DRV_RT_TRACE(priv, DRV_DBG_CONN_INFO, DRV_DBG_SERIOUS, "_STATS_RATE_FAIL_\n");
+ 		goto OnAssocReqFail;
++		printk("DIAG assoc GOTO_FAIL line=%d status=%d disallow=%d", __LINE__, status, assoc_disallowed_status);
+ 	}
+ 
+ #ifdef CONFIG_RTL_WAPI_SUPPORT
+@@ -28716,6 +28739,7 @@
+ 				status = _RSON_UNABLE_HANDLE_;
+ 				RESTORE_INT(flags);
+ 				goto asoc_class2_error;
++				printk("DIAG assoc CLASS2 line=%d status=%d", __LINE__, status);
+ 			}
+ 			pstat->wapiInfo->priv = priv;
+ 			wapiStationInit(pstat);
+@@ -28731,6 +28755,7 @@
+ 			pstat->wapiInfo->wapiState = ST_WAPI_AE_IDLE;
+ 			status = _RSON_IE_NOT_CONSISTENT_;
+ 			goto asoc_class2_error;
++			printk("DIAG assoc CLASS2 line=%d status=%d", __LINE__, status);
+ 		}
+ 
+ 		if (len+2 > sizeof(pstat->wapiInfo->asueWapiIE)) {
+@@ -28745,6 +28770,7 @@
+ 		{
+ 			pstat->wapiInfo->wapiState = ST_WAPI_AE_IDLE;
+ 			goto asoc_class2_error;
++			printk("DIAG assoc CLASS2 line=%d status=%d", __LINE__, status);
+ 		}
+ 	}
+ #endif
+@@ -28803,6 +28829,7 @@
+ 					"Association ignored by band steering [ignore WIFI_ASSOCREQ because 11v band steering]\n");
+ #endif
+ 			goto OnAssocReqFail;
++			printk("DIAG assoc GOTO_FAIL line=%d status=%d disallow=%d", __LINE__, status, assoc_disallowed_status);
+ 		}
+ 	}
+ #endif
+@@ -28979,6 +29006,7 @@
+ #endif
+ 			status = _STATS_RATE_FAIL_;
+ 			goto OnAssocReqFail;
++			printk("DIAG assoc GOTO_FAIL line=%d status=%d disallow=%d", __LINE__, status, assoc_disallowed_status);
+ 		}
+ #endif		
+ 		if (pstat->ht_cap_len) {
+@@ -29042,6 +29070,7 @@
+ #endif
+ 			status = _STATS_RATE_FAIL_;
+ 			goto OnAssocReqFail;
++			printk("DIAG assoc GOTO_FAIL line=%d status=%d disallow=%d", __LINE__, status, assoc_disallowed_status);
+ 		}
+ 		}
+ 	}
+@@ -29088,6 +29117,7 @@
+ 	if(assoc_disallowed_status > 0){
+ 		status = _STATS_ASSOC_REJ_TEMP_;
+ 		goto OnAssocReqFail;
++		printk("DIAG assoc GOTO_FAIL line=%d status=%d disallow=%d", __LINE__, status, assoc_disallowed_status);
+ 	}
+ #endif
+ 
+@@ -29106,6 +29136,7 @@
+ 			status = _STATS_NO_ASOC_;
+ 			//panic_printk("[%s]#### OnAssocReqFail fail\n",priv->dev->name);
+ 	        goto OnAssocReqFail;
++	        printk("DIAG assoc GOTO_FAIL line=%d status=%d disallow=%d", __LINE__, status, assoc_disallowed_status);
+ 	    }
+ 	}
+ #else
+@@ -29131,12 +29162,14 @@
+ 		ctcwifi_assoc_err(priv, pstat->cmn_info.mac_addr, "Association ignored by band steering [on non-prefer band, reject]\n");
+ #endif
+                 goto OnAssocReqFail;
++                printk("DIAG assoc GOTO_FAIL line=%d status=%d disallow=%d", __LINE__, status, assoc_disallowed_status);
+             }
+             else if(val16 == 1) {/* ignore */
+ #ifdef CTC_WIFI_DIAG
+                 ctcwifi_assoc_err(priv, pstat->cmn_info.mac_addr, "Association ignored by band steering [ignored]\n");
+ #endif
+                 return FAIL;
++                printk("DIAG assoc RET_FAIL line=%d status=%d", __LINE__, status);
+             }
+             else if(val16 == 0) { /* do not start sta control process yet */
+                 pstat->stactrl_candidate = 1;
+@@ -29155,6 +29188,7 @@
+ 			ctcwifi_assoc_err(priv, pstat->cmn_info.mac_addr, "Association ignored by band steering [reject on prefer band]\n");
+ #endif
+ 			goto OnAssocReqFail;
++			printk("DIAG assoc GOTO_FAIL line=%d status=%d disallow=%d", __LINE__, status, assoc_disallowed_status);
+ 		}
+ 	}
+ #endif
+@@ -29180,6 +29214,7 @@
+ 			ctcwifi_assoc_err(priv, pstat->cmn_info.mac_addr, "Association ignored by multi ap [Association Request is blocked]\n");
+ #endif
+ 		goto OnAssocReqFail;
++		printk("DIAG assoc GOTO_FAIL line=%d status=%d disallow=%d", __LINE__, status, assoc_disallowed_status);
+ 	}
+ #endif // RTK_MULTI_AP || CONFIG_IEEE80211V || HAPD_11V
+ #ifdef RTK_MULTI_AP
+@@ -29189,6 +29224,7 @@
+ 			ctcwifi_assoc_err(priv, pstat->cmn_info.mac_addr, "Association ignored by multi ap [max device reached]\n");
+ #endif
+ 		goto OnAssocReqFail;
++		printk("DIAG assoc GOTO_FAIL line=%d status=%d disallow=%d", __LINE__, status, assoc_disallowed_status);
+ 	}
+ #endif
+ 
+@@ -29206,18 +29242,21 @@
+ #endif
+ 		status = _STATS_INSUFFICIENT_BANDWIDTH_;
+ 		goto OnAssocReqFail;
++		printk("DIAG assoc GOTO_FAIL line=%d status=%d disallow=%d", __LINE__, status, assoc_disallowed_status);
+ 	}
+ #endif
+ #ifdef RTK_MULTI_AP
+ 	if (priv->pmib->multi_ap.multiap_max_device_reached) {
+ 		status = _STATS_INSUFFICIENT_BANDWIDTH_;
+ 		goto OnAssocReqFail;
++		printk("DIAG assoc GOTO_FAIL line=%d status=%d disallow=%d", __LINE__, status, assoc_disallowed_status);
+ 	}
+ #endif
+ 
+ #ifdef RTK_SMART_ROAMING
+ 	if(priv->sr_block.sr_block_status && smart_roaming_block_check_request(priv, GetAddr2Ptr(pframe)))
+ 		return FAIL;
++		printk("DIAG assoc RET_FAIL line=%d status=%d", __LINE__, status);
+ #endif
+ 
+ #ifdef WIFI_WMM
+@@ -29395,9 +29434,11 @@
+ 			if(0 == (priv->pmib->multi_ap.multiap_bss_type & BIT6) && (0 == (priv->pmib->multi_ap.multiap_bss_type & BIT5)) && pstat->multiap_profile) {
+ 				printk("Non Multi AP Backhaul/Fronthaul BSS, backhaul sta assoc req rejected\n");
+ 				goto OnAssocReqFail;
++				printk("DIAG assoc GOTO_FAIL line=%d status=%d disallow=%d", __LINE__, status, assoc_disallowed_status);
+ 			} else if ((priv->pmib->multi_ap.multiap_bss_type & BIT6) && (0 == (priv->pmib->multi_ap.multiap_bss_type & BIT5)) && !pstat->multiap_profile) {
+ 				printk("Multi AP backhaul only bss, non backhaul sta assoc req rejected\n");
+ 				goto OnAssocReqFail;
++				printk("DIAG assoc GOTO_FAIL line=%d status=%d disallow=%d", __LINE__, status, assoc_disallowed_status);
+ 			}
+ 		}
+ #endif
+@@ -29726,12 +29767,14 @@
+ 						log("RSN_IE_2 with invalid version %02x %02x", p[2], p[3]);
+ 						status = __STATS_INVALID_IE_;
+ 						goto OnAssocReqFail;
++						printk("DIAG assoc GOTO_FAIL line=%d status=%d disallow=%d", __LINE__, status, assoc_disallowed_status);
+ 					}
+ 				}
+ 				else {
+ 					log("RSN_IE_2 with invalid len[%d]", len);
+ 					status = __STATS_INVALID_IE_;
+ 					goto OnAssocReqFail;
++					printk("DIAG assoc GOTO_FAIL line=%d status=%d disallow=%d", __LINE__, status, assoc_disallowed_status);
+ 				}
+ 			}
+ #endif
+@@ -29937,6 +29980,7 @@
+ 			ctcwifi_assoc_err(priv, pstat->cmn_info.mac_addr, "Capability checking failed [WSC: Deny legacy STA association!]\n");
+ #endif
+ 			goto OnAssocReqFail;
++			printk("DIAG assoc GOTO_FAIL line=%d status=%d disallow=%d", __LINE__, status, assoc_disallowed_status);
+ 		}
+ 	}
+ #endif
+@@ -30106,6 +30150,7 @@
+ 			if(priv->pmib->dot1180211AuthEntry.dot11EnablePSK &&
+ 				(status = psk_indicate_evt(priv, id, GetAddr2Ptr(pframe), pIE, ie_len)) != 0)
+ 				goto OnAssocReqFail;
++				printk("DIAG assoc GOTO_FAIL line=%d status=%d disallow=%d", __LINE__, status, assoc_disallowed_status);
+ 		}
+ #endif // INCLUDE_WPA_PSK
+ 
+@@ -30323,6 +30368,7 @@
+ 			return SUCCESS;
+ 		else
+ 			return FAIL;
++			printk("DIAG assoc RET_FAIL line=%d status=%d", __LINE__, status);
+ 	}
+ #endif
+ 
+@@ -30397,8 +30443,10 @@
+ 		free_stainfo(priv, pstat);
+ 	}
+ 	return FAIL;
++	printk("DIAG assoc RET_FAIL line=%d status=%d", __LINE__, status);
+ 
+ OnAssocReqFail:
++	printk("DIAG assoc AT_FAIL_LABEL status=%d", status);
+ #ifdef STA_ASSOC_STATISTIC
+ 	add_sta_assoc_status(priv, GetAddr2Ptr(pframe), pfrinfo->rf_info.rssi, status | 0x200);
+ #endif	
+@@ -30409,6 +30457,7 @@
+ 		issue_asocrsp(priv, status, pstat, WIFI_REASSOCRSP, assoc_disallowed_status);
+ 
+ 	return FAIL;
++	printk("DIAG assoc RET_FAIL line=%d status=%d", __LINE__, status);
+ }
+ 
+ #ifdef P2P_SUPPORT

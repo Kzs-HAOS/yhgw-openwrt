@@ -1,0 +1,25 @@
+--- 8192cd_headers.h.bak_nodebug_20261217_133309	2026-12-05 00:08:12.151101859 +0800
++++ 8192cd_headers.h	2026-12-17 13:33:33.157487383 +0800
+@@ -202,8 +202,8 @@
+ #define PSKDEBUG(fmt, args...) { }
+ #endif
+ 
+-#define NDEBUG(fmt, args...) { }
+-//#define NDEBUG(fmt, args...) printk("[%s %d][%s]"fmt,__FUNCTION__,__LINE__,priv->dev->name,## args)
++//#define NDEBUG(fmt, args...) { }
++#define NDEBUG(fmt, args...) printk("[%s %d][%s]"fmt,__FUNCTION__,__LINE__,priv->dev->name,## args)
+ #define _NDEBUG(fmt, args...) { }
+ //#define _NDEBUG(fmt, args...) printk("[%s][%s]"fmt,__FUNCTION__,priv->dev->name,## args)
+ 
+@@ -211,9 +211,9 @@
+ #define HALDEBUG(fmt, args...) panic_printk("[%s %d][%s]"fmt,__FUNCTION__,__LINE__,Adapter->dev->name,## args)
+ 
+ 
+-//#define NDEBUG2(fmt, args...) printk("[%s %d]"fmt,__FUNCTION__,__LINE__,## args)
++//#define NDEBUG2(fmt, args...) {}
+ #define NDEBUG2(fmt, args...) {}
+-//#define NDEBUG3(fmt, args...) printk("[%s %d]"fmt,__FUNCTION__,__LINE__,## args)
++//#define NDEBUG3(fmt, args...) {}
+ #define NDEBUG3(fmt, args...) {}
+ 
+ #ifdef ACS_DEBUG_INFO
