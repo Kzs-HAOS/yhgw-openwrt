@@ -145,3 +145,25 @@ adb exec-out "su -c 'cat /data/misc/bluetooth/logs/btsnoop_hci.log'" > mi6_scale
 - 该秤同一时间只接受一个 BLE 连接。**mi6 上的蚂蚁阿福必须先退出/关闭蓝牙**，否则 lephone 会一直连不上（实测已对 mi6 执行 `am force-stop com.antgroup.aijk.android` + `svc bluetooth disable`，并已恢复 `persist.bluetooth.btsnooplogmode=disabled`）。若以后在 mi6 重新打开蚂蚁阿福并连上秤，lephone 会断连并每 10s 重试，待 mi6 释放后自动恢复。
 - 体脂秤闲置会休眠，需要踩一下唤醒；lephone 连接成功后，秤会持续推送当前读数（约 100~300ms 一包）。
 - 实测：`HAGateway: scale conn state=2 status=0` → `services status=0` → `notify enable=true` → 用户信息写入成功 → 收到 `weight=48.50 impedance=1344 battery=100`，HA 返回 `201`/`200`；`wifi_on` 保持 `0`。
+
+### 归入设备：蚂蚁阿福体脂秤（MQTT discovery + relay 桥）
+
+REST API 直接写入的实体是 state-only，不在实体注册表里，因此无法在 HA UI 里"批量归入设备"。解决方式：用 HA 自带的 MQTT 集成发现 9 个实体并归入同一个设备，再由 relay 把 App 的 REST 上报转成 MQTT 发布。
+
+- 设备：`蚂蚁阿福体脂秤`（identifiers `afu_scale_b082ab1b9c98`，manufacturer `Welland 沃莱`，model `AFU-WL-TZ-A1`）。
+- discovery topic：`homeassistant/{sensor|binary_sensor}/afu_<key>/config`（retain），`state_topic=hagateway/afu_scale/<key>/state`。`unique_id=afu_<key>_b082ab1b9c98`，保证 HA 重启后仍归到同一设备。
+- entity_id 说明：HA 会给 MQTT 实体加设备名前缀（中文转拼音），例如 `sensor.ma_yi_a_fu_ti_zhi_cheng_afu_ti_zhi_cheng_ti_zhong`，UI 里显示为"蚂蚁阿福体脂秤 AFU 体重"，不影响使用。
+- relay 改造（`deploy/relay.py`）：解析手机 POST 的 `/api/states/sensor.afu_scale_*` 与 `binary_sensor.afu_scale_measuring`，把 state 发布到对应 MQTT topic 并回 200，**不再写 REST state-only 实体**；其它请求（如 `sensor.lephone_bt_gateway`）照常透明转发到 HA。
+- MQTT 连接参数放现场文件 `/opt/kzs-hagateway/mqtt.conf`（`{"host","port","user","password"}`，权限 600，不进仓库）；模板示例见同目录注释。
+- 迁移后旧的 `sensor.afu_scale_*` REST 实体已通过 `DELETE /api/states/<id>` 删除，避免与设备实体重复。
+
+部署（一次性）：
+```bash
+# 装依赖（fnOS 系统 Python 受 PEP 668 保护）
+sudo /usr/bin/python3 -m pip install --break-system-packages paho-mqtt
+# 写 /opt/kzs-hagateway/mqtt.conf（600, root:root），内容 {"host":"10.0.0.178","port":1883,"user":"<mqtt用户>","password":"<密码>"}
+# 替换 relay.py 后重启
+sudo systemctl restart kzs-ha-relay
+```
+
+验证：`journalctl -u kzs-ha-relay | grep 'AFU MQTT'` 应看到 9 个 key 的发布；HA「设置 → 设备与服务 → 设备 → 蚂蚁阿福体脂秤」下应有 9 个实体且数值随称重更新。
