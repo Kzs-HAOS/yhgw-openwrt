@@ -46,3 +46,12 @@ Thumbs.db
 .DS_Store
 __pycache__/
 *.pyc
+
+# ===== 本地签名密钥 / 现场调试产物（不公开）=====
+*.jks
+staging/apkkey/
+staging/*.sh
+staging/*.bak*
+staging/*.ko
+staging/wpa_*.conf
+staging/wpa_*.txt

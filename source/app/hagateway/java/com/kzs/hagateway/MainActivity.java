@@ -165,7 +165,7 @@ public class MainActivity extends Activity {
         box.setPadding(pad, pad, pad, pad);
 
         final EditText host = new EditText(this);
-        host.setHint("http://10.0.0.254:8123");
+        host.setHint("http://127.0.0.1:18123");
         host.setText(Prefs.haHost(this));
         box.addView(host);
 

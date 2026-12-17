@@ -37,6 +37,16 @@ AAPT2="$WORK/aapt2.exe"
   --target-sdk-version 23 \
   --auto-add-overlay
 
+# 3.5 生成 BuildConfig(令牌从环境变量 HA_TOKEN 注入, 绝不入库)
+#     本地部署示例: HA_TOKEN='xxx' bash build.sh  -> APK 内置令牌, 源码保持干净
+mkdir -p "$WORK/gen/com/kzs/hagateway"
+{
+  echo 'package com.kzs.hagateway;'
+  echo 'public final class BuildConfig {'
+  echo '  public static final String HA_TOKEN = "'"${HA_TOKEN:-}"'";'
+  echo '}'
+} > "$WORK/gen/com/kzs/hagateway/BuildConfig.java"
+
 # 4. javac 编译 java (生成 R.java 一起编译)
 find "$HERE/java" "$WORK/gen" -name '*.java' | while read f; do cygpath -w "$f"; done > "$WORK/sources-win.txt"
 javac -encoding UTF-8 -source 8 -target 8 -classpath "$(w "$SDK/android.jar")" \

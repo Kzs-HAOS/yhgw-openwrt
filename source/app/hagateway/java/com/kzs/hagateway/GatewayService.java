@@ -152,9 +152,16 @@ public class GatewayService extends Service {
         @Override
         public void run() {
             if (!running) return;
-            reportToHA();
+            // Android 禁止在主线程做网络请求(NetworkOnMainThreadException),放到后台线程
+            final long period = Prefs.scanPeriod(GatewayService.this);
+            new Thread(new Runnable() {
+                @Override
+                public void run() {
+                    reportToHA();
+                }
+            }, "hagateway-report").start();
             lastReport = System.currentTimeMillis();
-            handler.postDelayed(this, Prefs.scanPeriod(GatewayService.this));
+            handler.postDelayed(this, period);
         }
     };
 
@@ -189,10 +196,10 @@ public class GatewayService extends Service {
             os.flush();
             os.close();
             int code = conn.getResponseCode();
-            Log.i(TAG, "HA report code=" + code + " devices=" + seen.size());
+            Log.i(TAG, "HA report code=" + code + " devices=" + seen.size() + " host=" + host);
             updateNotification("多模网关 · " + seen.size() + " 个 BLE 设备 · HA " + code);
         } catch (Throwable t) {
-            Log.e(TAG, "report: " + t.getMessage());
+            Log.e(TAG, "report: " + t);
             updateNotification("多模网关 · " + seen.size() + " 设备 · HA 上报失败(检查地址/令牌)");
         } finally {
             if (conn != null) conn.disconnect();
