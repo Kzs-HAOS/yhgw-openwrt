@@ -214,7 +214,6 @@ bash wsl_build_image.sh && bash build_wifi.sh
 | `tools/` | 刷机工具：一键脚本 `one_click_flash.py`、TFTP 脚本 `tftp_min.py` |
 | `source/` | 源码构建链（开发用，普通用户无需阅读）：<br>`source/scripts/` 构建与排错脚本<br>`source/build/` 设备树与子目标补丁<br>`source/vendor/` RTL8192CD 驱动源码（已适配 6.18）<br>`source/docs/` 原厂研究、免 TTL 刷入实证、刷机实战记录 |
 | `firmware/devtools/` | 开发工具集：mips_24kc 原生编译的 bash/nano/htop/curl/tmux 等 11 个工具 + 依赖库，已部署到本机 U 盘；含 Docker 不可行说明（详见[开发工具集](firmware/devtools/README.md)） |
-| `firmware/app/` | **一键切换 App**：`hagateway-v1.0.apk`，把 lephone 手机在「智能手机」与「HomeAssistant 多模蓝牙网关」之间一键切换（切换不触碰 WiFi，详见[说明](docs/LEPHONE_HA_GATEWAY.md)）。源码已独立到 [kzs-mode-switch-app](https://github.com/Kzs-HAOS/kzs-mode-switch-app) |
 | `docs/FINAL_ACCEPTANCE.md` | 最终验收说明：镜像 MD5、功能验收、双频 WiFi 已知限制、本机现场收尾配置（旁路由 / AdGuard Home）与回滚 |
 
 更完整的验收与排障记录见 [`docs/FINAL_ACCEPTANCE.md`](docs/FINAL_ACCEPTANCE.md) 与 [`docs/WIFI_5G_DIAGNOSIS.md`](docs/WIFI_5G_DIAGNOSIS.md)。
