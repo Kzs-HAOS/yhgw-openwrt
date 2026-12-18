@@ -35,21 +35,24 @@ adb -s VOI7JFCMIVSWWGAM install -r firmware/app/hagateway-v1.0.apk
 
 MD5：`c96e86923b66cd3531cead1d6faff1ef`（仓库内置版）
 
+> **源码已拆分到独立仓库**：[Kzs-HAOS/kzs-mode-switch-app](https://github.com/Kzs-HAOS/kzs-mode-switch-app)，本仓库只保留成品 APK 与本文档。
+>
 > USB 隧道版（内置本机 HA 地址、上报移至后台线程、修复 `NetworkOnMainThreadException`）在部署机本地构建，**令牌不入库**：
-> `HA_TOKEN='<长期令牌>' bash source/app/hagateway/build.sh`，`build.sh` 通过 `BuildConfig.HA_TOKEN` 注入令牌。
+> 克隆新仓库后 `HA_TOKEN='<长期令牌>' bash build.sh`，`build.sh` 通过 `BuildConfig.HA_TOKEN` 注入令牌。
 
 首次切到「多模网关模式」时，Android 6 会要求**定位权限**（BLE 扫描必需），授予即可。在 App 内「HomeAssistant 设置」填入地址（如 `http://10.0.0.254:8123`）与长期访问令牌。
 
 ## 源码与构建
 
-源码在 `source/app/hagateway/`，无需完整 Android SDK，用最小工具链构建：
+源码已独立为仓库 [Kzs-HAOS/kzs-mode-switch-app](https://github.com/Kzs-HAOS/kzs-mode-switch-app)（原 `source/app/hagateway/` 已从本仓库移除）。无需完整 Android SDK，用最小工具链构建：
 
 - JDK（`javac` / `jarsigner` / `keytool`）
 - `tools/android-sdk/` 下的 `android.jar`（Robolectric android-all，API 23）、`r8.jar`（d8）、`aapt2.jar`
 
 ```bash
-cd source/app/hagateway
-bash build.sh
+git clone https://github.com/Kzs-HAOS/kzs-mode-switch-app.git
+cd kzs-mode-switch-app
+HA_TOKEN='<长期令牌>' bash build.sh
 # 产出 build/hagateway-v1.0.apk
 ```
 
@@ -78,7 +81,7 @@ lephone App --POST http://127.0.0.1:18123--> (adb reverse) --> fnOS 127.0.0.1:18
      --> relay.py 转发 --> HA 10.0.0.178:8123/api/states/sensor.lephone_bt_gateway
 ```
 
-宿主机常驻两个 systemd 服务（部署脚本见 `source/app/hagateway/deploy/`）：
+宿主机常驻两个 systemd 服务（部署脚本见新仓库 [kzs-mode-switch-app](https://github.com/Kzs-HAOS/kzs-mode-switch-app) 的 `deploy/`）：
 
 | 服务 | 作用 |
 | --- | --- |
