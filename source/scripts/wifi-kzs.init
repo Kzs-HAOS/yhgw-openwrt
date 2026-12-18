@@ -14,10 +14,12 @@ start() {
 	sleep 1
 
 
+	# RTL8192CD 两个接口共享全局 MIB，双频必须统一 SSID/BSSID
 	cat > /var/run/hostapd-kzs-5g.conf <<EOC
 interface=wlan0
 driver=nl80211
-ssid=kzs-5g
+bssid=02:e0:4c:81:86:87
+ssid=kzs
 hw_mode=a
 channel=36
 wpa=2
@@ -29,6 +31,7 @@ EOC
 	cat > /var/run/hostapd-kzs.conf <<EOC
 interface=wlan1
 driver=nl80211
+bssid=02:e0:4c:81:86:87
 ssid=kzs
 hw_mode=g
 channel=6

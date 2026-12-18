@@ -2,7 +2,7 @@
 
 ## 结论
 
-5G WiFi **已修复并默认启用**。SSID `kzs-5g`，信道 36（5180 MHz，802.11ac），密码与 2.4G 相同 `Km070919`。2.4G（`kzs`，信道 6）不受影响，双频同时工作。
+5G WiFi **已修复并默认启用**。信道 36（5180 MHz，802.11ac），2.4G 信道 6。由于 RTL8192CD 私有驱动的两个接口共用同一份全局 MIB，双频必须使用**统一 SSID/BSSID**：当前均为 `kzs` / `02:e0:4c:81:86:87`，密码 `Km070919`。客户端自行在 2.4G / 5G 之间选择，随机 MAC 也可直接连接。
 
 ## 硬件与驱动
 
@@ -25,7 +25,7 @@
 
 在 `/etc/init.d/wifi-kzs`（overlay 持久层）里，保留原样 2.4G 全部 MIB 参数，追加：
 
-1. 5G hostapd 配置 `/var/run/hostapd-kzs-5g.conf`（`interface=wlan0`、`hw_mode=a`、`channel=36`、`ssid=kzs-5g`、WPA2-CCMP）。
+1. 5G hostapd 配置 `/var/run/hostapd-kzs-5g.conf`（`interface=wlan0`、`hw_mode=a`、`channel=36`、`ssid=kzs`、`bssid=02:e0:4c:81:86:87`、WPA2-CCMP）。2.4G 配置也使用完全相同的 `ssid=` / `bssid=`。
 2. 启动第二个 hostapd 进程（与 2.4G 各自独立，避免多射频合在一个进程里只有最后一个 start_ap 生效的问题）。
 3. 把 wlan0 和 wlan1 一起并入 LAN 桥 `switch`，让 5G 客户端拿到同段 IP。
 
@@ -33,8 +33,8 @@
 
 | 项目 | 结果 |
 | --- | --- |
-| wlan1 (2.4G) | `kzs` / AP / channel 6 |
-| wlan0 (5G) | `kzs-5g` / AP / channel 36 (5180 MHz) |
+| wlan1 (2.4G) | `kzs` / AP / channel 6 / BSSID `02:e0:4c:81:86:87` |
+| wlan0 (5G) | `kzs` / AP / channel 36 (5180 MHz) / BSSID `02:e0:4c:81:86:87` |
 | hostapd 进程 | 2 个（2.4G + 5G 各一） |
 | 5G beacon | `beacon_ok` 持续增长（开机 68 秒已 372） |
 | panic / Oops | 0 |

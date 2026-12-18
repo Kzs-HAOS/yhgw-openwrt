@@ -1,0 +1,101 @@
+#!/bin/sh /etc/rc.common
+START=99
+
+start() {
+	local i
+	for i in $(seq 1 40); do
+		[ -e /sys/class/net/wlan0 ] && [ -e /sys/class/net/wlan1 ] && break
+		sleep 1
+	done
+	[ -e /sys/class/net/wlan1 ] || exit 0
+
+	# 关闭 netifd 的 wpad，避免它重配 phy 干扰自管 AP。
+	/etc/init.d/wpad stop 2>/dev/null
+	killall hostapd 2>/dev/null
+	sleep 1
+
+	# 先把两个接口 up 起来（射频初始化会重置 MIB，随后再写 2.4G MIB）。
+	# wlan0（8822B，5G）与 wlan1（8192E，2.4G）是独立 phy，都需初始化。
+	ip link set wlan1 up
+	ip link set wlan0 up
+	sleep 2
+
+	# 2.4G（wlan1）按原厂 MIB 下发射频校准/功率/SSID/加密参数。
+	for m in aclmode=0 mp_specific=0 regdomain=13 txpwr_lmt_index=4 \
+		 led_type=60 lifetime=0 ssid=kzs opmode=16 phyBandSelect=1 \
+		 pwrlevelCCK_A=2a2a2a2c2c2c2c2c2c2d2d2d2d2d \
+		 pwrlevelCCK_B=2d2d2d2c2c2c2c2c2c2c2d2d2d2d \
+		 pwrlevelHT40_1S_A=2e2e2e3030302f2f303030303030 \
+		 pwrlevelHT40_1S_B=2e2e2e2e2f2e2e2e2e2e30303030 \
+		 pwrdiffHT40_2S=0000000000000000000000000000 \
+		 pwrdiffHT20=0f0f0efdedfdededfddedededede \
+		 pwrdiffOFDM=3131310000000000000000000000 \
+		 tssi_enable=0 ther=33 xcap=37 \
+		 countrycode=1 countrystr=US bcnint=100 channel=6 \
+		 basicrates=15 oprates=4095 autorate=1 rtsthres=2347 \
+		 fragthres=2346 expired_time=30000 preamble=0 hiddenAP=0 \
+		 dtimperiod=1 txbf=0 aclnum=0 autoch_timeout=0 \
+		 stactrl_enable=0 wsc_enable=0 authtype=2 \
+		 wpa_cipher=2 wpa2_cipher=8 psk_enable=3 passphrase=Km070919 \
+		 gk_rekey=86400 dot11IEEE80211W=0 enableSHA256=0 encmode=2 \
+		 rm_activated=0 BssTransEnable=0 802_1x=1 \
+		 deny_legacy=0 lgyEncRstrct=15 \
+		 shortGI20M=1 shortGI40M=1 shortGI80M=1 ampdu=1 amsdu=2 \
+		 ldpc_92e=3 vap_enable=0 func_off=0 band=11; do
+		/usr/sbin/mibset wlan1 "$m" >>/tmp/mib-2g.log 2>&1
+	done
+
+	# 该驱动 wlan0/wlan1 共用同一份全局 MIB（/proc/wlanX/mib_staconfig
+	# 中 dot11Bssid / dot11DesiredSSID 完全相同），两个频段无法维持不同的
+	# SSID/BSSID。必须双频统一 SSID 与 BSSID（标准双频 AP 做法），否则
+	# 手机扫描会把两个 beacon 合并成一个 BSS，并按最新 beacon 选错频段，
+	# 表现为随机 MAC / 固定 MAC 交替出现 ASSOCIATION_TIMED_OUT。
+	cat > /var/run/hostapd-kzs-2g.conf <<EOC
+interface=wlan1
+driver=nl80211
+bssid=02:e0:4c:81:86:87
+ssid=kzs
+hw_mode=g
+channel=6
+wpa=2
+wpa_passphrase=Km070919
+wpa_key_mgmt=WPA-PSK
+rsn_pairwise=CCMP
+EOC
+
+	/usr/sbin/hostapd -B /var/run/hostapd-kzs-2g.conf
+	sleep 1
+
+	# 5G（wlan0 / 8822B）：驱动按 hw_mode=a 自动切到 5GHz 频段，
+	# 无需 mibset（该驱动 wlan0 私有 MIB 表未注册，写功率表会 EPERM）。
+	# 实测 beacon_ok 持续增长、0 panic，beacon 由硬件 DMA 正常辐射。
+	cat > /var/run/hostapd-kzs-5g.conf <<EOC
+interface=wlan0
+driver=nl80211
+bssid=02:e0:4c:81:86:87
+ssid=kzs
+hw_mode=a
+channel=36
+wpa=2
+wpa_passphrase=Km070919
+wpa_key_mgmt=WPA-PSK
+rsn_pairwise=CCMP
+EOC
+
+	/usr/sbin/hostapd -B /var/run/hostapd-kzs-5g.conf
+	sleep 1
+
+	# 两个 AP  netdev 并入 LAN 桥（DSA 桥开 VLAN 过滤，新端口默认进 untagged PVID1，与 LAN 口同 VLAN）。
+	for br in switch br-lan; do
+		[ -d /sys/class/net/$br/bridge ] || continue
+		ip link set wlan1 master $br 2>/dev/null
+		ip link set wlan0 master $br 2>/dev/null
+		break
+	done
+}
+
+stop() {
+	killall hostapd 2>/dev/null
+	ip link set wlan0 down 2>/dev/null
+	ip link set wlan1 down 2>/dev/null
+}

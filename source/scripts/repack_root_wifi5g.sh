@@ -6,7 +6,7 @@ set -e
 
 D=/mnt/c/Users/Km070/WorkBuddy/temp_20261204_01
 ROOT=$D/firmware/root.bin
-FIXSRC=$D/build/wifi-kzs-5g.init
+FIXSRC=$D/source/scripts/wifi-kzs-dualband.init
 W=/tmp/rootwifi5g
 
 rm -rf "$W"

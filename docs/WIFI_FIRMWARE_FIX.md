@@ -118,6 +118,8 @@ hostapd: wlan0: STA 00:46:35:2e:3b:15 WPA: pairwise key handshake completed (RSN
 
 ## 2026-12-17 复现：mi6（LineageOS sagit）连不上 kzs / kzs-5g
 
+> 注：本节的「随机 MAC 是决定性差异、`-r none` 是修复」结论后来被推翻，真实根因见文末「2026-12-18 追加」。`-r none` 只是绕过了选错频段的状态。
+
 现象同上：`ASSOCIATION_REJECTION statusCode:1 timedOut:true`，`Auth:0`（密码没走到认证），
 扫描 RSSI -13~-14（信号强），真实 MAC / 随机 MAC 都曾失败。
 
@@ -145,3 +147,60 @@ adb shell "su -c 'cmd wifi connect-network kzs-5g wpa2 Km070919 -r none'"
 同一台设备上 2.4G 与 5G 互斥：尝试连 `kzs`（即使 `-r none`）后 framework 仍回落到
 `kzs-5g`。这是 RTL 驱动双频并发的历史限制（见"当前取舍"），非配置错误。
 **保留 kzs-5g 稳定连接即可**，不要在同一台设备上强切 2.4G。
+
+## 2026-12-18 追加：双频 / 随机 MAC 问题的最终根因与修复
+
+### 结论：不是客户端 MAC 随机化的问题，而是双频共享全局 MIB 导致频段选错
+
+此前把「随机本地管理 MAC 连不上」归因为驱动对 U/L bit 的过滤，是**误判**。干净 A/B 实验推翻该假设：
+
+- 5G BSSID 从 `02:e0:4c:81:86:87` 改成全局管理 `00:e0:4c:81:86:87` 后，随机 MAC 依然失败；
+- 反过来，统一 SSID/BSSID 后**随机 MAC 一次成功**（`0a:83:e8:ce:c1:66`，`COMPLETED`，IP `10.0.0.188`），无需手机侧 `-r none`；
+- 更早的 A/B 中固定 MAC 之所以成功，只是恰好扫描到了 5180 MHz 的 beacon 条目，属于采样偏差。
+
+### 决定性证据
+
+1. `/proc/wlan0/mib_staconfig` 与 `/proc/wlan1/mib_staconfig` 内容完全相同：
+
+   ```text
+   dot11Bssid: 02e04c818687
+   dot11DesiredSSID:(Len 6) kzs-5g
+   ```
+
+   两个 netdev 的 `iw dev ... info` 分别是 `00:e0:4c:81:86:86` / `02:e0:4c:81:86:87`，但驱动内部 MIB 是全局共享的。无论 `mibset` 还是 hostapd 写哪个接口，最后写入的值对两个频段同时生效。
+2. 手机 `wpa_supplicant` 日志显示同一 BSSID 在扫描结果中同时出现在 5180 与 2437 MHz：
+
+   ```text
+   BSS: 02:e0:4c:81:86:87 has multiple entries in the scan results
+   BSS: 02:e0:4c:81:86:87 changed freq 5180 --> 2437
+   selected BSS 02:e0:4c:81:86:87 ssid='kzs-5g'
+   CTRL-EVENT-ASSOC-REJECT ... status_code=1 timeout=scan
+   ```
+
+3. AP 侧在失败尝试期间没有 `RXDIAG` / `OnAssocReq`——Assoc Request 发到了 2.4G 频率上的「5G 网络」，驱动在到达 `mgt_handler()` 前按 BSSID 不匹配丢弃。成功连接在 5180 MHz 时 AP 侧立即出现 `RXDIAG mgmt type=0 sa=...` 与 `DIAG assoc ENTER`。
+4. 单独测试 2.4G `kzs`（固定 BSSID `00:e0:4c:81:86:86`）也扫不到，进一步证明 2.4G beacon 被全局 MIB 覆盖成了 5G 的 SSID/BSSID。
+
+### 最终修复
+
+`build/wifi-kzs-5g.init`（以及同步的 `build/out/agh/www/wifi-kzs-bssidfix.init`）中，两个 hostapd 配置统一：
+
+```ini
+bssid=02:e0:4c:81:86:87
+ssid=kzs
+```
+
+即 2.4G 与 5G 使用同一个 SSID/BSSID 和同一密码，仅 `hw_mode=g/channel=6` 与 `hw_mode=a/channel=36` 不同。这是标准双频 AP 的做法，绕开驱动全局 MIB 限制，而不是与驱动对抗。
+
+**仅通过完整 reboot 生效**；严禁运行时 `hostapd_cli terminate` / `killall hostapd`（历史上触发内核 panic，掉到 U-Boot）。
+
+### 验证（2026-12-18）
+
+- 两个 hostapd 均运行，`/var/run/hostapd-kzs-{2g,5g}.conf` 的 `ssid` / `bssid` 完全一致；
+- 两个 MIB (`/proc/wlan0/mib_staconfig`、`/proc/wlan1/mib_staconfig`) 均为 `dot11Bssid 02e04c818687` / `dot11DesiredSSID kzs`，与配置一致；
+- 手机默认随机 MAC `0a:83:e8:ce:c1:66` 连接 `kzs`：`COMPLETED`，IP `10.0.0.188`，RSSI -17，ping `10.0.0.1` 0% 丢包，60 秒保持不掉线；
+- 无任何 `panic` / `per_sta_cal` / `BadVA` / `Oops` 日志。
+
+### 现场配置与回滚备份
+
+- 现场持久脚本 `/etc/init.d/wifi-kzs` 已按上述方案修改；备份：`/etc/init.d/wifi-kzs.bak-dualssid`（统一前）、`/etc/init.d/wifi-kzs.bak-bssid`（更早的 5G BSSID 实验版）。
+- 临时诊断脚本位于 `tools/`（被 `.gitignore` 忽略），不随仓库分发。

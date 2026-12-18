@@ -50,13 +50,13 @@
 
 ---
 
-## 四、双频 WiFi 已知限制（重要）
+## 四、双频 WiFi 限制与最终方案（重要）
 
-1. **密码本身没问题**：用 root Android 端到端实测，`kzs-5g` 用 `Km070919` 连接 `COMPLETED` 并拿到 IP；只有单 2.4G AP 时 `kzs` 用 `Km070919` 也 `COMPLETED`。
-2. **驱动层硬限制**：RTL8822BE 私有驱动的两个 VAP（2.4G/5G）共享同一 MAC/BSSID，双频同时发射时空口 beacon 会互相覆盖，部分客户端可能扫不到 `kzs` 或关联被拒（`ASSOCIATION_REJECTION`，非密码错误）。
-3. **已尝试并放弃的方案**：hostapd `bssid=` 分离、4 版驱动源码修改（改 `dot11Bss.bssid` / `perm_addr`）均无法根治 firmware 层 beacon 错乱（停掉 5G 后仍残留幽灵 beacon）。已回退 GOOD 驱动（MD5 `38d67e3241e9eec4e4b8835fd71f8ae5`），避免把设备搞崩。
-4. **当前取舍（用户确认保持现状）**：保留双频，`kzs-5g + Km070919` 稳定可连；`kzs` 2.4G 在并发时可能不稳。若某设备连不上 2.4G，可临时停掉 5G hostapd 退回单 2.4G，或改用 5G。
-5. **镜像与真机的差别**：发布镜像 `root.bin` 内密码已是 `Km070919`，但**不含**真机 overlay 上的 `bssid=` 分离实验修复；真机当前脚本的该修复仅为现场状态，未重打包、未提交。
+1. **密码本身没问题**：`Km070919` 端到端验证可 `COMPLETED` 并拿到 IP。
+2. **驱动层硬限制（已最终确认）**：RTL8192CD 私有驱动虽然创建了 `wlan0`(5G) / `wlan1`(2.4G) 两个 netdev，但两者**共用同一份全局 MIB**：`/proc/wlan0/mib_staconfig` 与 `/proc/wlan1/mib_staconfig` 的 `dot11Bssid`、`dot11DesiredSSID` 完全相同。因此不可能让两个频段维持不同 SSID/BSSID。
+3. **旧方案的故障机理**：此前 2.4G 配 `kzs` / `00:e0:4c:81:86:86`，5G 配 `kzs-5g` / `02:e0:4c:81:86:87`，实际两个 beacon 都按 MIB 发成 `kzs-5g` + 同一 BSSID，只是分别在 2437/5180 MHz。手机扫描把它们合并成一个 BSS，并按最新 beacon 动态改写频段；一旦选中 2437 MHz 就向 5G 网络发 Assoc Request，AP 侧无 `RXDIAG`/`OnAssocReq`，手机报 `ASSOCIATION_REJECTION timedOut:true`。此前被误判为「驱动拒绝随机本地管理 MAC」，实测固定 MAC 也会在选错频段时失败，随机 MAC 只是更容易命中该状态。
+4. **最终方案（已实机验证）**：双频统一 SSID/BSSID `kzs` / `02:e0:4c:81:86:87`，两个 hostapd 配置完全一致（仅 `hw_mode` / `channel` 不同）。手机扫描得到同一 BSS 的两个频段条目，任选其一均能完成关联；随机 MAC（如 `0a:83:e8:ce:c1:66`）无需任何手机侧设置即可 `COMPLETED`、拿到 IP、ping 网关 0% 丢包，60 秒观察不掉线。
+5. **镜像同步**：该修复已写回 `build/wifi-kzs-5g.init` 与 `build/out/agh/www/wifi-kzs-bssidfix.init`，`source/scripts/repack_root_wifi5g.sh` 使用前者重打包 `firmware/root.bin`。现场设备通过完整 reboot 生效，未在运行中重启 hostapd。
 
 ---
 
